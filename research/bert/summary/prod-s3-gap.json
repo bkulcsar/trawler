@@ -1,0 +1,48 @@
+{
+ "model": "hu-2026-11",
+ "thresholds": {
+  "drop": 0.9987624299636437,
+  "drop_brand": 0.9999927467419206,
+  "casino": 0.9801772985153269
+ },
+ "checks": {
+  "model_sha256_matches_index": true,
+  "card_pages": 8093,
+  "october_store_pages": 8093,
+  "card_pages_equal_store_pages": true,
+  "card_last_scan": "2026-11-23T02:14:03.694Z",
+  "card_last_scan_before_gap": true,
+  "model_created": "2026-11-27T14:45:32Z",
+  "stores_last_written": {
+   "backfill.db": "2026-11-27T10:38:24.910941+00:00",
+   "labels.db": "2026-11-27T10:38:19.911567+00:00"
+  },
+  "stores_written_before_model": true,
+  "gap_uuids_in_october_stores": 0,
+  "gap_hostnames_in_october_stores": 0,
+  "gap_groups_in_october_stores": 0,
+  "labels_equal_gap_export": true
+ },
+ "pages": 3204,
+ "stage": "S3 classifier only (no kit memory)",
+ "llm_share": 0.2054,
+ "scams": 47,
+ "scams_dropped": 5,
+ "scams_casino": 0,
+ "scams_dropped_by_type": {
+  "lookalike": 4,
+  "other_scam": 1
+ },
+ "scams_by_type": {
+  "phishing": 7,
+  "lookalike": 7,
+  "other_scam": 33
+ },
+ "brand_rule_scams_dropped": 0,
+ "casino_auto": 344,
+ "false_casino": 1,
+ "standalone_argmax": {
+  "scams_caught": 36,
+  "false_scam_on_legit": 8
+ }
+}

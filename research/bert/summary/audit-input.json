@@ -1,0 +1,257 @@
+{
+ "pages": 7561,
+ "single_model_for_time_test": "fold 4",
+ "decision": "argmax of the 3 probabilities",
+ "groups": {
+  "missed_scam": {
+   "pages": 113,
+   "tokens_median": 878,
+   "truncated": {
+    "n": 113,
+    "yes": 70
+   },
+   "head_tokens_median": 80,
+   "body_chars_median": 2394,
+   "body_chars_seen_median": 1049,
+   "body_share_seen_median": 0.51,
+   "full_text_over_4000_chars": 40,
+   "brand_in_head": {
+    "n": 113,
+    "yes": 34
+   },
+   "brand_in_body": {
+    "n": 113,
+    "yes": 16
+   },
+   "brand_in_body_seen": {
+    "n": 16,
+    "yes": 14
+   },
+   "form_in_head": {
+    "n": 113,
+    "yes": 74
+   },
+   "password_field": {
+    "n": 113,
+    "yes": 16
+   },
+   "act_text_in_input": {
+    "n": 113,
+    "yes": 72
+   },
+   "act_text_seen": {
+    "n": 72,
+    "yes": 56
+   },
+   "act_text_only_after_4000_chars": {
+    "n": 113,
+    "yes": 7
+   },
+   "sensitive_text_in_input": {
+    "n": 113,
+    "yes": 16
+   },
+   "sensitive_text_seen": {
+    "n": 16,
+    "yes": 14
+   },
+   "sensitive_text_only_after_4000_chars": {
+    "n": 113,
+    "yes": 10
+   },
+   "raw_labels": {
+    "lookalike": 26,
+    "other_scam": 54,
+    "phishing": 33
+   },
+   "brand_rule": 51
+  },
+  "correct_scam": {
+   "pages": 122,
+   "tokens_median": 491,
+   "truncated": {
+    "n": 122,
+    "yes": 59
+   },
+   "head_tokens_median": 45,
+   "body_chars_median": 1514,
+   "body_chars_seen_median": 1297,
+   "body_share_seen_median": 1.0,
+   "full_text_over_4000_chars": 42,
+   "brand_in_head": {
+    "n": 122,
+    "yes": 7
+   },
+   "brand_in_body": {
+    "n": 122,
+    "yes": 2
+   },
+   "brand_in_body_seen": {
+    "n": 2,
+    "yes": 1
+   },
+   "form_in_head": {
+    "n": 122,
+    "yes": 60
+   },
+   "password_field": {
+    "n": 122,
+    "yes": 7
+   },
+   "act_text_in_input": {
+    "n": 122,
+    "yes": 59
+   },
+   "act_text_seen": {
+    "n": 59,
+    "yes": 53
+   },
+   "act_text_only_after_4000_chars": {
+    "n": 122,
+    "yes": 2
+   },
+   "sensitive_text_in_input": {
+    "n": 122,
+    "yes": 3
+   },
+   "sensitive_text_seen": {
+    "n": 3,
+    "yes": 3
+   },
+   "sensitive_text_only_after_4000_chars": {
+    "n": 122,
+    "yes": 12
+   },
+   "raw_labels": {
+    "lookalike": 27,
+    "other_scam": 85,
+    "phishing": 10
+   },
+   "brand_rule": 16
+  },
+  "false_scam_on_legit": {
+   "pages": 38,
+   "tokens_median": 360,
+   "truncated": {
+    "n": 38,
+    "yes": 15
+   },
+   "head_tokens_median": 64,
+   "body_chars_median": 946,
+   "body_chars_seen_median": 946,
+   "body_share_seen_median": 1.0,
+   "full_text_over_4000_chars": 7,
+   "brand_in_head": {
+    "n": 38,
+    "yes": 18
+   },
+   "brand_in_body": {
+    "n": 38,
+    "yes": 9
+   },
+   "brand_in_body_seen": {
+    "n": 9,
+    "yes": 9
+   },
+   "form_in_head": {
+    "n": 38,
+    "yes": 14
+   },
+   "password_field": {
+    "n": 38,
+    "yes": 5
+   },
+   "act_text_in_input": {
+    "n": 38,
+    "yes": 17
+   },
+   "act_text_seen": {
+    "n": 17,
+    "yes": 16
+   },
+   "act_text_only_after_4000_chars": {
+    "n": 38,
+    "yes": 3
+   },
+   "sensitive_text_in_input": {
+    "n": 38,
+    "yes": 5
+   },
+   "sensitive_text_seen": {
+    "n": 5,
+    "yes": 4
+   },
+   "sensitive_text_only_after_4000_chars": {
+    "n": 38,
+    "yes": 0
+   },
+   "raw_labels": {
+    "benign": 29,
+    "parked": 9
+   },
+   "brand_rule": 23
+  },
+  "correct_legit": {
+   "pages": 6260,
+   "tokens_median": 546,
+   "truncated": {
+    "n": 6260,
+    "yes": 3165
+   },
+   "head_tokens_median": 57,
+   "body_chars_median": 1284,
+   "body_chars_seen_median": 843,
+   "body_share_seen_median": 0.93,
+   "full_text_over_4000_chars": 1989,
+   "brand_in_head": {
+    "n": 6260,
+    "yes": 164
+   },
+   "brand_in_body": {
+    "n": 6260,
+    "yes": 308
+   },
+   "brand_in_body_seen": {
+    "n": 308,
+    "yes": 170
+   },
+   "form_in_head": {
+    "n": 6260,
+    "yes": 2691
+   },
+   "password_field": {
+    "n": 6260,
+    "yes": 1024
+   },
+   "act_text_in_input": {
+    "n": 6260,
+    "yes": 4846
+   },
+   "act_text_seen": {
+    "n": 4846,
+    "yes": 4057
+   },
+   "act_text_only_after_4000_chars": {
+    "n": 6260,
+    "yes": 266
+   },
+   "sensitive_text_in_input": {
+    "n": 6260,
+    "yes": 951
+   },
+   "sensitive_text_seen": {
+    "n": 951,
+    "yes": 796
+   },
+   "sensitive_text_only_after_4000_chars": {
+    "n": 6260,
+    "yes": 258
+   },
+   "raw_labels": {
+    "benign": 4359,
+    "parked": 1901
+   },
+   "brand_rule": 1220
+  }
+ }
+}

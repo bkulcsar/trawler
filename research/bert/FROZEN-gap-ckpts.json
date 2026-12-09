@@ -1,0 +1,165 @@
+{
+ "about": "SHA-256 of the five rebuilt fold checkpoints (gap evaluation, Phase 2 run 2) and of the gap scores. Rebuild: finetune.py mmbert-base --fold k --tag rebuild --save (FROZEN-gap.json).",
+ "checkpoints": {
+  "mmbert-base-plain-512-rebuild-f0": {
+   "config.json": "3263d39aa3fa5e8f0badd8811f00b7735c67a96723383664e924d2834afcec86",
+   "model.safetensors": "259cd17c4fd0458fb46cbcadea154894bead10dbb84a079b540203a33d11923a",
+   "tokenizer.json": "f34b44a6dc8a0eef651bfa10e8325057530152606a69d9c3b6ae02efb1558f0a",
+   "tokenizer_config.json": "25a88ff2d2e2034feca4cd0b4d04fc1df03a730b32a642ff30cb5ff56835a94a"
+  },
+  "mmbert-base-plain-512-rebuild-f1": {
+   "config.json": "3263d39aa3fa5e8f0badd8811f00b7735c67a96723383664e924d2834afcec86",
+   "model.safetensors": "e8bdfb2887a4a2d15412a30a56e3e4f1f6a710f3f5a2a9fcec4e7aedadf5b66b",
+   "tokenizer.json": "f34b44a6dc8a0eef651bfa10e8325057530152606a69d9c3b6ae02efb1558f0a",
+   "tokenizer_config.json": "25a88ff2d2e2034feca4cd0b4d04fc1df03a730b32a642ff30cb5ff56835a94a"
+  },
+  "mmbert-base-plain-512-rebuild-f2": {
+   "config.json": "3263d39aa3fa5e8f0badd8811f00b7735c67a96723383664e924d2834afcec86",
+   "model.safetensors": "74761ca1257fcbbcce3fa9551a240a4bbd156f786b0f15c89821e4083d6c0f61",
+   "tokenizer.json": "f34b44a6dc8a0eef651bfa10e8325057530152606a69d9c3b6ae02efb1558f0a",
+   "tokenizer_config.json": "25a88ff2d2e2034feca4cd0b4d04fc1df03a730b32a642ff30cb5ff56835a94a"
+  },
+  "mmbert-base-plain-512-rebuild-f3": {
+   "config.json": "3263d39aa3fa5e8f0badd8811f00b7735c67a96723383664e924d2834afcec86",
+   "model.safetensors": "3b834cc95014732c655ebf7c2b4a6092c5ec078fbf7be5ecd7f9fab8ae32e72e",
+   "tokenizer.json": "f34b44a6dc8a0eef651bfa10e8325057530152606a69d9c3b6ae02efb1558f0a",
+   "tokenizer_config.json": "25a88ff2d2e2034feca4cd0b4d04fc1df03a730b32a642ff30cb5ff56835a94a"
+  },
+  "mmbert-base-plain-512-rebuild-f4": {
+   "config.json": "3263d39aa3fa5e8f0badd8811f00b7735c67a96723383664e924d2834afcec86",
+   "model.safetensors": "c2ef7f1980de72bd1a8598cbe4ab89db920af1b7625c73191671191c53b2f104",
+   "tokenizer.json": "f34b44a6dc8a0eef651bfa10e8325057530152606a69d9c3b6ae02efb1558f0a",
+   "tokenizer_config.json": "25a88ff2d2e2034feca4cd0b4d04fc1df03a730b32a642ff30cb5ff56835a94a"
+  }
+ },
+ "gap_probs_sha256": "c65ebf5c212aaca3f2c581cc63eb1ad12c8545dbdeea920d431755b0e2f4b168",
+ "gap_store_sha256": "da35b36c4fe31a87088b38f2ba156fd608fa3965f80c7ceb11dea95091d9bf0a",
+ "code_sha256": {
+  "research/bert/finetune.py": "1497262f8ef68ba9493665bc03d6359ca25c3b344cf085c04d80a44a91916405",
+  "research/bert/gap.py": "f60eb09e4e38ab4f1d59413b95ce59fdb92c437356764bdeb80b877039ca0cdb",
+  "research/bert/common.py": "b434422d5304c710be950e36da9c30fcb8db17dff2b3be70eeabd26654c7b822",
+  "research/bert/export.py": "f6c52cc9c1d0dbff27afa70131345fbbff4f93c33e4960028ad953502fb6bdd9",
+  "research/bert/models.py": "61b1f2e55acb0b608001e17ced085adfb7a60508e0af8b12722977527c66995d",
+  "research/bert/FROZEN-gap.json": "cfb21eb731e249a825abf5acd43a37fc4df12199bb5750a1ea52f1b90615f1c4",
+  "trawler/classifier/model.py": "1c289bebb924c7ebfb6e0ce1cc502296bf1d2d6a566a922c031bbf4e69719519"
+ },
+ "code_note": "The repository had no commit when the checkpoints were made. The commit that adds this file records the code version.",
+ "training": {
+  "f0": {
+   "args": {
+    "model": "mmbert-base",
+    "form": "plain",
+    "max_len": 512,
+    "epochs": 2.0,
+    "lr": 5e-05,
+    "batch": 16,
+    "micro": 8,
+    "extra": [],
+    "threads": 4,
+    "seed": 1,
+    "tag": "rebuild",
+    "fold": 0,
+    "save": true
+   },
+   "train_pages": 4533,
+   "train_minutes": 279.5
+  },
+  "f1": {
+   "args": {
+    "model": "mmbert-base",
+    "form": "plain",
+    "max_len": 512,
+    "epochs": 2.0,
+    "lr": 5e-05,
+    "batch": 16,
+    "micro": 8,
+    "extra": [],
+    "threads": 4,
+    "seed": 1,
+    "tag": "rebuild",
+    "fold": 1,
+    "save": true
+   },
+   "train_pages": 4576,
+   "train_minutes": 261.7
+  },
+  "f2": {
+   "args": {
+    "model": "mmbert-base",
+    "form": "plain",
+    "max_len": 512,
+    "epochs": 2.0,
+    "lr": 5e-05,
+    "batch": 16,
+    "micro": 8,
+    "extra": [],
+    "threads": 4,
+    "seed": 1,
+    "tag": "rebuild",
+    "fold": 2,
+    "save": true
+   },
+   "train_pages": 4545,
+   "train_minutes": 167.6
+  },
+  "f3": {
+   "args": {
+    "model": "mmbert-base",
+    "form": "plain",
+    "max_len": 512,
+    "epochs": 2.0,
+    "lr": 5e-05,
+    "batch": 16,
+    "micro": 8,
+    "extra": [],
+    "threads": 4,
+    "seed": 1,
+    "tag": "rebuild",
+    "fold": 3,
+    "save": true
+   },
+   "train_pages": 4507,
+   "train_minutes": 276.8
+  },
+  "f4": {
+   "args": {
+    "model": "mmbert-base",
+    "form": "plain",
+    "max_len": 512,
+    "epochs": 2.0,
+    "lr": 5e-05,
+    "batch": 16,
+    "micro": 8,
+    "extra": [],
+    "threads": 4,
+    "seed": 1,
+    "tag": "rebuild",
+    "fold": 4,
+    "save": true
+   },
+   "train_pages": 4499,
+   "train_minutes": 256.4
+  }
+ },
+ "replay": {
+  "oof_max_abs": 0.0,
+  "test_max_abs": 0.0,
+  "thresholds_equal": true,
+  "route_changes": {
+   "S3": 0,
+   "cascade": 0,
+   "average": 0
+  }
+ },
+ "archive": {
+  "status": "not archived. The weights exist only on the Dev Box (data/research/bert/ckpt, 1.2 GB each).",
+  "note": "The hashes verify a checkpoint; they cannot restore it. Rebuilding gives the same weights only with the same code, library versions, threads and CPU (the October replay matched exactly).",
+  "deletion": "pending the user's confirmation of what is archived"
+ },
+ "libraries": {
+  "torch": "2.15.0+cpu",
+  "transformers": "5.24.1",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.5"
+ }
+}

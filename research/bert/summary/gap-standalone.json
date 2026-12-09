@@ -1,0 +1,212 @@
+{
+ "pages": 3204,
+ "decision": "argmax, no thresholds, no LLM",
+ "best_fold_by_validation_scam_ap": 4,
+ "models": {
+  "fold0": {
+   "scams": 47,
+   "scams_caught": 9,
+   "scams_missed_as_legit": 38,
+   "scams_missed_as_casino": 0,
+   "scam_campaigns_caught": 9,
+   "by_type": {
+    "phishing": {
+     "pages": 7,
+     "caught": 1
+    },
+    "lookalike": {
+     "pages": 7,
+     "caught": 0
+    },
+    "other_scam": {
+     "pages": 33,
+     "caught": 8
+    }
+   },
+   "false_scam_on_legit": 2,
+   "false_scam_by_type": {
+    "parked": 1,
+    "benign": 1
+   },
+   "legit_login_or_payment_pages": 591,
+   "false_scam_on_legit_login_or_payment": 0,
+   "false_casino": 1,
+   "casino_missed": 5
+  },
+  "fold1": {
+   "scams": 47,
+   "scams_caught": 18,
+   "scams_missed_as_legit": 29,
+   "scams_missed_as_casino": 0,
+   "scam_campaigns_caught": 18,
+   "by_type": {
+    "phishing": {
+     "pages": 7,
+     "caught": 2
+    },
+    "lookalike": {
+     "pages": 7,
+     "caught": 0
+    },
+    "other_scam": {
+     "pages": 33,
+     "caught": 16
+    }
+   },
+   "false_scam_on_legit": 7,
+   "false_scam_by_type": {
+    "benign": 7
+   },
+   "legit_login_or_payment_pages": 591,
+   "false_scam_on_legit_login_or_payment": 1,
+   "false_casino": 35,
+   "casino_missed": 2
+  },
+  "fold2": {
+   "scams": 47,
+   "scams_caught": 23,
+   "scams_missed_as_legit": 24,
+   "scams_missed_as_casino": 0,
+   "scam_campaigns_caught": 23,
+   "by_type": {
+    "phishing": {
+     "pages": 7,
+     "caught": 1
+    },
+    "lookalike": {
+     "pages": 7,
+     "caught": 0
+    },
+    "other_scam": {
+     "pages": 33,
+     "caught": 22
+    }
+   },
+   "false_scam_on_legit": 9,
+   "false_scam_by_type": {
+    "benign": 9
+   },
+   "legit_login_or_payment_pages": 591,
+   "false_scam_on_legit_login_or_payment": 0,
+   "false_casino": 25,
+   "casino_missed": 3
+  },
+  "fold3": {
+   "scams": 47,
+   "scams_caught": 11,
+   "scams_missed_as_legit": 36,
+   "scams_missed_as_casino": 0,
+   "scam_campaigns_caught": 11,
+   "by_type": {
+    "phishing": {
+     "pages": 7,
+     "caught": 1
+    },
+    "lookalike": {
+     "pages": 7,
+     "caught": 0
+    },
+    "other_scam": {
+     "pages": 33,
+     "caught": 10
+    }
+   },
+   "false_scam_on_legit": 4,
+   "false_scam_by_type": {
+    "benign": 4
+   },
+   "legit_login_or_payment_pages": 591,
+   "false_scam_on_legit_login_or_payment": 1,
+   "false_casino": 2,
+   "casino_missed": 8
+  },
+  "fold4": {
+   "scams": 47,
+   "scams_caught": 25,
+   "scams_missed_as_legit": 22,
+   "scams_missed_as_casino": 0,
+   "scam_campaigns_caught": 25,
+   "by_type": {
+    "phishing": {
+     "pages": 7,
+     "caught": 3
+    },
+    "lookalike": {
+     "pages": 7,
+     "caught": 0
+    },
+    "other_scam": {
+     "pages": 33,
+     "caught": 22
+    }
+   },
+   "false_scam_on_legit": 15,
+   "false_scam_by_type": {
+    "benign": 14,
+    "parked": 1
+   },
+   "legit_login_or_payment_pages": 591,
+   "false_scam_on_legit_login_or_payment": 3,
+   "false_casino": 31,
+   "casino_missed": 4
+  },
+  "five_model_mean": {
+   "scams": 47,
+   "scams_caught": 17,
+   "scams_missed_as_legit": 30,
+   "scams_missed_as_casino": 0,
+   "scam_campaigns_caught": 17,
+   "by_type": {
+    "phishing": {
+     "pages": 7,
+     "caught": 2
+    },
+    "lookalike": {
+     "pages": 7,
+     "caught": 0
+    },
+    "other_scam": {
+     "pages": 33,
+     "caught": 15
+    }
+   },
+   "false_scam_on_legit": 3,
+   "false_scam_by_type": {
+    "benign": 3
+   },
+   "legit_login_or_payment_pages": 591,
+   "false_scam_on_legit_login_or_payment": 0,
+   "false_casino": 26,
+   "casino_missed": 2
+  },
+  "S3": {
+   "scams": 47,
+   "scams_caught": 27,
+   "scams_missed_as_legit": 20,
+   "scams_missed_as_casino": 0,
+   "scam_campaigns_caught": 27,
+   "by_type": {
+    "phishing": {
+     "pages": 7,
+     "caught": 2
+    },
+    "lookalike": {
+     "pages": 7,
+     "caught": 0
+    },
+    "other_scam": {
+     "pages": 33,
+     "caught": 25
+    }
+   },
+   "false_scam_on_legit": 6,
+   "false_scam_by_type": {
+    "benign": 6
+   },
+   "legit_login_or_payment_pages": 591,
+   "false_scam_on_legit_login_or_payment": 1,
+   "false_casino": 7,
+   "casino_missed": 2
+  }
+ }
+}

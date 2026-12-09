@@ -1,0 +1,1240 @@
+{
+ "rule": "see c2.py docstring (fixed before the check)",
+ "decision": {
+  "group": "october | other_scam | long",
+  "pages": 96,
+  "R1_new_relevant_line_share": 0.948,
+  "R1_pass": true,
+  "R2_net_relevant_gain_share": 0.833,
+  "R2_pass": true,
+  "R3_median_share_gain_points": -0.8,
+  "R3_pass": false,
+  "proceed": false
+ },
+ "cells": {
+  "gap | casino | long": {
+   "pages": 359,
+   "a_tokens_median": 1417.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.086,
+    "C2": 0.071
+   },
+   "share_gain_points_median": -0.8,
+   "relevant_lines_median": {
+    "present": 51.0,
+    "A": 5.0,
+    "C2": 8.0
+   },
+   "pages_with_new_relevant_line": 341,
+   "pages_with_relevant_line_hidden": 126,
+   "pages_net_relevant_gain": 281,
+   "pages_net_relevant_loss": 63,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.928,
+   "in_view_present_A_C2": {
+    "act": [
+     359,
+     333,
+     356
+    ],
+    "sens": [
+     308,
+     17,
+     32
+    ],
+    "h": [
+     358,
+     338,
+     354
+    ],
+    "f": [
+     215,
+     36,
+     62
+    ],
+    "b": [
+     168,
+     135,
+     135
+    ],
+    "brand": [
+     150,
+     6,
+     14
+    ]
+   }
+  },
+  "gap | casino | short": {
+   "pages": 2,
+   "a_tokens_median": 260.5,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 2.5,
+    "A": 2.5,
+    "C2": 2.5
+   },
+   "pages_with_new_relevant_line": 0,
+   "pages_with_relevant_line_hidden": 0,
+   "pages_net_relevant_gain": 0,
+   "pages_net_relevant_loss": 0,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.0,
+   "in_view_present_A_C2": {
+    "act": [
+     1,
+     1,
+     1
+    ],
+    "sens": [
+     0,
+     0,
+     0
+    ],
+    "h": [
+     2,
+     2,
+     2
+    ],
+    "f": [
+     0,
+     0,
+     0
+    ],
+    "b": [
+     0,
+     0,
+     0
+    ],
+    "brand": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "gap | legit login/payment | long": {
+   "pages": 183,
+   "a_tokens_median": 1545.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.165,
+    "C2": 0.167
+   },
+   "share_gain_points_median": -0.2,
+   "relevant_lines_median": {
+    "present": 37.0,
+    "A": 8.0,
+    "C2": 13.0
+   },
+   "pages_with_new_relevant_line": 166,
+   "pages_with_relevant_line_hidden": 118,
+   "pages_net_relevant_gain": 126,
+   "pages_net_relevant_loss": 44,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.923,
+   "in_view_present_A_C2": {
+    "act": [
+     183,
+     152,
+     175
+    ],
+    "sens": [
+     160,
+     70,
+     94
+    ],
+    "h": [
+     175,
+     138,
+     158
+    ],
+    "f": [
+     169,
+     94,
+     117
+    ],
+    "b": [
+     181,
+     130,
+     166
+    ],
+    "brand": [
+     39,
+     5,
+     6
+    ]
+   }
+  },
+  "gap | legit login/payment | short": {
+   "pages": 408,
+   "a_tokens_median": 119.0,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 5.0,
+    "A": 5.0,
+    "C2": 5.0
+   },
+   "pages_with_new_relevant_line": 103,
+   "pages_with_relevant_line_hidden": 22,
+   "pages_net_relevant_gain": 95,
+   "pages_net_relevant_loss": 21,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     402,
+     386,
+     402
+    ],
+    "sens": [
+     356,
+     335,
+     356
+    ],
+    "h": [
+     344,
+     343,
+     343
+    ],
+    "f": [
+     374,
+     369,
+     374
+    ],
+    "b": [
+     400,
+     350,
+     400
+    ],
+    "brand": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "gap | legit other | long": {
+   "pages": 1349,
+   "a_tokens_median": 1507.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.151,
+    "C2": 0.139
+   },
+   "share_gain_points_median": -0.4,
+   "relevant_lines_median": {
+    "present": 31.0,
+    "A": 6.0,
+    "C2": 11.0
+   },
+   "pages_with_new_relevant_line": 1253,
+   "pages_with_relevant_line_hidden": 543,
+   "pages_net_relevant_gain": 1088,
+   "pages_net_relevant_loss": 153,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.695,
+   "in_view_present_A_C2": {
+    "act": [
+     1170,
+     677,
+     1028
+    ],
+    "sens": [
+     151,
+     24,
+     46
+    ],
+    "h": [
+     1336,
+     1277,
+     1294
+    ],
+    "f": [
+     479,
+     171,
+     235
+    ],
+    "b": [
+     921,
+     499,
+     658
+    ],
+    "brand": [
+     263,
+     60,
+     57
+    ]
+   }
+  },
+  "gap | legit other | short": {
+   "pages": 856,
+   "a_tokens_median": 103.0,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 3.0,
+    "A": 3.0,
+    "C2": 3.0
+   },
+   "pages_with_new_relevant_line": 58,
+   "pages_with_relevant_line_hidden": 59,
+   "pages_net_relevant_gain": 51,
+   "pages_net_relevant_loss": 55,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.998,
+   "in_view_present_A_C2": {
+    "act": [
+     567,
+     564,
+     567
+    ],
+    "sens": [
+     13,
+     13,
+     13
+    ],
+    "h": [
+     794,
+     793,
+     781
+    ],
+    "f": [
+     73,
+     73,
+     64
+    ],
+    "b": [
+     145,
+     127,
+     135
+    ],
+    "brand": [
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "gap | lookalike | long": {
+   "pages": 4,
+   "a_tokens_median": 1313.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.181,
+    "C2": 0.203
+   },
+   "share_gain_points_median": 0.2,
+   "relevant_lines_median": {
+    "present": 21.0,
+    "A": 8.5,
+    "C2": 14.0
+   },
+   "pages_with_new_relevant_line": 4,
+   "pages_with_relevant_line_hidden": 3,
+   "pages_net_relevant_gain": 3,
+   "pages_net_relevant_loss": 1,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     4,
+     3,
+     4
+    ],
+    "sens": [
+     3,
+     2,
+     3
+    ],
+    "h": [
+     4,
+     4,
+     3
+    ],
+    "f": [
+     4,
+     4,
+     3
+    ],
+    "b": [
+     3,
+     3,
+     3
+    ],
+    "brand": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "gap | lookalike | short": {
+   "pages": 3,
+   "a_tokens_median": 107.0,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 3.0,
+    "A": 3.0,
+    "C2": 3.0
+   },
+   "pages_with_new_relevant_line": 0,
+   "pages_with_relevant_line_hidden": 0,
+   "pages_net_relevant_gain": 0,
+   "pages_net_relevant_loss": 0,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     2,
+     2,
+     2
+    ],
+    "sens": [
+     0,
+     0,
+     0
+    ],
+    "h": [
+     3,
+     3,
+     3
+    ],
+    "f": [
+     0,
+     0,
+     0
+    ],
+    "b": [
+     1,
+     1,
+     1
+    ],
+    "brand": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "gap | other_scam | long": {
+   "pages": 27,
+   "a_tokens_median": 1499.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.17,
+    "C2": 0.175
+   },
+   "share_gain_points_median": -0.0,
+   "relevant_lines_median": {
+    "present": 31.0,
+    "A": 8.0,
+    "C2": 12.0
+   },
+   "pages_with_new_relevant_line": 24,
+   "pages_with_relevant_line_hidden": 11,
+   "pages_net_relevant_gain": 23,
+   "pages_net_relevant_loss": 1,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.623,
+   "in_view_present_A_C2": {
+    "act": [
+     25,
+     21,
+     23
+    ],
+    "sens": [
+     7,
+     0,
+     0
+    ],
+    "h": [
+     27,
+     24,
+     25
+    ],
+    "f": [
+     22,
+     12,
+     16
+    ],
+    "b": [
+     27,
+     15,
+     19
+    ],
+    "brand": [
+     1,
+     1,
+     0
+    ]
+   }
+  },
+  "gap | other_scam | short": {
+   "pages": 6,
+   "a_tokens_median": 227.0,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 0.753
+   },
+   "share_gain_points_median": -11.5,
+   "relevant_lines_median": {
+    "present": 6.0,
+    "A": 6.0,
+    "C2": 2.0
+   },
+   "pages_with_new_relevant_line": 0,
+   "pages_with_relevant_line_hidden": 3,
+   "pages_net_relevant_gain": 0,
+   "pages_net_relevant_loss": 3,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     4,
+     4,
+     4
+    ],
+    "sens": [
+     1,
+     1,
+     1
+    ],
+    "h": [
+     4,
+     4,
+     4
+    ],
+    "f": [
+     2,
+     2,
+     2
+    ],
+    "b": [
+     4,
+     4,
+     2
+    ],
+    "brand": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "gap | phishing | long": {
+   "pages": 3,
+   "a_tokens_median": 800.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.393,
+    "C2": 0.408
+   },
+   "share_gain_points_median": 0.6,
+   "relevant_lines_median": {
+    "present": 8.0,
+    "A": 4.0,
+    "C2": 4.0
+   },
+   "pages_with_new_relevant_line": 1,
+   "pages_with_relevant_line_hidden": 1,
+   "pages_net_relevant_gain": 0,
+   "pages_net_relevant_loss": 0,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     3,
+     3,
+     3
+    ],
+    "sens": [
+     1,
+     0,
+     0
+    ],
+    "h": [
+     2,
+     2,
+     2
+    ],
+    "f": [
+     1,
+     0,
+     0
+    ],
+    "b": [
+     1,
+     1,
+     1
+    ],
+    "brand": [
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  "gap | phishing | short": {
+   "pages": 4,
+   "a_tokens_median": 368.5,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 0.916
+   },
+   "share_gain_points_median": -8.4,
+   "relevant_lines_median": {
+    "present": 11.0,
+    "A": 10.0,
+    "C2": 11.0
+   },
+   "pages_with_new_relevant_line": 1,
+   "pages_with_relevant_line_hidden": 1,
+   "pages_net_relevant_gain": 1,
+   "pages_net_relevant_loss": 1,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     4,
+     4,
+     4
+    ],
+    "sens": [
+     4,
+     4,
+     4
+    ],
+    "h": [
+     4,
+     4,
+     4
+    ],
+    "f": [
+     4,
+     4,
+     4
+    ],
+    "b": [
+     4,
+     3,
+     4
+    ],
+    "brand": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "october | casino | long": {
+   "pages": 1054,
+   "a_tokens_median": 1441.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.072,
+    "C2": 0.067
+   },
+   "share_gain_points_median": -0.5,
+   "relevant_lines_median": {
+    "present": 53.0,
+    "A": 5.0,
+    "C2": 8.0
+   },
+   "pages_with_new_relevant_line": 975,
+   "pages_with_relevant_line_hidden": 375,
+   "pages_net_relevant_gain": 814,
+   "pages_net_relevant_loss": 163,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.898,
+   "in_view_present_A_C2": {
+    "act": [
+     1054,
+     978,
+     1040
+    ],
+    "sens": [
+     853,
+     23,
+     101
+    ],
+    "h": [
+     1053,
+     1016,
+     1051
+    ],
+    "f": [
+     534,
+     34,
+     88
+    ],
+    "b": [
+     579,
+     362,
+     414
+    ],
+    "brand": [
+     323,
+     28,
+     35
+    ]
+   }
+  },
+  "october | casino | short": {
+   "pages": 18,
+   "a_tokens_median": 147.5,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 4.0,
+    "A": 4.0,
+    "C2": 2.5
+   },
+   "pages_with_new_relevant_line": 1,
+   "pages_with_relevant_line_hidden": 5,
+   "pages_net_relevant_gain": 1,
+   "pages_net_relevant_loss": 5,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     12,
+     12,
+     12
+    ],
+    "sens": [
+     2,
+     2,
+     2
+    ],
+    "h": [
+     10,
+     9,
+     10
+    ],
+    "f": [
+     3,
+     3,
+     3
+    ],
+    "b": [
+     10,
+     10,
+     6
+    ],
+    "brand": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "october | legit login/payment | long": {
+   "pages": 400,
+   "a_tokens_median": 1540.5,
+   "distinct_body_share_in_view_median": {
+    "A": 0.163,
+    "C2": 0.168
+   },
+   "share_gain_points_median": -0.1,
+   "relevant_lines_median": {
+    "present": 36.5,
+    "A": 8.0,
+    "C2": 12.0
+   },
+   "pages_with_new_relevant_line": 370,
+   "pages_with_relevant_line_hidden": 223,
+   "pages_net_relevant_gain": 294,
+   "pages_net_relevant_loss": 77,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.924,
+   "in_view_present_A_C2": {
+    "act": [
+     399,
+     321,
+     382
+    ],
+    "sens": [
+     348,
+     141,
+     205
+    ],
+    "h": [
+     381,
+     282,
+     339
+    ],
+    "f": [
+     379,
+     201,
+     261
+    ],
+    "b": [
+     388,
+     283,
+     362
+    ],
+    "brand": [
+     71,
+     19,
+     21
+    ]
+   }
+  },
+  "october | legit login/payment | short": {
+   "pages": 731,
+   "a_tokens_median": 123.0,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 5.0,
+    "A": 5.0,
+    "C2": 5.0
+   },
+   "pages_with_new_relevant_line": 221,
+   "pages_with_relevant_line_hidden": 42,
+   "pages_net_relevant_gain": 212,
+   "pages_net_relevant_loss": 39,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     702,
+     667,
+     702
+    ],
+    "sens": [
+     644,
+     612,
+     644
+    ],
+    "h": [
+     556,
+     550,
+     554
+    ],
+    "f": [
+     654,
+     642,
+     651
+    ],
+    "b": [
+     715,
+     625,
+     710
+    ],
+    "brand": [
+     5,
+     4,
+     4
+    ]
+   }
+  },
+  "october | legit other | long": {
+   "pages": 2928,
+   "a_tokens_median": 1454.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.202,
+    "C2": 0.203
+   },
+   "share_gain_points_median": -0.3,
+   "relevant_lines_median": {
+    "present": 26.0,
+    "A": 6.0,
+    "C2": 11.0
+   },
+   "pages_with_new_relevant_line": 2722,
+   "pages_with_relevant_line_hidden": 1167,
+   "pages_net_relevant_gain": 2375,
+   "pages_net_relevant_loss": 343,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.687,
+   "in_view_present_A_C2": {
+    "act": [
+     2527,
+     1422,
+     2234
+    ],
+    "sens": [
+     292,
+     55,
+     98
+    ],
+    "h": [
+     2892,
+     2765,
+     2820
+    ],
+    "f": [
+     1276,
+     452,
+     695
+    ],
+    "b": [
+     2046,
+     1095,
+     1490
+    ],
+    "brand": [
+     407,
+     108,
+     120
+    ]
+   }
+  },
+  "october | legit other | short": {
+   "pages": 2620,
+   "a_tokens_median": 103.0,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 3.0,
+    "A": 3.0,
+    "C2": 3.0
+   },
+   "pages_with_new_relevant_line": 155,
+   "pages_with_relevant_line_hidden": 147,
+   "pages_net_relevant_gain": 136,
+   "pages_net_relevant_loss": 129,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     1800,
+     1785,
+     1799
+    ],
+    "sens": [
+     31,
+     31,
+     31
+    ],
+    "h": [
+     2407,
+     2401,
+     2396
+    ],
+    "f": [
+     121,
+     120,
+     103
+    ],
+    "b": [
+     293,
+     244,
+     261
+    ],
+    "brand": [
+     70,
+     70,
+     67
+    ]
+   }
+  },
+  "october | lookalike | long": {
+   "pages": 35,
+   "a_tokens_median": 1151.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.265,
+    "C2": 0.259
+   },
+   "share_gain_points_median": -0.8,
+   "relevant_lines_median": {
+    "present": 11.0,
+    "A": 8.0,
+    "C2": 9.0
+   },
+   "pages_with_new_relevant_line": 21,
+   "pages_with_relevant_line_hidden": 14,
+   "pages_net_relevant_gain": 16,
+   "pages_net_relevant_loss": 9,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.867,
+   "in_view_present_A_C2": {
+    "act": [
+     33,
+     19,
+     33
+    ],
+    "sens": [
+     9,
+     5,
+     7
+    ],
+    "h": [
+     35,
+     35,
+     34
+    ],
+    "f": [
+     11,
+     4,
+     7
+    ],
+    "b": [
+     27,
+     9,
+     8
+    ],
+    "brand": [
+     12,
+     2,
+     2
+    ]
+   }
+  },
+  "october | lookalike | short": {
+   "pages": 43,
+   "a_tokens_median": 98.0,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 1.0,
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "pages_with_new_relevant_line": 5,
+   "pages_with_relevant_line_hidden": 5,
+   "pages_net_relevant_gain": 5,
+   "pages_net_relevant_loss": 3,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     8,
+     5,
+     8
+    ],
+    "sens": [
+     2,
+     2,
+     2
+    ],
+    "h": [
+     28,
+     28,
+     27
+    ],
+    "f": [
+     10,
+     10,
+     10
+    ],
+    "b": [
+     17,
+     15,
+     15
+    ],
+    "brand": [
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "october | other_scam | long": {
+   "pages": 96,
+   "a_tokens_median": 1431.5,
+   "distinct_body_share_in_view_median": {
+    "A": 0.263,
+    "C2": 0.26
+   },
+   "share_gain_points_median": -0.8,
+   "relevant_lines_median": {
+    "present": 24.0,
+    "A": 7.0,
+    "C2": 13.0
+   },
+   "pages_with_new_relevant_line": 91,
+   "pages_with_relevant_line_hidden": 33,
+   "pages_net_relevant_gain": 80,
+   "pages_net_relevant_loss": 12,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.739,
+   "in_view_present_A_C2": {
+    "act": [
+     81,
+     60,
+     71
+    ],
+    "sens": [
+     22,
+     1,
+     9
+    ],
+    "h": [
+     95,
+     92,
+     93
+    ],
+    "f": [
+     52,
+     29,
+     37
+    ],
+    "b": [
+     76,
+     47,
+     62
+    ],
+    "brand": [
+     13,
+     4,
+     3
+    ]
+   }
+  },
+  "october | other_scam | short": {
+   "pages": 90,
+   "a_tokens_median": 441.0,
+   "distinct_body_share_in_view_median": {
+    "A": 0.977,
+    "C2": 0.936
+   },
+   "share_gain_points_median": -4.1,
+   "relevant_lines_median": {
+    "present": 16.0,
+    "A": 15.0,
+    "C2": 16.0
+   },
+   "pages_with_new_relevant_line": 69,
+   "pages_with_relevant_line_hidden": 29,
+   "pages_net_relevant_gain": 44,
+   "pages_net_relevant_loss": 29,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     10,
+     10,
+     10
+    ],
+    "sens": [
+     1,
+     1,
+     1
+    ],
+    "h": [
+     80,
+     80,
+     80
+    ],
+    "f": [
+     6,
+     6,
+     5
+    ],
+    "b": [
+     77,
+     77,
+     75
+    ],
+    "brand": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "october | phishing | long": {
+   "pages": 28,
+   "a_tokens_median": 1036.5,
+   "distinct_body_share_in_view_median": {
+    "A": 0.258,
+    "C2": 0.259
+   },
+   "share_gain_points_median": -1.6,
+   "relevant_lines_median": {
+    "present": 19.0,
+    "A": 9.0,
+    "C2": 9.0
+   },
+   "pages_with_new_relevant_line": 17,
+   "pages_with_relevant_line_hidden": 7,
+   "pages_net_relevant_gain": 14,
+   "pages_net_relevant_loss": 4,
+   "hidden_lines_that_were_collapsed_repeats_share": 0.736,
+   "in_view_present_A_C2": {
+    "act": [
+     22,
+     18,
+     22
+    ],
+    "sens": [
+     7,
+     4,
+     6
+    ],
+    "h": [
+     26,
+     24,
+     25
+    ],
+    "f": [
+     9,
+     6,
+     8
+    ],
+    "b": [
+     25,
+     8,
+     16
+    ],
+    "brand": [
+     17,
+     3,
+     3
+    ]
+   }
+  },
+  "october | phishing | short": {
+   "pages": 50,
+   "a_tokens_median": 172.0,
+   "distinct_body_share_in_view_median": {
+    "A": 1.0,
+    "C2": 1.0
+   },
+   "share_gain_points_median": 0.0,
+   "relevant_lines_median": {
+    "present": 6.0,
+    "A": 5.0,
+    "C2": 4.0
+   },
+   "pages_with_new_relevant_line": 11,
+   "pages_with_relevant_line_hidden": 10,
+   "pages_net_relevant_gain": 9,
+   "pages_net_relevant_loss": 10,
+   "hidden_lines_that_were_collapsed_repeats_share": 1.0,
+   "in_view_present_A_C2": {
+    "act": [
+     33,
+     30,
+     33
+    ],
+    "sens": [
+     23,
+     23,
+     23
+    ],
+    "h": [
+     39,
+     38,
+     38
+    ],
+    "f": [
+     31,
+     26,
+     25
+    ],
+    "b": [
+     40,
+     37,
+     39
+    ],
+    "brand": [
+     17,
+     17,
+     16
+    ]
+   }
+  }
+ }
+}

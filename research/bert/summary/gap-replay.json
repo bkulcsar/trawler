@@ -1,0 +1,82 @@
+{
+ "stored": {
+  "S3": {
+   "pages": 1896,
+   "llm": 681,
+   "llm_share": 0.3592,
+   "scams": 39,
+   "scams_dropped": 1,
+   "scams_casino": 0,
+   "casino_auto": 141,
+   "casino_wrong": 3,
+   "casino_wrong_legit": 3
+  },
+  "cascade": {
+   "pages": 1896,
+   "llm": 596,
+   "llm_share": 0.3143,
+   "scams": 39,
+   "scams_dropped": 1,
+   "scams_casino": 0,
+   "casino_auto": 142,
+   "casino_wrong": 3,
+   "casino_wrong_legit": 3
+  },
+  "average": {
+   "pages": 1896,
+   "llm": 669,
+   "llm_share": 0.3528,
+   "scams": 39,
+   "scams_dropped": 0,
+   "scams_casino": 0,
+   "casino_auto": 141,
+   "casino_wrong": 2,
+   "casino_wrong_legit": 2
+  }
+ },
+ "rebuilt": {
+  "S3": {
+   "pages": 1896,
+   "llm": 681,
+   "llm_share": 0.3592,
+   "scams": 39,
+   "scams_dropped": 1,
+   "scams_casino": 0,
+   "casino_auto": 141,
+   "casino_wrong": 3,
+   "casino_wrong_legit": 3
+  },
+  "cascade": {
+   "pages": 1896,
+   "llm": 596,
+   "llm_share": 0.3143,
+   "scams": 39,
+   "scams_dropped": 1,
+   "scams_casino": 0,
+   "casino_auto": 142,
+   "casino_wrong": 3,
+   "casino_wrong_legit": 3
+  },
+  "average": {
+   "pages": 1896,
+   "llm": 669,
+   "llm_share": 0.3528,
+   "scams": 39,
+   "scams_dropped": 0,
+   "scams_casino": 0,
+   "casino_auto": 141,
+   "casino_wrong": 2,
+   "casino_wrong_legit": 2
+  }
+ },
+ "rebuilt_vs_stored": {
+  "oof_max_abs": 0.0,
+  "test_max_abs": 0.0,
+  "thresholds_equal": true,
+  "route_changes": {
+   "S3": 0,
+   "cascade": 0,
+   "average": 0
+  }
+ }
+}

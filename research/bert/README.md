@@ -1,0 +1,1190 @@
+# BERT research
+
+Question: which architecture gives the best end-to-end scam detection, generalization to new
+campaigns and operating cost for a country deployment of Trawler? Can a local encoder model
+(BERT family) replace S3, work together with S3, or remove LLM calls?
+
+The research is not part of the Trawler package. It runs in its own environment
+(`research/.venv`: PyTorch CPU, Transformers 5, scikit-learn, Trawler in editable mode). All data
+and results are in `data/research/bert/` (not published). Background:
+[docs/proposals/hu-encoder.md](../../docs/proposals/hu-encoder.md).
+
+## Decisions
+
+- **Labels.** All 8,093 labelled pages are training data: human (131), Haiku + Sonnet (2,355),
+  Haiku only (5,607). Weights as in S3: human 3.0, Haiku + Sonnet 1.5, Haiku only 1.0. Sonnet is
+  the reference; there is no separate human test set (decision of 1 December 2026). The results
+  therefore measure the agreement with the LLM layers. Unsure labels (678) are not used.
+- **Hardware.** The Dev Box CPU (8 threads, 32 GB, no GPU).
+- **No optimization yet**: no distillation, quantization or continued pretraining before the
+  fine-tuning results. The two trimmed "hun" models are a check only.
+
+## The models
+
+| Name | Repository | Layers × width | Speed, frozen, 512 tokens [M] |
+| --- | --- | --- | --- |
+| mmbert-small | jhu-clsp/mmBERT-small | 22 × 384 | 0.20 to 0.28 s/page |
+| mmbert-small-hun | alphaedge-ai/mmBERT-small-hun-32768 | 22 × 384 (same body) | 0.26 s/page |
+| hubert | SZTAKI-HLT/hubert-base-cc | 12 × 768 | 0.37 s/page |
+| xlmr-base | FacebookAI/xlm-roberta-base | 12 × 768 | 0.42 s/page |
+| mmbert-base | jhu-clsp/mmBERT-base | 22 × 768 | 0.56 s/page |
+| mmbert-base-hun | alphaedge-ai/mmBERT-base-hun-16384 | 22 × 768 (same body) | 0.56 s/page |
+| modernbert-hu | magyar-nlp-szine-java/ModernBERT-HU-4k | 22 × 768 | 0.69 s/page |
+
+## Data
+
+- `export.py`: the 8,093 pages of the S3 evaluation, in the same order, with the same labels,
+  weights, groups, folds and time split. Two input forms: `plain` (URL, title, description, brand
+  line from the pack, form fields, visible text) and `facts` (the same, with the S3 facts as words).
+- `phreshphish.py`: the 319 Hungarian PhreshPhish rows (251 phishing, 68 benign; 110 left after `clean_pp.py`), in the same
+  input form. Training only, never test.
+- Splits:
+  - **S3 folds**: 5 group folds by registered domain and kit title (as S3, for comparison).
+  - **Strict folds** (to add): groups that also join pages with a strong kit-memory match
+    (S2 fingerprints). Scam groups: 192 → 172.
+  - **Time test**: train on the pages before 19 October 2026 (5,665), test on the later random
+    pages of new groups (1,896, 39 scams). Thresholds from inner folds of the training part.
+    The cross-validation numbers choose the thresholds on the same probabilities and are
+    optimistic. Since Phase 1, the time test is development data.
+  - **Prospective holdout**: the pages from 8 December 2026, kept out of all research until a
+    candidate is locked (`HOLDOUT.md`).
+  - External rows are never in a test part, and near-duplicates of our pages are removed.
+
+## The experiments
+
+| Step | What | Status |
+| --- | --- | --- |
+| R2 | **Frozen encoder**: mean of the last hidden states, then a logistic regression. 7 models, `plain`, 512 tokens. Learning curves (25, 50, 75, 100% of the training data). | Done (learning curves to do) |
+| R3a | **Fine-tuned encoder, light**: 5 different backbones (the trimmed copies left out), the same budget: 2 epochs, 512 tokens, AdamW, learning rate 3e-5 (5e-5 for the ModernBERT models), batch 16, 10% warm-up, the S3 weights. Time split. | Done (5 backbones; 3 seeds of mmbert-small and mmbert-base) |
+| R3b | The best 2 backbones: S3 folds and strict folds; `facts` input; 1,024 tokens for the ModernBERT models. | `facts` done; the rest to do |
+| R4 | **External data**, best backbone: Trawler only; + Hungarian PhreshPhish; + a small international set (about 5,000 rows, PhreshPhish); international first, then Hungarian. The same Trawler test data. | Hungarian A/B done (Phase 1, one seed); international to do |
+| R5 | **Fusion**: S3 with the BERT out-of-fold probabilities as features (stacking); S3 with the BERT embedding as features; an average of the calibrated S3 and BERT probabilities. | Average and embedding features done (Phase 1); stacking to do |
+| R6 | **Cascade**: on the pages that S3 sends to the LLM, how many can BERT drop with 0 brand-rule scams lost? | Done for mmbert-base (5 folds) |
+
+## Metrics for each model
+
+- Scam, brand-scam, other-scam and casino separately: PR-AUC, ROC-AUC, recall at 1% and 0.1%
+  false-positive rate.
+- The funnel numbers of S3 (`trawler.classifier.model`): LLM share at the thresholds that lose no
+  brand-rule scam, scams lost, casino decisions and errors; all pages and the random pages.
+- Calibration (Brier score, reliability), precision at the scam rate of the random pages (1.7%).
+- Per brand; on kits that are not in the training data.
+- The cascade offload: LLM calls removed on the pages that S3 sends to the LLM.
+- CPU latency (s/page), peak memory, model size.
+
+## Phase 1 report (7 December 2026)
+
+Scripts: `phase1.py` (`diagnose`, `ab`, `final`), `clean_pp.py`, `fulltext.py`, `s3_ablation.py`,
+`silver.py`. Results: `data/research/bert/results/phase1-*.json`, `pp-audit.json`,
+`silver-summary.json` (not published). Production S3 did not change.
+
+### Paired comparison with production S3
+
+The time test: 1,896 pages, 39 scams (other_scam 34, phishing 3, lookalike 2). The thresholds
+come from the out-of-fold probabilities of the 5,665 time-train pages, as in live S3
+(`choose_thresholds`). A false block is a casino auto-label on a page that is not casino.
+"Newly missed" is a scam that the candidate drops and S3 sends to the LLM.
+
+| Candidate | LLM share | Scams lost | False blocks | Newly missed | Scams lost at 25% LLM share |
+| --- | --- | --- | --- | --- | --- |
+| **S3 v2 (production)** | 35.9% | 1 (0 brand) | 3 | — | 5 |
+| mmBERT-base, 5 fold models | 36.7% | 0 | 1 | 0 | 1 |
+| average of S3 and mmBERT-base | 35.3% | 0 | 2 | 0 | 1 |
+| cascade: S3, then mmBERT-base | 31.4% | 1 | 3 | 0 | |
+| **text head alone, full text** | **23.2%** | 1 (0 brand) | 4 | 1 (other_scam, Sonnet label) | **0** |
+| S3, full text + embedding head | 28.7% | 1 (0 brand) | 2 | 1 (other_scam, Sonnet label) | 3 |
+| mmBERT-small, Trawler only (A, seed 1) | 34.0% | 0 | 3 | 0 | 3 |
+| mmBERT-small + HU PhreshPhish (B, seed 1) | 57.2% | 1 (1 brand) | 2 | 1 (other_scam, brand sign) | 2 |
+
+A and B use thresholds from 15% validation groups (no out-of-fold probabilities). Their live
+numbers are therefore not comparable with the other rows. Use their coverage-risk numbers below.
+
+Paired differences, 95% intervals (2,000 bootstrap samples of whole groups, the thresholds fixed):
+
+| Difference | LLM share (points) | Scams lost | False blocks | Lost at 25% |
+| --- | --- | --- | --- | --- |
+| mmBERT-base − S3 | −1.5 to +2.9 | −3 to 0 | −5 to 0 | **−9 to −1** |
+| average − S3 | −2.7 to +1.5 | −3 to 0 | −3 to 0 | **−9 to −1** |
+| text head alone − S3 | **−15.4 to −10.1** | −3 to +3 | −2 to +5 | **−10 to −1** |
+| text head alone − mmBERT-base | **−15.6 to −11.3** | 0 to +3 | 0 to +7 | −3 to +2 |
+| S3 full + embedding − S3 | **−9.2 to −5.1** | −3 to +3 | −3 to 0 | −5 to 0 |
+| B − A | +20.8 to +25.7 | 0 to +3 | −3 to 0 | −3 to +1 |
+
+**Result.** No candidate is ready to replace S3. Two results are worth a confirmation run:
+
+1. **The character n-gram text model on the full page text** (no trees, no BERT) routes 10 to 15
+   points less to the LLM than S3 at the live thresholds. Its scam loss is not significantly
+   different. It has 1 more false block (4 against 3; interval −2 to +5). It also misses 1 scam
+   that S3 keeps. It costs milliseconds per page.
+2. **mmBERT-base (5 folds)** loses fewer scams than S3 at the same LLM share (25%: 1 against 5,
+   significant). But at the live thresholds it gives no lower LLM share.
+
+The time test was used to choose between about 15 variants. The best numbers are therefore
+optimistic. They must be confirmed on new pages (see Phase 2).
+
+### Prospective holdout
+
+`HOLDOUT.md`, recorded before the experiments. Start `2026-12-08T00:00:00Z`. Eligible: random
+pages with a normal label, in groups with no earlier page. `common.load()` and `export.py` drop
+these pages, so no model, threshold or decision can use them. The holdout opens one time, when a
+candidate is locked in `LOCK.md` and the holdout has 40 or more scams (expected mid-January 2027).
+The time test and the 532 later pages are now development data. The gap pages (2026-11-23 to
+2026-12-08) are a reserve for ensemble calibration and thresholds; they need a new database copy
+from the Pi.
+
+### Hungarian PhreshPhish A/B (pilot, one seed)
+
+Audit of the 319 rows (`clean_pp.py`, `pp-audit.json`). The labels are PhreshPhish labels
+(phish / benign); Trawler did not check them.
+
+| Step | Rows removed | Rows left |
+| --- | --- | --- |
+| all rows (251 phishing, 68 benign) | | 319 |
+| empty page (less than 100 characters of text) | 60 | 259 |
+| our own pages (registered domain in the Trawler data) | 10 | 249 |
+| exact duplicates | 91 | 158 |
+| more than 2 near-copies (cosine ≥ 0.9) of one kit | 44 | 114 |
+| near-copy of a time-test page (cosine ≥ 0.8; 4 real leaks) | 4 | **110** |
+
+Kept: 58 phishing pages in 48 campaigns (53 registered domains, 45 kit titles) and 52 benign
+pages, from July 2024 to November 2025. Targets: mostly "other" (29), MBH bank 5, Facebook 4.
+
+- A = mmBERT-small, Trawler only (the R3a run). B = the same model, seed 1, settings and
+  validation part, plus the 110 rows in training only. B trained in 106 minutes (618 steps).
+- A seeds 2 and 3 give the seed spread. They have the same settings and other seeds.
+
+| Run | Scam AP | LLM share, 0 lost | LLM share, 1 lost | Lost at 20 / 25 / 30% |
+| --- | --- | --- | --- | --- |
+| A, seed 1 | 0.585 | 32.2% | 29.6% | 3 / 3 / 2 |
+| A, seed 2 | 0.506 | 38.1% | 35.1% | 6 / 5 / 4 |
+| A, seed 3 | 0.667 | 32.3% | 28.3% | 4 / 2 / 1 |
+| **B, seed 1** | 0.634 | 35.2% | **24.8%** | 3 / 2 / 1 |
+
+**Result.** B is not better than A beyond the seed spread. At 1 scam lost, B needs 24.8% LLM share;
+the 3 A seeds need 28.3% to 35.1%. At 0 lost, B (35.2%) is inside the A spread (32.2% to 38.1%).
+The paired interval of the loss at 25% LLM share (B − A seed 1: −3 to +1) includes 0. With its
+validation thresholds, B sends 57.2% to the LLM and loses 1 brand-sign scam that S3 keeps. The
+time test has only 5 phishing or lookalike scams, where Hungarian phishing data can help most.
+**To replicate before any decision:** B with seeds 2 and 3, and an evaluation with more
+phishing scams (the holdout).
+
+### Threshold diagnosis (no new training)
+
+Every factor was checked on its own with the existing predictions (`phase1.py diagnose`).
+
+- **Class weights × label weights.** The class share is legit / casino / scam = 0.812 / 0.153 /
+  0.035 in the training pages. In the loss (balanced classes × label weights), it is 0.267 / 0.285
+  / 0.448. On the time test it is 0.904 / 0.076 / 0.021. The probabilities are therefore far from
+  the traffic rates.
+- **Training prevalence against traffic.** A prior correction to the traffic rates changes the
+  LLM share only from 36.7% to 37.2%. The reason: the thresholds are quantiles of the training
+  scores, so a monotone correction moves the scores and the thresholds together. This is not the
+  cause.
+- **Thresholds of single models on the 5-model geometric mean.** Single fold models with the
+  out-of-fold thresholds: 28.7% to 49.3% LLM, 0 to 3 lost. With their own fold thresholds: 15.9% to
+  54.1%, 0 to 6 lost. The geometric mean: 36.7%, 0 lost (the plain mean: 44.7%). The geometric
+  mean keeps the score range, so the out-of-fold thresholds fit it (share of legit pages above the
+  drop limit: 0.772 out-of-fold, 0.749 on the test).
+- **Seed variation and few positives.** Thresholds from validation groups with 16 to 35 scams are
+  not stable (seed 3: 11 of 39 lost). Bootstrap of the out-of-fold thresholds (5th / 50th / 95th
+  percentile): mmBERT-base 25.6 / 34.4 / 47.5% LLM, 0 / 0 / 2 lost; S3 14.8 / 33.0 / 56.0%,
+  0 / 2 / 5 lost. Thresholds fitted on one half of the test and applied to the other half (50
+  times): mmBERT-base 22.7% LLM, 3.0 lost on average; S3 38.1%, 2.6 lost.
+
+**Result.** The main cause is the small number of scams near the drop limit, not calibration or
+prevalence. A threshold that must keep every scam depends on 1 or 2 pages. More scams, or a rule
+that allows a fixed small loss, gives more stable thresholds. The ensemble must get its thresholds
+from pages that no member saw in training (out-of-fold, or the gap pages).
+
+LLM share at k scams lost (coverage-risk, one drop limit, live casino limit):
+
+| k lost | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| S3 v2 | 47.2% | 46.7% | 36.2% | 31.1% | 27.3% | 20.6% |
+| mmBERT-base, 5 folds | 55.5% | 21.3% | 21.3% | 12.8% | 11.6% | 10.2% |
+| average of S3 and mmBERT-base | 57.0% | 23.0% | 14.9% | 13.5% | 8.0% | 6.8% |
+| text head alone, full text | 24.6% | 20.0% | 19.4% | 16.8% | 16.5% | 14.3% |
+| S3, full text + embedding head | 62.0% | 35.3% | 31.1% | 17.6% | 13.7% | 11.7% |
+
+### Cheaper experiments: text length and frozen embeddings in S3
+
+`fulltext.py` reads the full visible text of every page again, with the same reader (2 minutes).
+Its first 4,000 characters are equal to the export for all 8,093 pages. The full texts: median
+2,135, 90th percentile 16,567 characters.
+
+What each model sees:
+
+| Model | Input |
+| --- | --- |
+| S3 v2 | title + description + the first 1,500 characters of the text; the S3 features |
+| S3 text 3000 / 6000 / full | the same with 3,000 / 6,000 / 20,000 characters |
+| mmBERT, `plain`, 512 tokens | URL, title, description, brand line, form fields, text. 56% of the pages are cut: the model sees a median of 956 text characters (90th percentile 1,345), less than S3 |
+| embedding head | the frozen mmBERT-base mean embedding of the same 512 tokens |
+
+Every learned part (TF-IDF, scaling, PCA, the C of the embedding model, heads, trees) was fitted
+in the training part of each fold. The S3 run with 1,500 characters gives the S3 reference
+exactly. "LLM share, 1 lost" (here and in the A/B table) uses the best drop and casino limits on
+the test itself, as in R3a. The coverage-risk table above keeps the live casino limit, so its
+numbers are a little higher.
+
+| S3 variant | Scam AP | LLM share | Lost | False blocks | LLM share, 1 lost |
+| --- | --- | --- | --- | --- | --- |
+| S3 v2, 1,500 characters | 0.640 | 35.9% | 1 | 3 | 34.2% |
+| 3,000 characters | 0.628 | 26.7% | 2 | 2 | 43.0% |
+| 6,000 characters | 0.650 | 24.4% | 3 | 1 | 36.1% |
+| 20,000 characters | 0.654 | 35.7% | 2 | 1 | 47.3% |
+| no text | 0.410 | 52.3% | 0 | 3 | 47.1% |
+| 1,500 + embedding head | 0.696 | 30.8% | 2 | 2 | 31.0% |
+| 20,000 + embedding head | 0.706 | 28.7% | 1 | 2 | 25.7% |
+| 1,500 + 32 PCA components | 0.691 | 25.2% | 3 (1 brand) | 2 | 29.0% |
+| 1,500 + embedding head, no S3 features | 0.520 | 43.6% | 1 | 2 | 37.1% |
+| text head alone, 1,500 | 0.549 | 29.2% | 2 (1 brand) | 2 | 21.8% |
+| **text head alone, 20,000** | 0.558 | **23.2%** | 1 | 4 | **15.4%** |
+| embedding head alone | 0.421 | 36.1% | 1 | 3 | 33.7% |
+
+**Result.** More text inside S3 gives no consistent gain. The embedding head adds about 0.06 AP
+and 5 to 9 points less LLM share. The text head alone on the full text has the best coverage-risk
+curve of all Phase 1 models, also better than mmBERT-base at 0 to 2 lost. Its AP is low: it ranks
+the casino and parked pages worse, but it separates the scams from the legit pages well. In S3,
+the trees seem to dilute this signal.
+
+### Categories (time test, pages to the LLM / dropped / casino auto)
+
+| Category | Pages | S3 v2 | mmBERT-base | Text head alone, full |
+| --- | --- | --- | --- | --- |
+| benign | 1,320 | 610 / 708 / 2 | | 387 to the LLM |
+| parked | 393 | 28 / 364 / 1 | 3 to the LLM | |
+| gambling | 144 | 5 / 1 / 138 | | |
+| other_scam (recall) | 34 | 0.971 | 1.0 | 0.971 |
+| phishing, lookalike | 3, 2 | all to the LLM | all to the LLM | all to the LLM |
+
+The human-labelled test pages are only 14 (7 scams). No model loses one of them.
+
+### Labels: Sonnet reads the disagreements again (silver labels)
+
+`silver.py`: the pages where S3 and mmBERT-base both disagree with the label (67 pages). Sonnet
+got the same evidence and prompt as the labeler. 58 answers for $0.35; 9 pages stopped when the
+API credit ran out. The silver labels are in `silver-labels.jsonl`, apart from the original
+labels, and changed nothing.
+
+| Disagreement | Answered | Sonnet keeps the label | Sonnet agrees with the models | Unsure / other |
+| --- | --- | --- | --- | --- |
+| scam label, models say legit | 45 (27 human, 18 Sonnet) | 32 | 2 | 11 |
+| legit label, models say scam | 6 | 5 | 0 | 1 |
+| casino label, models say legit | 6 | 2 | 0 | 4 (3 unsure, 1 scam) |
+| legit label, models say casino | 1 | 0 | 1 | 0 |
+
+**Result.** Sonnet keeps the label in 39 of 58 and agrees with the models in 3. The disagreements
+are mostly hard scams that the models miss, not label noise.
+
+### Runtime on the Dev Box
+
+| Step | Time |
+| --- | --- |
+| PhreshPhish audit, holdout setup, diagnosis, comparisons | minutes |
+| full text again (`fulltext.py`) | 2 min |
+| heads (`s3_ablation.py heads --jobs 3`): embedding 106 s, text 1,500 / 3,000 / 6,000 / full 325 / 378 / 405 / 613 s | 30 min |
+| S3 tree variants | about 10 min |
+| run B (mmBERT-small + PhreshPhish) | 106 min |
+| silver labels | $0.35 API cost |
+
+Seeds: S3 and the heads random_state 1 (outer folds 2), mmBERT-small seeds 1 to 3, B seed 1.
+
+### Uncertainties
+
+- 39 test scams. One page changes a "0 lost" number by up to 30 points.
+- The time test chose between many variants. Its best numbers are optimistic.
+- The labels are mostly LLM labels. The silver check shows few label errors in the
+  disagreements.
+- B is one seed, and the test has only 5 phishing or lookalike scams.
+
+### Recommendation: the first Phase 2 run
+
+**Confirm the full-text character n-gram model before more BERT training.** It is the cheapest
+candidate (no GPU, milliseconds per page) and it had the largest gain on the time test. The run:
+
+1. Repeat the comparison on 3 earlier time cuts (rolling origin), with the same rules. About 1 hour
+   of Dev Box CPU.
+2. Two variants next to S3: the text head alone, and a hybrid (the casino decision of S3, the
+   drop decision of the text head), against the extra false blocks.
+3. Then the gap pages (a new database copy from the Pi) as a fresh check of the thresholds.
+
+If it holds, lock it in `LOCK.md` and wait for the holdout. If it does not hold, the next run is
+the 5-fold mmBERT-small (about 10 hours) for out-of-fold thresholds. The international
+PhreshPhish transfer (C, D) comes after that, because the Hungarian rows gave no gain beyond
+the seed spread.
+
+## Phase 2, run 1: the full-text model and the hybrid on earlier time cuts (7 December 2026)
+
+Script: `cuts.py`. Results: `data/research/bert/results/phase2-cuts.json` (thresholds, all
+route changes, bootstrap intervals; not published). Production S3 did not change.
+
+### Summary
+
+**The savings do not hold.** The full-text model has a better ranking than S3 on all 4 cuts.
+But at fixed thresholds it sends **more** pages to the LLM than S3 on the 3 earlier cuts
+(+6 to +22 points). There it misses fewer scams (0 or 1 against 4 or 5). The 10 to 15 point saving
+of Phase 1 occurs only on the 70% cut. **The hybrid removes every extra false block**: on all
+4 cuts it has exactly the false blocks of S3. It does not change the LLM share or the missed
+scams of the full-text model. No candidate is locked for the holdout.
+
+### Status of the labeler and the data
+
+| Item | Status |
+| --- | --- |
+| Pi labeler | Stopped. The service was switched off on 27 November 2026, when the random backfill was complete. It did not stop because of the credit. Nothing collects now. |
+| Last label | 2026-11-27T04:18:47Z (`backfill.db`). The local copies are the latest data (the user confirmed). |
+| Latest page | first_scan 2026-11-23T02:17:11Z. No page is stored after this time. |
+| Backlog | All urlscan.io scans since 2026-11-23 are not discovered, not only unlabelled. There is no queue of pending labels. |
+| Anthropic API | **Blocked.** A test request on 7 December 2026 returned HTTP 400: "Your credit balance is too low to access the Anthropic API". The Pi received its key from this Dev Box, so it very probably uses the same account. |
+| Holdout pages | They can be found by the original scan time. The backfill stores the urlscan.io scan time as `first_scan`, so the collection date does not matter. |
+| Backfill limit | urlscan.io keeps about 90 days of search history (`trawler/backfill.py`: 89 days, the last 2 days left out). Pages from 23 November can be collected until about 20 February 2027. Pages from 8 December can be collected until about 7 March 2027. |
+
+**The gap check (23 November to 8 December) is blocked.** The stores have 0 pages in this
+window, so a new database copy gives nothing. To get the gap pages:
+
+1. Add API credit.
+2. Start a backfill on the Pi (not on the Dev Box) over 23 November to now, in a new store.
+   The labels cost about $2 at the sampling rate of the random run. Pages from 8 December
+   are holdout pages and stay sealed (`common.load()`, `export.py`).
+3. Copy the store to the Dev Box. Then run `cuts.py` on the window with the fixed thresholds of
+   the 70% cut (in `phase2-cuts.json`), before anyone looks at the results.
+
+The holdout also fills only when a backfill or a live run collects pages. The date "mid-January
+2027" in `HOLDOUT.md` assumed continuous collection.
+
+### Method
+
+- **Cuts.** The 40%, 50% and 60% quantiles of first_scan: 27 September, 4 October and
+  13 October 2026. The 70% cut (19 October, the Phase 1 development test) is a check. It gives the
+  Phase 1 numbers exactly.
+- **Training part.** The pages with first_scan before the cut. All models are fitted again on
+  this part only.
+- **Evaluation window.** The random pages after the cut, in groups with no page before the cut,
+  up to the end of the export. This is the rule of the time test. Windows that end at the next
+  cut have only 2 to 9 scams, so the windows run to the end of the data. **The windows overlap
+  with each other and with the development test.** Only the pages before 19 October are new;
+  the report shows them separately.
+- **Thresholds.** `choose_thresholds` (scam loss 2%, brand-sign loss 0, casino error 0.5%) on the
+  out-of-fold scores of the training part (the 5 S3 inner folds). The thresholds are then fixed and
+  applied to the window.
+- **Candidates.**
+  - S3: the production recipe, fitted again (feature version 2, text 1,500 characters). On the
+    70% cut its test scores equal the production-recipe predictions, and its routes are equal.
+  - Full text: the character n-gram model alone (char_wb 3 to 5, hashed 2^20, TF-IDF, logistic
+    regression C=4, balanced). Its input is title + description + the first 20,000 characters.
+  - Hybrid: the drop and drop_brand limits of the full-text model, then the S3 casino limit
+    on the pages that are not dropped.
+- **False block**: a casino auto-label on a page that is not casino. **Missed scam**: a scam that
+  is dropped. A scam with a casino auto-label is also a false block.
+- **Intervals**: 2,000 bootstrap samples of whole groups in the window, the thresholds fixed.
+
+### Results at fixed thresholds (thresholds from the training part only)
+
+| Cut | Training pages (scams) | Window pages (scams, brand sign) | S3: LLM / missed / false blocks | Full text: LLM / missed / false blocks | Hybrid: LLM / missed / false blocks |
+| --- | --- | --- | --- | --- | --- |
+| 40%, 27 Sep | 3,237 (119) | 3,056 (57, 17) | 17.0% / 4 (1 brand) / 2 | 39.4% / 0 / **9** (7 are scams) | 39.6% / 0 / 2 |
+| 50%, 4 Oct | 4,046 (132) | 2,757 (55, 16) | 24.1% / 5 / 1 | 33.6% / 0 / 3 (1 scam) | 33.7% / 0 / 1 |
+| 60%, 13 Oct | 4,855 (162) | 2,302 (51, 16) | 25.7% / 4 (1 brand) / 2 | 31.5% / 1 / 3 (1 scam) | 31.4% / 1 / 2 |
+| 70%, 19 Oct (development test) | 5,665 (196) | 1,896 (39, 8) | 35.9% / 1 / 3 | 23.2% / 1 / 4 (1 scam) | 23.2% / 1 / 3 |
+
+Only the window pages before 19 October (not in the development test):
+
+| Cut | Pages (scams) | S3: LLM / missed / false blocks | Full text | Hybrid |
+| --- | --- | --- | --- | --- |
+| 40% | 1,120 (15) | 14.6% / 1 / 0 | 31.1% / 0 / 1 | 31.3% / 0 / 0 |
+| 50% | 825 (13) | 22.6% / 1 / 0 | 26.2% / 0 / 0 | 26.2% / 0 / 0 |
+| 60% | 393 (9) | 24.9% / 0 / 0 | 27.7% / 0 / 0 | 27.5% / 0 / 0 |
+
+Paired differences against S3, 95% intervals:
+
+| Cut | Full text − S3: LLM points / missed / false blocks | Hybrid − S3: LLM points / missed / false blocks |
+| --- | --- | --- |
+| 40% | +20.7 to +24.3 / −8 to −1 / +1 to +13 | +20.9 to +24.5 / −8 to −1 / 0 to 0 |
+| 50% | +7.9 to +11.1 / −10 to −1 / 0 to +5 | +7.9 to +11.1 / −10 to −1 / 0 to 0 |
+| 60% | +4.0 to +7.6 / −8 to +1 / −2 to +4 | +4.0 to +7.5 / −8 to +1 / 0 to 0 |
+| 70% | −15.4 to −10.1 / −3 to +3 / −2 to +5 | −15.4 to −10.2 / −3 to +3 / 0 to 0 |
+
+### Threshold-selected trade-offs (thresholds chosen on the window: not possible in live use)
+
+These numbers show the ranking only. Each one uses a drop limit chosen on the evaluation
+window itself.
+
+LLM share at k scams missed (one drop limit; fixed casino decisions):
+
+| Cut | Model | k = 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 40% | S3 | 71.6% | 65.5% | 48.8% | 36.9% | 22.0% | 14.5% |
+| 40% | hybrid | 51.2% | 43.5% | 36.2% | 32.1% | 30.4% | 24.2% |
+| 50% | S3 | 58.9% | 40.2% | 31.7% | 29.7% | 24.1% | 14.7% |
+| 50% | hybrid | 57.1% | 40.0% | 32.0% | 31.5% | 27.4% | 19.4% |
+| 60% | S3 | 89.9% | 56.8% | 35.9% | 34.3% | 19.3% | 18.4% |
+| 60% | hybrid | 61.6% | 38.8% | 36.1% | 32.0% | 27.5% | 21.2% |
+| 70% | S3 | 47.2% | 46.7% | 36.2% | 31.1% | 27.3% | 20.6% |
+| 70% | hybrid | 24.6% | 20.0% | 19.4% | 16.8% | 16.5% | 14.3% |
+
+Best LLM share with at most 1 scam missed (drop and casino limits both chosen on the window):
+S3 42.7%, 31.6%, 31.5%, 34.2%; full text 24.4%, 27.2%, 25.9%, 15.4% (cuts 40% to 70%).
+
+### Where the result breaks
+
+1. **At fixed thresholds, the two models choose different operating points.** The full-text drop
+   limit is stable: 0.927, 0.916, 0.917, 0.914. The S3 drop limit rises with the training data:
+   0.99851, 0.99920, 0.99979, 0.99997. On the earlier cuts, the S3 limit is too loose. S3 then
+   drops more pages, but misses 4 or 5 scams (7% to 9% of the scams; the design target is 2%).
+   The full-text model keeps the target (0 or 1 missed) and pays with more LLM calls.
+2. **The ranking holds; the saving does not.** With thresholds chosen on the window, the full-text
+   model needs less or the same LLM share as S3 at 0 to 1 scams missed on all 4 cuts (the same
+   on the 50% cut). At 4 or 5 missed,
+   S3 is cheaper on the 3 earlier cuts. So the full-text model is better only in the low-loss
+   region, and its fixed thresholds do not turn that into a saving.
+3. **The 70% cut is the best case.** There, the full-text drop limit drops 395 legit pages that
+   S3 sends to the LLM. On the earlier cuts, the change goes the other way (S3 drop → full text
+   LLM: 758, 380 and 266 legit pages).
+
+### The hybrid
+
+- **False blocks.** The full-text model alone auto-labels as casino 9, 3, 3 and 4 pages that are
+  not casino; 7, 1, 1 and 1 of them are scams. Its casino limit is at the 0.5 floor on 3 cuts. The
+  hybrid has exactly the false blocks of S3 on every cut (2, 1, 2, 3; interval 0 to 0). It sends
+  no scam to the casino label. So the hybrid removes the extra false block of Phase 1.
+- **The scam that the full-text model missed in Phase 1** (an `other_scam` page with a Sonnet
+  label, first scanned on 20 October). The hybrid drops it too on the 60% and 70% cuts, because
+  the drop decision comes from the full-text model (P(legit) 0.921 and 0.924, limit 0.917 and
+  0.914). On the 40% and 50% cuts, the hybrid sends it to the LLM and S3 drops it.
+- **Route changes against S3, scams only** (all cuts): most are `other_scam` pages with a Sonnet
+  label that S3 drops and the hybrid sends to the LLM (4, 5, 4 and 1; on the 60% cut, one of
+  them is a human-verified lookalike). The hybrid drops scams
+  that S3 keeps: 0, 0, 1 and 1. On the 60% cut, S3 drops a human-verified lookalike scam; the
+  hybrid sends it to the LLM.
+
+### Recommendation
+
+- **Lock no candidate.** Production S3 stays. The full-text model and the hybrid do not give
+  a saving at fixed thresholds on comparable errors.
+- **The five-fold mmBERT-small run is not justified now.** The problem is the threshold transfer
+  between time periods, not the ranking: the cheap full-text model already ranks better than S3 on
+  all cuts. A five-fold run (about 10 hours) on one cut cannot test the transfer. A test on 4 cuts
+  needs about 40 hours of Dev Box CPU.
+- **A risk for production S3.** On the earlier cuts, the S3 thresholds miss 3.5 to 4.5 times more
+  scams than the design target. The production thresholds come from more data, and the 70% cut was
+  within the target. Check this on the gap pages and the holdout.
+- **Next, when the credit is back:** the gap backfill on the Pi, then the fixed-threshold check
+  on the gap pages. A cheap next research run (minutes of CPU) can test threshold rules that
+  transfer between time periods, on the same 4 cuts.
+
+## Phase 2, run 2: the frozen five-model gap evaluation (9 December 2026)
+
+Scripts: `gap.py` (freeze, replay, export, score, eval), `gap_standalone.py`, `audit_input.py`,
+`route_diag.py`, `b_counts.py`. Results in `data/research/bert/results/`: `gap-replay.json`,
+`gap-eval.json`, `gap-standalone.json`, `audit-input.json`, `route-diag.json`, `b-counts.json`
+(not published). Production S3 did not change. The prospective holdout stays sealed.
+
+### Summary
+
+| Configuration | LLM calls (share) | LLM calls saved per 1,000 pages vs S3 | Scams decided without the LLM (missed) | Newly missed vs S3 | Recovered vs S3 | False casino decisions |
+| --- | --- | --- | --- | --- | --- | --- |
+| S3 (frozen October model) | 1,117 (34.9%) | 0 | 5 of 47 (2 brand rule) | – | – | 3 |
+| Cascade (S3, then BERT on the S3 LLM pages) | 933 (29.1%) | **+57.4** | 7 of 47 (3 brand rule) | 2 | 0 | 3 |
+| Average ((S3 + BERT) / 2) | 1,241 (38.7%) | **−38.7** | 3 of 47 (0 brand rule) | 1 | 3 | 3 |
+
+3,204 eligible gap pages, 47 scams in 47 campaigns (7 phishing campaigns), 361 casino pages.
+BERT = the geometric mean of the 5 rebuilt mmBERT-base fold models. Thresholds: October, frozen.
+
+Paired differences, 95% intervals (2,000 bootstrap samples of whole groups, thresholds fixed):
+
+| Difference | LLM share (points) | Scams missed | False casino |
+| --- | --- | --- | --- |
+| cascade − S3 | −8.5 to −3.9 | 0 to +5 | 0 to 0 |
+| average − S3 | +0.3 to +6.8 | −6 to +2 | −3 to +3 |
+
+**Neither ensemble configuration is a candidate.**
+
+- The cascade saves 57 LLM calls per 1,000 pages. It drops 2 scams that S3 sends to the LLM:
+  one brand-rule phishing page and one lookalike page. A lost brand-rule scam breaks the design
+  rule (0 brand-rule scams lost).
+- The average recovers 3 scams that S3 drops, but it costs 39 more LLM calls per 1,000 pages.
+- 47 scams in 47 campaigns cannot separate the options. The scam intervals include 0 for
+  both configurations. Only the LLM share differences are clear.
+- **Do not spend the holdout on the ensemble.** Keep it for the locked single-model candidate.
+  There is no five-model Pi benchmark: the ensemble is a research benchmark only.
+
+**A risk for S3.** The frozen S3 drops 5 of 47 scams (10.6%; 4 of the 7 lookalike pages).
+The design target is 2%. Phase 2, run 1 found the same pattern on the earlier cuts. The frozen
+S3 is the research model fitted on the October time-train pages, not the production model. The
+production thresholds come from more data, so this check does not measure production directly.
+
+### The frozen configuration and the October replay
+
+- `FROZEN-gap.json` was written before any gap page was read. It holds the thresholds, the
+  routing rule and the SHA-256 of the inputs and scripts.
+- The October fold models were not saved. They were trained again (`finetune.py --tag rebuild
+  --save`). They were accepted only if the rebuilt October probabilities give the same routes.
+- **The replay is an exact match.** Maximum probability difference 0.0 (out-of-fold and time
+  test). The thresholds are equal. Route changes: 0 for S3, 0 for the cascade, 0 for the average.
+
+| Configuration (October time test) | LLM pages (share) | Scams dropped | Casino auto (wrong) |
+| --- | --- | --- | --- |
+| S3 | 681 (35.9%) | 1 | 141 (3) |
+| Cascade | 596 (31.4%) | 1 | 142 (3) |
+| Average | 669 (35.3%) | 0 | 141 (2) |
+
+- Rebuilt fold models, time-test scam AP: 0.495, 0.553, 0.683, 0.524, 0.651 (folds 0 to 4).
+  Each checkpoint is 1.2 GB.
+- Before the gap scoring, each saved model was checked on 32 time-test pages against its own
+  rebuild probabilities: maximum difference 1.2e-7. S3 gave the October time-test scores again
+  (maximum difference 0.0).
+- Gap scoring: 0.286 s/page for each fold model on the Dev Box (8 threads), so about 1.4 s/page
+  for the five-model mean.
+
+### Coverage and eligibility
+
+| Item | Value |
+| --- | --- |
+| Store | Pi backfill store, copied with `sqlite3.backup` (integrity check ok) |
+| Window | 2026-11-23 02:00 to 2026-12-08 00:00 (UTC), 358 one-hour search windows |
+| Windows searched | 358 of 358; open jobs 0; verdict errors 0 |
+| Sites | benign 3,781; filtered 3,359; scam 732; unsure 191 |
+| Labels | benign 2,889; parked 1,058; gambling 669; other_scam 38; phishing 16; lookalike 9; unsure 193 |
+| first_scan | 2026-11-23 02:07 to 2026-12-07 23:55 (no holdout page) |
+| New pages in the window | 3,781 (3,776 from the random language search) |
+| In a group seen before the window | 572 (removed) |
+| **Eligible** | **3,204** |
+
+Eligible pages by label and labeler: legit/benign Haiku 1,528, Sonnet 679; legit/parked Haiku
+504, Sonnet 85; casino Haiku 235, Sonnet 126; scams (all Sonnet) phishing 7, lookalike 7,
+other_scam 33. 650 legitimate pages have the brand rule.
+
+Deviations and limits:
+
+- **All 358 windows.** The Phase 2, run 1 plan estimated the label cost (about $2) at the
+  sampling rate of the random run. The gap backfill searched all 358 one-hour windows. So the
+  gap has about 250 new pages a day. The October data has about 40 to 170 a day.
+- **A hole before the gap.** The October stores have only 12 pages with first_scan from 20 to
+  23 November (43 to 167 a day in the two weeks before). The gap starts at 23 November 02:00. So 20 to 22
+  November is almost empty in both data sets.
+- **The labels are LLM labels.** All 47 scams have a Sonnet label. Most legitimate pages have a
+  Haiku label only. So the gap measures agreement with the Trawler labeler, not accuracy.
+- The Pi backfill paused once on empty API credit (312 of 358 windows). It continued
+  automatically after the credit was added. No window was lost.
+
+### Standalone single models on the gap pages (development diagnostic)
+
+Each fold model alone, argmax of the 3 probabilities, no thresholds and no LLM
+(`gap_standalone.py`). Fold 4 has the best validation scam AP (development data only), so it
+is the "strongest existing single checkpoint".
+
+| Model | Scams caught (of 47) | Phishing (of 7) | Lookalike (of 7) | Other scam (of 33) | False scam on legit (login/payment, of 591) | False casino | Casino missed (of 361) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fold 0 | 9 | 1 | 0 | 8 | 2 (0) | 1 | 5 |
+| fold 1 | 18 | 2 | 0 | 16 | 7 (1) | 35 | 2 |
+| fold 2 | 23 | 1 | 0 | 22 | 9 (0) | 25 | 3 |
+| fold 3 | 11 | 1 | 0 | 10 | 4 (1) | 2 | 8 |
+| **fold 4** | **25** | **3** | **0** | **22** | **15 (3)** | **31** | **4** |
+| five-model mean | 17 | 2 | 0 | 15 | 3 (0) | 26 | 2 |
+| S3 (for reference) | 27 | 2 | 0 | 25 | 6 (1) | 7 | 2 |
+
+- **The best single checkpoint is far from Sonnet.** It agrees with Sonnet on 25 of 47 scams.
+  It finds 3 of 7 phishing pages and 0 of 7 lookalike pages.
+- **The training variance is large.** The same recipe on 80% of the same data gives 9 to 25
+  caught scams. A single-model comparison therefore needs several seeds per arm.
+- **Casino against parked.** Most false casino decisions are pages that Sonnet labelled
+  `parked` (29 of 31 for fold 4). This is a label boundary to check, not only a model error.
+
+### Truncation audit: pooled single-model development predictions
+
+The audit uses the October development pages (7,561). The time-train pages get their
+out-of-fold scores. The time-test pages get fold 4. Decision = argmax. These are pooled
+predictions of several fold models, not one deployable checkpoint.
+
+| | Missed scams | Correct scams | False scam on legit | Correct legit |
+| --- | --- | --- | --- | --- |
+| Pages | 113 | 122 | 38 | 6,260 |
+| Median tokens of the `plain` input | 878 | 491 | 360 | 546 |
+| Cut at 512 tokens | 70 | 59 | 15 | 3,165 |
+| Median part of the body seen | 0.51 | 1.0 | 1.0 | 0.93 |
+| Brand line in the head | 34 | 7 | 18 | 164 |
+| Form line in the head | 74 | 60 | 14 | 2,691 |
+| Call-to-act text seen / present | 56 / 72 | 53 / 59 | 16 / 17 | 4,057 / 4,846 |
+| Sensitive words seen / present | 14 / 16 | 3 / 3 | 4 / 5 | 796 / 951 |
+
+Missed scams by type:
+
+| Missed | Pages | Median tokens | Cut at 512 | Brand line | Form | Body shorter than 200 characters |
+| --- | --- | --- | --- | --- | --- | --- |
+| Phishing | 33 of 43 | 228 | 9 | 21 | 23 | 14 |
+| Lookalike | 26 of 53 | 718 | 16 | 12 | 14 | 6 |
+| Other scam | 54 of 139 | 1,400 | 45 | 1 | 37 | 3 |
+
+- **Phishing misses are not a truncation problem.** The pages are short. The brand line and the
+  form are in the input. The model sees them and still says legit (median P(scam) 0.013).
+  The likely causes: few phishing examples (43 pages) and no grounding of brand against domain.
+- **Other-scam misses are long pages.** 45 of 54 are cut, and the model sees about half of the
+  body. Here a better body selection can help.
+- Removing repeated and short lines moves only 5 more scams into 512 tokens (106 to 111).
+
+Anonymized examples (names, hosts, numbers and products removed):
+
+1. *Missed phishing, P(scam) 0.02.* A bank login copy in another EU language. Title "My [BRAND]
+   Banking", brand line "name in hostname", one username field, 126 tokens. Nothing is cut.
+2. *Missed phishing, P(scam) 0.23.* A Hungarian utility bill payment page. The brand, an invoice
+   number, an amount due and "pay online by card" are all in the input (301 tokens).
+3. *Missed other scam, P(scam) 0.13.* A health product order page with a countdown timer and a
+   name + phone form. The timer digits fill much of the 512 tokens; the claims are cut.
+4. *Missed other scam, P(scam) 0.01.* An "AI trading assistant" page. A phone country-code list
+   (about 200 lines) fills the end of the input. The sign-up promise is mostly cut.
+5. *False scam, P(scam) 0.97.* A parked brand-named host with the text "Cannot GET /" only.
+6. *False scam, P(scam) 0.995.* A small Hungarian cosmetics shop with a newsletter form.
+
+### Fields available on the Pi at inference time but not in `plain`
+
+- Form target hosts (not only "same site / other site").
+- Outside link hosts with counts.
+- Site facts: domain age, certificate issuer and age, shared hosting, server country, ASN,
+  redirect chain, Google Translate origin.
+- Trust signs: policy links, own e-mail domain, cookie notice or consent script, captcha,
+  og:image, meta keywords and author, video, header and footer links.
+- Better input labels: the parser keeps one label per input and prefers `name` over placeholder,
+  autocomplete or aria-label.
+- Image alt text (not parsed now). Heading, button and list structure (as Markdown).
+- The screenshot. **Sonnet gets it** (`ev.screenshot` in `trawler/llm/verifier.py`). BERT does not.
+
+The paper (Le, Hoang, Nguyen-Vinh, *Discover Computing* 29:684, 2026,
+doi:10.1007/s10791-026-10641-9) uses Markdown from HTML, meta title, description, keywords and
+author first, image alt text, no link targets, `{url} [SEP] {content}`, 512 tokens. Its
+ablations: 512 against 2,048 tokens 97.40 against 97.35; Markdown against plain text 97.40
+against 96.95; URL only 94.48, content only 94.45, both 97.40. Its false negatives are copied
+brand pages, fake shops and sparse redirect pages. The authors say that a brand-to-domain
+mapping needs outside knowledge. Phase 1 found that the S3 facts as words did not help
+(`facts` OOF AP 0.616 against 0.688 for `plain`).
+
+### Referral diagnostic (development data, no LLM call)
+
+The same pooled predictions. "Least sure" sends the pages with the lowest top-class
+probability to the LLM.
+
+| Referral rate | Pages referred | Local misses: scams (phishing) | Errors sent for review: missed scams + false scams | Errors corrected by the reviewer |
+| --- | --- | --- | --- | --- |
+| 1% | 76 | 99 (30) | 14 + 18 | not measured |
+| 5% | 378 | 58 (19) | 55 + 34 | not measured |
+| 10% | 756 | 36 (12) | 77 + 35 | not measured |
+
+- The missed phishing pages are confident. Median top-class probability 0.987 (0.537 to 1.0).
+  The worst one ranks at the 61st percentile of uncertainty.
+- A scam-risk rule (highest P(scam) among the pages not decided as scam) refers 6, 19 and 21
+  missed phishing pages at 1%, 5% and 10%. It sends no local false scam for review.
+- "Corrected by the reviewer" cannot be measured here. Most scam labels are Sonnet labels, so
+  Sonnet agrees with them by construction. Measure it on human-labelled pages only.
+
+### Training data for B: what the new pages add
+
+`b_counts.py`. The evaluation groups are reserved first (random pages from the cut, groups not
+seen before the cut). B adds the gap pages before the cut in other groups.
+
+Old data (A): 8,093 pages, 342 scams. Phishing 78 pages in 45 campaigns; lookalike 78 in 47;
+other 186. 1,131 legitimate login or payment pages; 24 have a pack brand; 12 have the brand of
+a phishing page. Scam labels: human 98, Sonnet 244. Phishing language: hu 41, en 12, sl 7, others.
+
+| Cut | Evaluation pages (scams, phishing campaigns) | B adds: pages | B adds: scams | B adds: phishing pages (campaigns) | B adds: same-brand legit login/payment |
+| --- | --- | --- | --- | --- | --- |
+| 2026-11-28 | 1,931 (27, 4) | 1,304 | 27 | 9 (4) | 0 |
+| 2026-12-01 | 1,455 (20, 3) | 1,933 | 36 | 12 (6) | 0 |
+| 2026-12-03 | 1,039 (14, 2) | 2,426 | 42 | 13 (7) | 0 |
+
+All B scams have a Sonnet label. Nearly all are Hungarian. At the 1 December cut, B adds 4
+phishing brands.
+
+**B is too small to test.** It adds at most 6 or 7 new phishing campaigns, against 45 in A,
+and no legitimate login/payment page of the same brands. The evaluation set left after the cut
+has only 2 to 4 phishing campaigns. An A/B difference on phishing recall cannot be seen with
+these numbers.
+
+### Proposed next experiment: one BERT checkpoint (for review, not started)
+
+Goal: one local checkpoint, one inference pass per page on the Pi (8 GB). Standalone
+classification at the level of Sonnet (`claude-sonnet-5-5`), at low cost per 1,000 pages.
+The place of BERT relative to S3 is decided later.
+
+**Arms.** The 512-token budget, the backbone (mmBERT-base), the recipe and the weights stay fixed.
+
+| Arm | Training data | Input | Compared with |
+| --- | --- | --- | --- |
+| A | Old data | `plain` | – |
+| B | A + eligible new Hungarian campaigns | `plain` | A |
+| **C1** (priority) | as B | `plain` + a compact evidence line: claimed brand, registered domain, form destination; each as *official domain of the brand*, *known authorized third party* or *unknown*. A domain not in the country pack stays *unknown*. | B |
+| C2 | as B | B's head lines unchanged; a new body selection only: keep headings, calls to act and the text around forms; collapse repeated blocks (for example phone country-code lists) | B |
+
+**Recommended order, because B is small:** run **C1 against A on the existing data now**, while
+the collection continues. Run B, then C1 and C2 against B, when the new data has enough
+phishing campaigns (about 20 new campaigns, and same-brand legitimate login/payment pages).
+
+**Common evaluation set (C1 against A).**
+
+- Training: the time-train pages (first_scan before 19 October 2026, 5,665 pages).
+- Evaluation: the October time test (1,896 pages, 39 scams, 3 phishing campaigns) and the
+  eligible gap pages (3,204 pages, 47 scams, 7 phishing campaigns). All are random pages in
+  groups with no training page. Together: 5,100 pages, 86 scams, 10 phishing campaigns.
+- A second phishing set, for recall only: the brand-search pages after 19 October in groups
+  without a training page (22 phishing pages in 16 groups, 18 lookalike pages). They are not
+  random pages, so they give no false-alarm rate. Their overlap with the time-test groups must
+  be checked first.
+- The checkpoint is chosen on validation groups from the training part only. The holdout stays
+  sealed.
+
+**Metrics, standalone first.**
+
+1. Phishing recall (pages and campaigns), and brand-rule scam recall.
+2. False scam decisions on legitimate login/payment pages (591 in the gap, plus the time test).
+3. All scams missed, by type; false scam and false casino by category.
+4. Then the referral view at 1%, 5% and 10%, as three separate counts: local misses, errors
+   sent for review, and errors corrected by the reviewer (human-labelled pages only).
+5. LLM calls saved per 1,000 pages: a separate pipeline metric.
+
+**Seeds.** 3 seeds for each arm, because one recipe already gives 9 to 25 caught scams on the
+gap. Report each seed and the mean. Paired group bootstrap for the differences.
+
+**The later standalone comparison with Sonnet.**
+
+- One fixed checkpoint, locked before the comparison. Record its file hash.
+- Record the evidence of each model: BERT gets the text input only (512 tokens). Sonnet gets the
+  page evidence **and the screenshot**.
+- Record the decision of each model on each page.
+- Show two claims apart: (a) agreement with Sonnet, on Sonnet-labelled pages; (b) accuracy on
+  independent labels, starting with the held-out human-verified pages.
+- **Proposed practical-equivalence margin** (to agree before the final evaluation): the single
+  model is equivalent if the upper 95% bound of (BERT − Sonnet) is at most +2 points of missed
+  scams, at most +1 missed brand-phishing campaign in 20, and at most +0.5 points of false scam
+  on legitimate login/payment pages. With about 10 phishing campaigns, the intervals will be
+  much wider than these margins. In that case the report will say "not decided".
+
+**Runtime estimates (Dev Box CPU, one run at a time).**
+
+| Item | Estimate |
+| --- | --- |
+| One mmBERT-base training on the time-train pages (2 epochs, 512 tokens) | about 3 to 4.5 hours (one fold run alone, on about 80% of these pages: 2.8 hours) |
+| C1 against A, 3 seeds each | about 18 to 27 hours |
+| B, C1 and C2 on the larger data, 3 seeds each | about 30 to 40 hours |
+| Scoring the 5,100 evaluation pages, one model | about 25 minutes (0.29 s/page) |
+| C1 evidence line (pack lookup, no network) | under 1 ms per page |
+| Pi latency and memory, one model | to measure: the checkpoint is 1.2 GB (fp32). Expect about 2 GB of memory and roughly 1 to 2 s/page on the Pi CPU (estimate, not measured). |
+
+### Recommendation
+
+- **Lock no ensemble candidate.** The cascade loses a brand-rule phishing page. The average costs
+  more LLM calls. 47 scams cannot separate them from S3.
+- **Keep the holdout sealed** for the locked single-model candidate.
+- **No five-model Pi benchmark.** Keep the five rebuilt checkpoints until this report is
+  reviewed, then delete them with the other research data.
+- **Next (after review):** C1 against A on the existing data, 3 seeds each. B, C1 and C2 against
+  B when the collection gives about 20 new phishing campaigns.
+- **Check the S3 scam loss** on the production model: the frozen S3 missed 10.6% of the gap scams
+  against a 2% target.
+
+## Phase 2, run 3: single model, C1 against A (pre-check, 9 December 2026)
+
+The five-model ensemble experiment is closed. It stays a research benchmark. The checkpoint and
+score hashes are in `FROZEN-gap-ckpts.json`. There is no five-model Pi benchmark. Production S3 did
+not change. The holdout stays sealed. Scripts: `c1.py`, `prod_s3.py`, `pair.py` (ready, not run).
+Results: `c1-coverage.json`, `prod-s3-gap.json`.
+
+### Status: the six training runs did not start
+
+The historical snapshots do not exercise the main part of C1. The coverage is reported first, as
+agreed.
+
+### The C1 evidence and the brand pack
+
+- **Built at scoring time only.** Hostname, the registered domain of the site record, the saved
+  page (title, description, text, form action hosts) and the pack. No label, labeler verdict or
+  later scan. Every page has a registered domain. 4 of 11,297 pages have no saved page; their form
+  value is "unknown".
+- **Pack version (fixed).** `trawler/packs/hu/pack.yaml` SHA-256 `78f3245f…f11f`,
+  `brands.yaml` SHA-256 `0aebac9c…a54e`, last changed 30 November 2026. The files are not in git
+  (the repository has no commit). 30 brands, 83 brand domains, 47 title phrases, 15 international
+  brand names (no domains). The file says: "the domain lists come from memory and are NOT
+  verified". The pack has **no list of authorized third parties**. In `c1.py`, "third party" means
+  a domain of another pack brand (for example a payment provider).
+- **Provenance risk.** The pack title phrases were tuned on backfill brand scams on 23 November
+  (pack comment). The last change (30 November) is inside the gap period. Some gap campaigns may
+  have influenced the pack.
+
+### Coverage (all 11,297 pages: October data and eligible gap pages)
+
+| Pages | n | Brand claim found | Domain: official | Domain: third party | Form sends to: official / third party / unknown (other host or no saved page) |
+| --- | --- | --- | --- | --- | --- |
+| Phishing | 85 | 77 | 0 | 0 | 1 / 0 / 4 |
+| Lookalike | 85 | 60 | 0 | 0 | 1 / 0 / 2 |
+| Other scam | 219 | 88 (87 international names in the title) | 0 | 0 | 0 / 0 / 1 |
+| Legit login/payment | 1,722 | 97 | 0 | 0 | 0 / 0 / 39 |
+| Legit other | 7,753 | 622 | 0 | 0 | 0 / 0 / 253 |
+| Casino | 1,433 | 69 | 0 | 0 | 0 / 0 / 4 |
+
+- **The domain relation has one value.** No labelled page is on an official or third-party
+  domain. The collector never lists the brand domains (they are on the allowlist), so the
+  legitimate brand pages are not in the data. "Unknown" is the only value when a brand is claimed.
+- **The form destination is almost always "same site or not stated".** Most forms send by script
+  or to a relative address. 2 scam forms post to an official brand domain.
+- **So C1 reduces to a brand-claim line.** Against the brand line of A, it adds a brand claim from
+  the text or an international name, and it names the brand of a title claim.
+
+Where the C1 line differs from what A already shows (scam pages of the evaluation sets):
+
+| Set | Phishing: pages with new information | Lookalike | Other scam |
+| --- | --- | --- | --- |
+| October time test | 2 of 3 | 2 of 2 | 0 of 34 |
+| Gap | 2 of 7 | 1 of 7 | 1 of 33 |
+| Brand search (separate, not random) | 24 of 35 | 8 of 25 | 38 of 47 |
+
+Legitimate login/payment pages that claim a brand that phishing pages also claim: time test 10,
+gap 32, brand search 5. Most of them name the brand in the text only (for example a shop that
+names its card payment provider). They are not the brand's own login pages. With 42 pages in the
+random sets, the false-alarm result on this group would be weak but not empty.
+
+Independent human labels outside training: time test 14 pages (7 scams), brand search 43 pages
+(38 scams), gap 0. A Sonnet comparison on independent labels is possible only on these pages.
+
+### Expected value of the six runs
+
+- On the random evaluation pages, the C1 line can change the input of at most 4 phishing and
+  3 lookalike pages against A. A paired difference of a few pages is inside the seed noise.
+- The six runs cost about 13 to 17 hours of Dev Box CPU (two runs at a time, 4 threads each).
+- `pair.py` is ready. It keeps the pairs tight: the same training pages, validation groups,
+  initial weights and batches (built from the `plain` token lengths). Only the evidence line
+  differs. Run A of seed s must give the stored `finetune.py` run of seed s again.
+
+### Production S3 on the gap pages
+
+The comparison is valid. `hu-2026-11.zip` has the SHA-256 of `model_index.json`. Its card
+describes the 8,093 October pages (last first_scan 23 November 02:14). The October stores were last
+written at 10:38 UTC on 27 November, before the model was created (14:45 UTC). No gap page,
+hostname or group is in the October stores.
+
+| Model (classifier stage only, no kit memory) | LLM share | Scams dropped (of 47) | Lookalike dropped (of 7) | Brand-rule scams dropped | False casino |
+| --- | --- | --- | --- | --- | --- |
+| Production S3 (hu-2026-11, its own thresholds) | 20.5% | 5 | 4 | 0 | 1 |
+| Frozen October research copy | 34.9% | 5 | 4 | 2 | 3 |
+
+- Production S3 also misses 10.6% of the gap scams (target 2%). The two models drop 3 of the
+  same scams (2 of them lookalike pages).
+- It drops no brand-rule scam. The lost lookalike pages have no brand sign.
+- Standalone (argmax), production S3 agrees with Sonnet on 36 of 47 gap scams. It has 8 false
+  scam decisions on legitimate pages.
+
+## Phase 2, run 4: C2 input check, collection plan, ensemble close-out (9 December 2026)
+
+C1 is closed on the current snapshots (run 3). The brand-claim-only C1 run is skipped. The
+operational baseline is production S3 (`hu-2026-11`). The holdout stays sealed. Scripts: `c2.py`,
+`pair.py` (arms A, C1, C2), `pair_eval.py` (ready, not run), `summarize.py`. Results:
+`summary/c2-input-check.json`.
+
+### Summary
+
+**C2 stops after the input check.** On long other-scam pages, C2 brings more relevant lines
+into view (median 7 → 13). It does not bring more of the page into view (median share of the
+distinct text: 26.3% → 26.0%). It shows relevant lines in place of other lines. It does the same
+on long legitimate pages. One of the three rules fixed before the check fails, so the six
+training runs did not start.
+
+### Method
+
+- **C2 input.** The head lines of A unchanged. The body comes from the whole saved page, parsed
+  again with a role for each line: heading, button or submit value, form field line or label,
+  call to act, sensitive data. Repeated lines are removed. Runs of 8 or more short lines keep
+  3 lines and a marker. If the result is too long: role lines and their neighbours first (up to
+  60% of the budget), then the other lines from the top. The same tokenizer and 512 tokens as A.
+  All of it comes from the saved page at scoring time.
+- **"Long"** = A's tokenized `plain` input is longer than 512 tokens. This was fixed before any
+  check.
+- **The decision rule, fixed before the check** (`c2.py`), on the long other-scam pages of the
+  October data:
+  - R1: C2 shows a relevant line that A does not show, on at least 50% of the pages;
+  - R2: there are more newly shown relevant lines than hidden ones, on at least 60% of the pages;
+  - R3: the median share of the distinct body text in view rises by at least 10 points.
+- A line counts as "in view" only if all of it is inside the 512 tokens.
+
+### Results
+
+| Pages (long) | n | A tokens (median) | Distinct text in view: A → C2 | Relevant lines in view: A → C2 (median) | Pages with a new relevant line | Net gain / net loss |
+| --- | --- | --- | --- | --- | --- | --- |
+| October other scam | 96 | 1,432 | 26.3% → 26.0% | 7 → 13 | 91 | 80 / 12 |
+| October phishing | 28 | 1,037 | 25.8% → 25.9% | 9 → 9 | 17 | 14 / 4 |
+| October lookalike | 35 | 1,151 | 26.5% → 25.9% | 8 → 9 | 21 | 16 / 9 |
+| October legit login/payment | 400 | 1,541 | 16.3% → 16.8% | 8 → 12 | 370 | 294 / 77 |
+| October legit other | 2,928 | 1,454 | 20.2% → 20.3% | 6 → 11 | 2,722 | 2,375 / 343 |
+| October casino | 1,054 | 1,441 | 7.2% → 6.7% | 5 → 8 | 975 | 814 / 163 |
+| Gap other scam | 27 | 1,499 | 17.0% → 17.5% | 8 → 12 | 24 | 23 / 1 |
+| Gap legit, login/payment and other | 1,532 | about 1,500 | about 15% → 14% | 6 to 8 → 11 to 13 | 1,419 | 1,214 / 197 |
+
+Decision rule: R1 94.8% (pass), R2 83.3% (pass), **R3 −0.8 points (fail)**. Result: stop.
+
+What C2 brings into view (long other-scam pages, October; pages with the item: present / in view
+for A / in view for C2):
+
+| Item | Present | A | C2 |
+| --- | --- | --- | --- |
+| Call to act | 81 | 60 | 71 |
+| Sensitive data words | 22 | 1 | 9 |
+| Form field line or label | 52 | 29 | 37 |
+| Button text | 76 | 47 | 62 |
+| Heading | 95 | 92 | 93 |
+| Pack brand name | 13 | 4 | 3 |
+
+- **The gain is not specific to scams.** Long legitimate pages get the same exchange (relevant
+  lines 6 → 11, a net gain on 81% of the pages). The model would see more form and button text on
+  both sides.
+- **What C2 hides.** 74% of the lines that C2 hides on long other-scam pages are collapsed
+  repeats (menus, digit runs, country-code lists). The rest are description lines that no longer
+  fit.
+- **Phishing and lookalike pages change little.** Most of them are short, so A already sees all
+  of the text.
+
+Anonymized examples (product names, hosts and numbers removed):
+
+1. *An "AI trading education" page.* A sees the menu, the claims and the topic list, then stops.
+   C2 replaces the topic descriptions with "…" and brings in "apply now", the consent text and the
+   first name field. A real recovery of the form.
+2. *A shoe shop sale page (labelled other scam).* C2 collapses a repeated product grid and brings
+   in the newsletter form and the footer policy links. More lines, but not more scam evidence.
+3. *A product order page with fake reviews.* A and C2 see almost the same text. C2 drops two
+   rating lines and the feature descriptions after the headings. A rearrangement.
+
+### Production S3 as the operational baseline
+
+From run 3: on the gap pages, production S3 sends 20.5% of the pages to the LLM. It drops 5 of 47
+scams (4 of 7 lookalike pages) and no brand-rule scam. It has 1 false casino decision. The October
+time test is training data for production S3, so an October comparison must use the frozen
+research copy. `pair_eval.py` holds the comparison at matched misses and false blocks for later
+runs.
+
+### Independent human labels (no new review)
+
+| Set | Human-labelled pages (scams) | Screenshot saved | Sonnet verdict stored | Sonnet = human | A (stored seeds 1, 2, 3) = human | A scams caught |
+| --- | --- | --- | --- | --- | --- | --- |
+| October time test | 14 (7) | 13 | 7 | 7 of 7 | 6, 5, 6 of 14 | 1, 0, 1 of 7 |
+| Brand search | 43 (38) | 39 | 42 | 42 of 42 | no stored scores | – |
+
+- These pages do not support a claim of Sonnet parity. They are few. The human review checked
+  pages after the LLM pipeline had labelled them. If the reviewer saw the LLM verdict, these labels
+  are not fully independent of Sonnet.
+- Sonnet sees the screenshot (`ev.screenshot` in `trawler/llm/verifier.py`). BERT sees only the
+  text input.
+
+### Targeted collection (proposal, nothing enabled)
+
+`COLLECTION-PLAN.md`: three streams kept apart (brand campaigns, official-domain controls,
+third-party flows), a record for each authorized third-party relationship (source, verification
+date, scope), only pages before the holdout start, a separate research store on the Pi. Estimated
+API cost about $5 to $10, at most $15. Expected yield: perhaps 5 to 15 new phishing campaigns,
+probably fewer than 20. The normal Pi collection continues unchanged.
+
+### Ensemble close-out
+
+- `FROZEN-gap-ckpts.json`: SHA-256 of the five checkpoints and the gap scores, the code hashes,
+  the library versions, the training configuration and the replay result (exact match).
+- The hashes verify a checkpoint. They cannot restore it. The weights exist only on the Dev Box;
+  they are not archived. Deletion waits for the user's decision on the archive.
+- The gap data stays under the existing retention plan while the single-model work needs it.
+
+### Recommendation
+
+- **Do not train C2.** The body selection mostly rearranges the same amount of text, and its
+  gain in relevant lines is the same on legitimate pages.
+- **The limit is labelled data, not the input form.** The next useful step is the targeted
+  collection (after approval of the Pi change and the cost), then A against B on more campaigns.
+- **While collection runs:** a diagnostic of the lookalike pages that production S3 drops (4 of 7
+  gap lookalike pages, no brand sign), on the existing pages: input or label boundary?
+
+## Results
+
+**Conclusion before Phase 1 (7 December 2026).** With thresholds as in live use, fine-tuned mmBERT-base is as
+good as S3, not better: LLM share 36.7% with 0 of 39 test scams lost, against 35.9% with 1 lost.
+At the same LLM share it loses fewer scams (25%: 1 against 5), but the thresholds near 0.9999
+are not stable enough to keep that gain. The cascade (S3, then BERT on the S3 LLM pages) gives
+31.4%. The S3 facts as words do not help. Recommendation: keep S3, park BERT, and run the 5-fold
+test again with about 2 times more scams. Short report: `data/research/bert/report/index.html`
+(not published).
+
+### S3 reference (time test, feature version 2)
+
+Scam AP 0.640, LLM share 35.9%, scams lost 1 of 39 (0 brand-rule scams).
+
+S3 with the trust signs (feature version 3, not adopted): scam AP 0.659, LLM share 44.2%, scams
+lost 3 of 39 (0 brand-rule scams).
+
+### R2: frozen encoder + logistic regression (`plain`, 512 tokens)
+
+| Model | CV scam AP | CV LLM share | Time test scam AP | Time test LLM share | Time test scams lost |
+| --- | --- | --- | --- | --- | --- |
+| S3 v2 (reference) | 0.795 | 22.5% | 0.640 | 35.9% | 1 / 39 |
+| hubert | 0.708 | 33.7% | 0.469 | 25.7% | 2 / 39 |
+| xlmr-base | 0.578 | 43.9% | 0.374 | 36.8% | 3 / 39 |
+| mmbert-small | 0.525 | 54.6% | 0.303 | 79.4% | — |
+| mmbert-small-hun | 0.434 | 53.1% | 0.279 | 49.3% | 1 / 39 |
+| mmbert-base | 0.645 | 56.0% | 0.413 | 36.0% | 1 / 39 |
+| mmbert-base-hun | 0.568 | 41.5% | 0.349 | 49.8% | 0 / 39 |
+| modernbert-hu | 0.468 | 41.7% | 0.381 | 74.5% | 1 / 39 |
+
+The frozen models are clearly weaker than S3. huBERT (Hungarian pretraining only) is the best
+frozen model. mmBERT-base is second by AP. The trimmed mmBERT-small-hun is not the same as mmBERT-small: its tokenizer splits
+the text differently.
+
+### R3a: fine-tuned encoder (time split, thresholds from 15% validation groups)
+
+| Model | Scam AP | Scam ROC-AUC | LLM share | Scams lost | Casino auto (wrong) | Training | Inference |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S3 v2 (reference, thresholds from inner folds) | 0.640 | 0.937 | 35.9% | 1 / 39 | 141 (3) | minutes | ms |
+| mmbert-small | 0.585 | 0.955 | 34.0% | 0 / 39 | 143 (3) | 121 min | 0.255 s/page |
+| hubert | 0.533 | 0.901 | 53.7% | 2 / 39 | 141 (3) | 290 min | 0.295 s/page |
+| xlmr-base | 0.215 | 0.911 | 65.3% | 0 / 39 | 142 (3) | 234 min | 0.190 s/page |
+| mmbert-base | 0.621 | 0.960 | 42.8% | 1 / 39 | 141 (1) | 261 min | 0.339 s/page |
+| modernbert-hu | 0.633 | 0.940 | 78.6% | 0 / 39 | 139 (3) | 247 min | 0.466 s/page |
+
+Fine-tuning moves mmBERT-small from far below S3 to the same level: the same LLM share with no
+scam lost. Its AP is lower (the top of its ranking is worse), but its ROC-AUC is higher (the
+hardest scams have a better rank). For the funnel, the hardest scams count more.
+
+The validation part has only 35 scams, so its thresholds are not stable. A fairer number:
+**the LLM share at which no test scam is lost** (thresholds from the test itself, the same rule
+for every model; `fuse.py`).
+
+| Model (time test) | LLM share, 0 of 39 scams lost | LLM share, at most 1 lost |
+| --- | --- | --- |
+| S3 v2 | 47.4% | 34.2% |
+| S3 v3 (with the trust signs) | 49.7% | 44.9% |
+| mmbert-small, fine-tuned | 32.2% | 29.6% |
+| hubert, fine-tuned | 56.1% | 55.6% |
+| xlmr-base, fine-tuned | 61.3% | 51.0% |
+| mmbert-base, fine-tuned | 52.5% | **17.8%** |
+| modernbert-hu, fine-tuned | 59.4% | 36.1% |
+| average of S3 v2 and mmbert-base (0.5 / 0.5) | 45.0% | 20.9% |
+| average of S3 v2 and modernbert-hu (0.5 / 0.5) | 36.0% | 33.0% |
+| average of S3 v2 and mmbert-small (0.5 / 0.5) | 31.9% | 26.1% |
+| average of S3 v2 and mmbert-small (0.7 S3 / 0.3 BERT) | 30.3% | 27.9% |
+| average of S3 v3 and mmbert-small (0.5 / 0.5) | 26.9% | 25.7% |
+
+The fine-tuned mmBERT-small alone needs about 15 points less LLM share than S3 v2 to keep every
+test scam. The average with S3 v2 adds little to that (0 to 3 points). With 39 test scams, one
+scam more or less changes these numbers by several points.
+
+huBERT and XLM-R base became worse with fine-tuning than as frozen models (validation scam AP
+0.52 and 0.78, against 0.86 for mmBERT-small). One run with one seed is not enough: about 200
+scam pages in training make the result depend on the seed and the learning rate. The hardest test scams are mostly `other_scam` pages (a fake news page, a page titled
+"Menü", a pharmacy shop), not brand phishing. One page decides the 0-lost number:
+mmBERT-base needs 52.5% to keep all 39, but 17.8% to keep 38 (scam A is the lost one).
+
+| Model | The 3 hardest test scams (share of legit pages that can still be dropped). Codes in place of the hostnames: the scam list stays local |
+| --- | --- |
+| S3 v2 | scam C 0.50, scam B 0.51, scam D 0.62 |
+| mmbert-small | scam B 0.66, scam A 0.68, scam E 0.72 |
+| mmbert-base | scam A 0.45, scam B 0.56, scam F 0.82 |
+| modernbert-hu | scam B 0.26, scam A 0.38, scam G 0.71 |
+| hubert | scam F 0.33, scam D 0.34, scam A 0.48 |
+
+### mmBERT-small with 3 seeds
+
+| Seed | Scam AP | LLM share, 0 lost | LLM share, 1 lost | Validation scams | With the validation thresholds |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0.585 | 32.2% | 29.6% | 35 | LLM 34.0%, 0 / 39 lost |
+| 2 | 0.506 | 38.1% | 35.1% | 24 | LLM 37.1%, 1 / 39 lost |
+| 3 | 0.667 | 32.3% | 28.3% | 16 | LLM 3.3%, **11 / 39 lost** |
+| mean | 0.586 | 34.2% | 31.0% | | |
+| S3 v2 | 0.640 | 47.4% | 34.2% | (inner folds, 5,665 pages) | LLM 35.9%, 1 / 39 lost |
+
+The ranking is stable: on all 3 seeds, mmBERT-small keeps every test scam with less LLM share
+than S3 (32% to 38% against 47%). The thresholds are not stable: 15% validation groups give only
+16 to 35 scams, and seed 3 chose a drop limit of 0.85 that loses 11 scams. **Before live use, the
+thresholds must come from out-of-fold probabilities of all training pages, as in S3** (5-fold
+fine-tuning: 5 times the training time). The same out-of-fold probabilities are necessary for
+the stacking (R5) and the cascade (R6).
+
+### mmBERT-base with 3 seeds
+
+| Seed | Scam AP | LLM share, 0 lost | LLM share, 1 lost | With the validation thresholds |
+| --- | --- | --- | --- | --- |
+| 1 | 0.621 | 52.5% | 17.8% | LLM 42.8%, 1 / 39 lost |
+| 2 | 0.602 | 63.3% | 29.4% | LLM 44.0%, 1 / 39 lost |
+| 3 | 0.636 | 29.3% | 19.0% | LLM 13.5%, 3 / 39 lost |
+| mean | 0.620 | 48.4% | 22.1% | |
+
+### Averages of runs (no new training; the same time test)
+
+| Model | Scam AP | LLM share, 0 lost | LLM share, 1 lost | Inference |
+| --- | --- | --- | --- | --- |
+| S3 v2 | 0.640 | 47.4% | 34.2% | ms |
+| mmbert-small, 3 seeds averaged | 0.660 | 38.0% | 37.8% | 3 × 0.25 s |
+| **mmbert-base, 3 seeds averaged** | **0.680** | 44.6% | **14.2%** | 3 × 0.34 to 0.49 s |
+| mmbert-small + mmbert-base, 6 runs | 0.686 | 42.8% | 17.9% | |
+| S3 + mmbert-small (3), 0.5 / 0.5 | 0.692 | 37.3% | 34.4% | |
+| S3 + mmbert-base (3), 0.5 / 0.5 | 0.706 | 40.3% | 15.3% | |
+| S3 + small + base, 1/3 each | 0.710 | 41.9% | 20.5% | |
+
+The "0 lost" number depends on one page (mostly scam A or scam B, `other_scam`
+labels of Sonnet). The "1 lost" number is more stable. With it, mmBERT-base is clearly the best
+model: 14% to 22% LLM share against 34% for S3, and the best scam AP. mmBERT-small keeps the
+single hardest scam better, but not the others. Single runs of mmBERT-base differ much (0 lost:
+29% to 63%), so one run is not enough for a decision; an average of 3 runs is more stable.
+
+### mmBERT-base, 5 folds: thresholds as in live use (`oof.py`)
+
+The 5 fold runs use the S3 inner folds of the time-train pages (`finetune.py --fold k`). Their
+out-of-fold probabilities of all 5,665 time-train pages give the thresholds, as for S3. On the
+time test, the 5 fold models are joined by the geometric mean of their probabilities. The plain
+mean makes the probabilities near 1.0 smaller, so the thresholds of single models drop too few
+pages: 44.7% LLM share with the plain mean.
+
+On the training pages (out-of-fold), mmBERT-base and S3 are equal: scam AP 0.688 and 0.677, LLM
+share 31.7% and 32.9%, 3 of 196 scams lost each.
+
+| Time test, thresholds from the training pages | Scam AP | LLM share | Scams lost | Casino auto (wrong) | Best LLM share, 1 lost |
+| --- | --- | --- | --- | --- | --- |
+| S3 v2 | 0.640 | 35.9% | 1 / 39 | 141 (3) | 34.2% |
+| mmBERT-base, 5 fold models | 0.677 | 36.7% | 0 / 39 | 140 (1) | 29.6% |
+| average of S3 and mmBERT-base | 0.697 | 35.3% | 0 / 39 | 141 (2) | 24.6% |
+| cascade: S3, then mmBERT-base on the S3 LLM pages | | 31.4% | 1 / 39 | 142 (3) | |
+| the same, no scam loss in the BERT stage | | 32.9% | 1 / 39 | 142 (3) | |
+
+Single fold models with the same thresholds: LLM share 28.7% to 49.3%, 0 to 3 scams lost.
+
+**Result.** With the thresholds of live use, the fine-tuned mmBERT-base is as good as S3, not
+better: about the same LLM share, 1 scam lost less (one page). The better ranking of mmBERT-base
+on the time test (best LLM share 29.6% against 34.2%) is lost when the thresholds come from the
+training pages: near 0.9999 the limits are not stable for either model. The best combination is
+the cascade (31.4%, 4.5 points less than S3), for 0.3 to 0.5 s of CPU per page on about one third
+of the pages, or 5 times that with 5 fold models.
+
+### mmBERT-base with the `facts` input, 5 folds
+
+Before this run, `export.py` read nearly all certificates as paid: the stores keep only the name
+of the issuing CA certificate (YE1, YR2: Let's Encrypt; WE1, WR2: Google Trust Services). Fixed;
+the `plain` texts did not change. Values now: free 7,671, paid 267, paid organization-validated
+30, unknown 125.
+
+| Time test, thresholds from the training pages | Scam AP | LLM share | Scams lost | Best LLM share, 1 lost |
+| --- | --- | --- | --- | --- |
+| S3 v2 | 0.640 | 35.9% | 1 / 39 | 34.2% |
+| mmBERT-base `plain` | 0.677 | 36.7% | 0 / 39 | 29.6% |
+| mmBERT-base `facts` | 0.673 | 15.9% | **4 / 39 (2 brand)** | 29.6% |
+| average of S3 and `facts` | 0.690 | 15.2% | 3 / 39 (2 brand) | 19.9% |
+| cascade with `facts` | | 22.9% | 2 / 39 (1 brand) | |
+
+Out-of-fold scam AP of the training pages: `facts` 0.616, `plain` 0.688, S3 0.677.
+
+The same LLM share for every model (one drop limit for all pages, casino limit 0.99): scams lost
+of 39, in brackets the scams with a brand sign.
+
+| Model | 10% | 15% | 20% | 25% | 30% | 36% |
+| --- | --- | --- | --- | --- | --- | --- |
+| S3 v2 | 7 (3) | 6 (3) | 6 (3) | 5 (2) | 4 (2) | 3 (2) |
+| mmBERT-base `plain` | 6 (3) | **3 (1)** | 3 (1) | **1 (1)** | 1 (1) | 1 (1) |
+| mmBERT-base `facts` | 6 (4) | 5 (3) | 4 (2) | 2 (2) | 1 (1) | 1 (1) |
+| S3 + `plain` | **4 (2)** | 2 (1) | 2 (1) | 1 (1) | 1 (1) | 1 (1) |
+| S3 + `facts` | 4 (3) | 3 (2) | 3 (2) | 2 (2) | 2 (2) | 1 (1) |
+
+**Result.** The facts as words do not help mmBERT-base: at each LLM share it loses as many or more
+scams than with `plain`, and its out-of-fold AP is lower. The facts take tokens from the page
+text, and S3 has the same facts as numbers. At the same LLM share, mmBERT-base `plain` loses
+fewer scams than S3 (25%: 1 against 5). The open problem is the thresholds, not the ranking.
+
+Phase 2 options (not started): the 5-fold mmBERT-small, the international PhreshPhish transfer,
+3 seeds for the best models, learning rates 1e-5 to 5e-5, checkpoint selection, loss weights and
+partial fine-tuning. See the recommendation in the Phase 1 report.
