@@ -882,8 +882,9 @@ operational baseline is production S3 (`hu-2026-11`). The holdout stays sealed. 
 **C2 stops after the input check.** On long other-scam pages, C2 brings more relevant lines
 into view (median 7 → 13). It does not bring more of the page into view (median share of the
 distinct text: 26.3% → 26.0%). It shows relevant lines in place of other lines. It does the same
-on long legitimate pages. One of the three rules fixed before the check fails, so the six
-training runs did not start.
+on long legitimate pages. C2 passed the two relevant-line rules (R1, R2) and failed the
+text-coverage rule (R3), so the six training runs did not start. **Its effect on classification is
+not measured.** C2 is deferred, not rejected.
 
 ### Method
 
@@ -987,12 +988,90 @@ probably fewer than 20. The normal Pi collection continues unchanged.
 
 ### Recommendation
 
-- **Do not train C2.** The body selection mostly rearranges the same amount of text, and its
-  gain in relevant lines is the same on legitimate pages.
+- **Defer C2.** It passed R1 and R2 and failed R3: it shows more relevant lines but not more
+  of the page, and the gain in relevant lines is the same on legitimate pages. No classification
+  result exists for C2.
 - **The limit is labelled data, not the input form.** The next useful step is the targeted
   collection (after approval of the Pi change and the cost), then A against B on more campaigns.
 - **While collection runs:** a diagnostic of the lookalike pages that production S3 drops (4 of 7
   gap lookalike pages, no brand sign), on the existing pages: input or label boundary?
+
+## Phase 2, run 5: lookalike diagnostic and the research collector (9 December 2026)
+
+No training, no paid label, no network call in this run. The holdout stays sealed. The five
+ensemble checkpoints stay. Scripts: `lookalike_diag.py` (results stay local: they contain the
+labeler's reasons), `collect.py`, `test_collect.py`. Plan and activation: `COLLECTION-PLAN.md`.
+
+### The gap lookalike pages and production S3
+
+There are 7 eligible gap pages with the label lookalike. Production S3 drops 4 of them and sends 3 to the LLM.
+**Four cases can guide collection. They are too few to show a general cause.**
+
+| Page | S3 route | Brand-or-form rule | P(legit) | Distance from the drop threshold (log-odds) | Domain age (days) | Form fields | What the page is (labeler) | Label: Haiku / Sonnet |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | drop | no | 0.99972 | +1.5 above | 2 | none | a "download portal" of a non-pack service; it tells the visitor to open a private link | lookalike medium / lookalike **low** |
+| 4 | drop | no | 0.99995 | +3.2 above | 240 | one e-mail field (newsletter) | a copy of a Hungarian cultural institution's site, with links to the real site | lookalike medium / lookalike **low** |
+| 6 | drop | no | 0.99999 | +4.8 above | 0 | none | a copy of a theatre's site, with links to the real site | lookalike medium / lookalike **low** |
+| 7 | drop | no | 0.99981 | +1.9 above | 0 | one search box | a copy of an international news site, random subdomains | lookalike medium / lookalike medium |
+| 2 | LLM | yes (password field) | 0.99998 | −0.9 below (strict brand threshold) | 3,944 | e-mail and password | a misspelt copy of an international e-mail login | phishing high / lookalike medium |
+| 3 | LLM | yes (password field) | 0.99999 | −0.3 below (strict brand threshold) | 0 | e-mail and password | a copy of a small Hungarian company's web shop, with a login form | phishing high / lookalike medium |
+| 5 | LLM | yes (pack brand in title) | 0.99332 | −6.8 below | 385 | none | a "receipt" page with a pack bank name in the title | lookalike medium / lookalike medium |
+
+Findings:
+
+- **What S3 had at scoring time.** The four dropped pages have no brand sign, no password or card
+  field and no form that sends data to another host. The copied organization is not in the pack. Three domains are 0 to 2
+  days old, and their certificates are 0 to 2 days old. S3 is not near its decision: the pages are 1.5 to
+  4.8 log-odds above the drop threshold. A small threshold change would not keep them.
+- **The kept pages differ in the rule, not in the score.** All 3 kept pages have the
+  brand-or-form rule, so the strict brand threshold applies. Two of them have P(legit) just as high as the
+  dropped pages (0.99998 and 0.99999). Without the rule, S3 would drop them too.
+- **The label is uncertain.** Sonnet gives "low" confidence to 3 of the 4 dropped pages. All 4 ask
+  for nothing (at most a newsletter e-mail or a search box). The labeler's reasons describe copied
+  sites that keep the original links, not data theft. There is no human label (gap: 0 human labels).
+  These pages are at the border between lookalike and benign copy or mirror. The data does not
+  show which side is correct. **Record: ambiguous.**
+- **What the label rests on.** The page name or design of a real organization on an unrelated, mostly
+  new domain, plus links back to the real site. Only the page content shows this. S3 sees it only
+  through the text features.
+- **The proposed queries would not find pages like these.** None of the 4 has a pack brand token
+  in its hostname, a pack title phrase or a resource from a pack official domain. One of the 3 kept pages
+  matches a pack title phrase. More brand queries do not fix this type of miss.
+
+### The research collector (implemented, disabled)
+
+`collect.py` runs the three streams of `COLLECTION-PLAN.md` in a separate store on the Pi. It changes
+no file in `trawler/`, so the normal collection and the production routing do not change. The plan
+file has the details: holdout cut, dedup before paid labels, group and stream caps, the $15 cap
+and how it holds on resume, the exact commands, the queries and the expected numbers.
+
+- 96 queries: r1 66, r3 30, r2 0. r2 and verified r3 relations need records in
+  `relationships.yaml`, which is empty now.
+- Dedup file (hashes only): 20,546 hostnames, 17,321 registered domains and 3,962 kit titles from
+  before the holdout start.
+- **A candidate count without paid labels is not available yet.** It needs Step A (search API only,
+  no cost) on the Pi. The estimates in the plan come from the earlier brand search and the gap
+  pages: 3 to 10 new phishing campaigns, 2 to 7 lookalike campaigns, and 35 to 110 production-eligible
+  legitimate login or payment domains with an unknown relation. There are 0 verified third-party flows until
+  the relationship file has records. Cost about $0.5 to $3, cap $15.
+
+### C2 status
+
+C2 passed the two relevant-line rules (R1 94.8% of pages, R2 83.3%). It failed the text-coverage
+rule (R3: −0.8 points, rule ≥ +10). Its effect on classification is not measured. C2 stays deferred.
+
+### After the collection: rule for the next single-model experiment
+
+`collect.py report` (on the Dev Box, on a copy of the research store) gives, for each stream, the
+pages that are new after the dedup and the evaluation exclusions. The gap groups and the October time-test groups
+are already in the exclude file. Then:
+
+| Eligible for training (new) | Next experiment |
+| --- | --- |
+| ≥ 10 phishing campaigns and ≥ 30 legitimate login or payment pages | A against B (A + research pages), 3 paired seeds, `pair_eval.py` on the gap pages. Report r1 and r3 separately from random traffic. |
+| Fewer phishing campaigns, ≥ 30 legitimate login or payment pages | A against B for false alarms on legitimate login and payment pages only. Phishing recall is inconclusive. |
+| Fewer of both | No new training. Continue the normal Pi collection. Run the targeted collection again after a candidate is locked. |
+| ≥ 20 pages with a verified relation (r2 or r3) | C1 becomes testable again (domain evidence with real "official" and "third party" values). |
 
 ## Results
 

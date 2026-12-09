@@ -1,0 +1,48 @@
+# Trawler config for the research-only targeted collection (research/bert/collect.py,
+# research/bert/COLLECTION-PLAN.md). NOT for `trawler run`: only collect.py reads it.
+# Its own store (data-research/trawler.db); the normal service and its store do not change.
+# The API keys are never in this file: they come from environment variables.
+
+pack: hu
+data_dir: data-research     # collect.py refuses a folder whose name does not contain "research"
+profile: bootstrap          # the label protocol of the gap run: the LLM reads every page after the filter
+
+source:
+  type: urlscan
+  api_key_env: URLSCAN_API_KEY
+  searches_per_day: 300     # the urlscan.io free plan has 1,000; the normal service keeps the rest
+  every_minutes: 10         # the pause between research cycles with --loop
+
+kits:
+  mode: shadow              # never active in research
+classifier:
+  mode: shadow              # never active in research
+  model: ""
+
+audit:
+  dropped: 0.0
+  casino: 0.0
+
+llm:
+  daily_budget_usd: 15.0    # a second guard; collect.py enforces the total cap (--cap, default 15 USD)
+  filter_sample: 0.0        # no paid label for pages that the filter removes
+  pass_on: [harmful, unsure]
+  layers:
+    - name: haiku
+      provider: anthropic
+      model: claude-haiku-5-5
+      api_key_env: ANTHROPIC_API_KEY
+      batch: true
+    - name: sonnet
+      provider: anthropic
+      model: claude-sonnet-5-5
+      api_key_env: ANTHROPIC_API_KEY
+      batch: true
+      sample: 0.10          # as the gap run; collect.py also sends every brand-sign page to this layer
+
+store:
+  snapshots: all
+  keep_raw_days: 365
+
+training:
+  mode: manual              # no training on the Pi

@@ -1,0 +1,33 @@
+# Verified brand domains and authorized third-party flows for the research collection
+# (research/bert/collect.py, COLLECTION-PLAN.md). Research only: the pack does not read this file.
+#
+# An entry counts only when `source`, `verified_on` and `verified_by` are filled. A third-party entry
+# also needs `expires` on or after the run day. A domain with no verified entry stays "unknown".
+# The pack domain lists are NOT verified: do not copy them here without a check.
+#
+# official: stream r2 (official-domain controls). These pages never reach the production
+#   classifier (the pack allowlist removes them). They get the label legit from this record, with
+#   no LLM, and they are reported only as "official-domain controls".
+#   - brand:        pack brand id (trawler/packs/hu/brands.yaml)
+#   - domain:       registered domain, for example example.hu
+#   - source:       where the check comes from (the brand's own page, a public register)
+#   - verified_on:  YYYY-MM-DD
+#   - verified_by:  the person who checked it
+#
+# third_party: stream r3. A legitimate flow of the brand on another domain (a payment provider of
+#   a merchant, a bill portal, a courier partner). collect.py records whether each page reaches the
+#   production classifier (the production filter passes it).
+#   - brand:              pack brand id
+#   - third_party_domain: registered domain of the third party
+#   - flow:               card payment, bill payment, parcel tracking, login
+#   - scope:              which pages: a glob on "host/path", for example "pay.example.hu/checkout/*"
+#                         (empty: the whole domain)
+#   - source:             a page on the brand's own official domain that names the third party,
+#                         or a public register
+#   - verified_on:        YYYY-MM-DD
+#   - verified_by:        the person who checked it
+#   - expires:            YYYY-MM-DD, the date for a new check (for example 6 months)
+
+official: []
+
+third_party: []
