@@ -701,39 +701,113 @@ def cmd_exclude(args) -> None:
     print(json.dumps(build_exclude([Path(s) for s in args.store], Path(args.out))))
 
 
-def cmd_report(args) -> None:
-    """Aggregates of a copied research store for the README (Dev Box). No hostnames."""
+SCAM_RAW = ("phishing", "lookalike", "other_scam")
+
+
+def page_kind(stream: str, filter_reason: str, control: str | None) -> str:
+    """login / payment from the fields that the filter saw on the fetched page (or the control check);
+    asset_only = an r3 page with no password or card field (it only loads a resource of the brand or
+    provider); no_fields = r1 page with neither; not_fetched = the filter removed it before a fetch."""
+    if control in ("login", "payment"):
+        return control
+    signs = set((filter_reason or "").split(","))
+    if "card_field" in signs:
+        return "payment"
+    if "password_field" in signs:
+        return "login"
+    if filter_reason == "legitimate":
+        return "not_fetched"
+    return "asset_only" if stream == "r3" else "no_fields"
+
+
+def flow_matches(record: dict, kind: str) -> bool:
+    flow = str(record.get("flow") or "").lower()
+    if "tracking" in flow:
+        return True
+    if "payment" in flow:
+        return kind == "payment"
+    if "login" in flow:
+        return kind == "login"
+    return False
+
+
+def report(store: Path, rel: dict) -> dict:
+    """Aggregates of a copied research store after Step B (Dev Box). No hostnames."""
+    from collections import Counter
     from trawler.classifier.dataset import assign_groups, load
-    db = sqlite3.connect(f"file:{Path(args.store).as_posix()}?mode=ro", uri=True)
+    db = sqlite3.connect(f"file:{store.as_posix()}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
-    rel = relationships(Path(args.relationships))
-    res = status(db)
-    meta = {r["hostname"]: dict(r) for r in db.execute("SELECT * FROM research_pages WHERE dedup = ''")}
-    pages = [x for x in load([Path(args.store)], with_content=False) if x.hostname in meta
-             and (x.site.get("first_scan") or "") < HOLDOUT_START]
+    late = db.execute("SELECT COUNT(*) FROM sites WHERE substr(first_scan, 1, 19) >= '2026-12-08T00:00:00'").fetchone()[0]
+    if late:
+        sys.exit(f"the store has {late} scans at or after {HOLDOUT_START}: stop (holdout)")
+    meta = {r["hostname"]: dict(r) for r in db.execute(
+        "SELECT p.*, s.state, s.filter_reason, s.url, s.first_scan FROM research_pages p JOIN sites s USING (hostname)")}
+    lab = {r["hostname"]: dict(r) for r in db.execute("SELECT * FROM labels")}
+    pages = [x for x in load([store], with_content=False) if x.hostname in meta and before_holdout(x.site.get("first_scan"))]
     assign_groups(pages)
-    out = {"status": res, "eligible_for_training": {}}
+    group = {x.hostname: x.group for x in pages}
+    label = {x.hostname: x.label for x in pages}
+    raw = {x.hostname: x.raw_category for x in pages}
+    out = {"cutoff_exclusive": HOLDOUT_START, "streams": {}}
     for s in STREAMS:
-        ps = [x for x in pages if meta[x.hostname]["stream"] == s]
-        by = {}
-        for x in ps:
-            by.setdefault(x.label, set()).add(x.group)
-        ph = [x for x in ps if x.raw_category == "phishing"]
-        lk = [x for x in ps if x.raw_category == "lookalike"]
-        form = lambda x: any(k in (x.site.get("filter_reason") or "").split(",") for k in ("password_field", "card_field"))
-        legit_flow = [x for x in ps if x.label == "legit" and (meta[x.hostname].get("control") in ("login", "payment")
-                      or form(x))]
-        out["eligible_for_training"][s] = {
-            "pages": len(ps), "groups_by_label": {k: len(v) for k, v in by.items()},
-            "phishing_campaigns": len({x.group for x in ph}), "lookalike_campaigns": len({x.group for x in lk}),
-            "legit_login_or_payment_pages": len(legit_flow),
-            "legit_login_or_payment_production_eligible": sum(bool(meta[x.hostname]["production_eligible"])
-                                                              for x in legit_flow),
-            "verified_relation_pages": sum((meta[x.hostname].get("relation") or "").startswith(("verified", "official"))
-                                           for x in ps)}
+        m = {h: v for h, v in meta.items() if v["stream"] == s}
+        new = {h: v for h, v in m.items() if v["dedup"] == ""}
+        kinds = {h: page_kind(s, v["filter_reason"], v["control"]) for h, v in new.items()}
+        by_brand = Counter(v["brand"] for v in new.values())
+        st = {"new_candidates": len(new), "states": dict(Counter(v["state"] for v in new.values())),
+              "page_kind": dict(Counter(kinds.values())),
+              "largest_brand_share_of_new": round(by_brand.most_common(1)[0][1] / len(new), 3) if new else None,
+              "brands_with_new": len(by_brand)}
+        labelled = [h for h in new if h in lab]
+        st["labels"] = dict(Counter(f"{lab[h]['category']}" for h in labelled))
+        st["label_provenance"] = dict(Counter(f"{lab[h]['source']}/{lab[h]['sample'] or 'none'}" for h in labelled))
+        sus = [h for h in labelled if raw.get(h) in SCAM_RAW]
+        st["suspected_campaigns"] = {
+            "pages": len(sus), "registered_domains": len({new[h]["registered_domain"] for h in sus}),
+            "campaigns": len({group[h] for h in sus if h in group}),
+            "by_type": {t: len({group[h] for h in sus if raw.get(h) == t and h in group}) for t in SCAM_RAW},
+            "sonnet_confidence": dict(Counter(lab[h]["sonnet_confidence"] or "none" for h in sus))}
+        if s == "r2":
+            ctl = [h for h in new if kinds[h] in ("login", "payment")]
+            st["official_controls"] = {"pages": len(ctl), "registered_domains": len({new[h]["registered_domain"] for h in ctl}),
+                                       "by_kind": dict(Counter(kinds[h] for h in ctl)),
+                                       "production_eligible": 0,
+                                       "note": "on verified official domains; label legit from the record, no LLM"}
+        else:
+            leg = [h for h in labelled if label.get(h) == "legit" and new[h]["production_eligible"] == 1]
+            lp = [h for h in leg if kinds[h] in ("login", "payment")]
+            st["production_eligible_legit"] = {
+                "pages": len(leg), "registered_domains": len({new[h]["registered_domain"] for h in leg}),
+                "login_or_payment_pages": len(lp),
+                "login_or_payment_domains": len({new[h]["registered_domain"] for h in lp}),
+                "by_kind": dict(Counter(kinds[h] for h in leg)),
+                "largest_brand_share_login_or_payment": (round(Counter(new[h]["brand"] for h in lp).most_common(1)[0][1]
+                                                               / len(lp), 3) if lp else None)}
+            if s == "r3":
+                sup = Counter()
+                for h, v in new.items():
+                    r, e = relation_of(h, v["url"] or "", rel)
+                    if e is None:
+                        sup["unknown"] += 1
+                    elif flow_matches(e, kinds[h]):
+                        sup["supported (domain, scope and flow)"] += 1
+                    else:
+                        sup["domain only, flow not shown on the page"] += 1
+                st["relationship"] = dict(sup)
+        out["streams"][s] = st
+    cost = [dict(r) for r in db.execute("SELECT model, COUNT(*) n, ROUND(SUM(cost_usd), 4) usd FROM verdicts GROUP BY model")]
+    cap = db.execute("SELECT value FROM research_meta WHERE key = 'cap_usd'").fetchone()
+    out["cost"] = {"by_model": cost, "total_usd": round(spent(db), 4), "cap_usd": float(cap[0]) if cap else None,
+                   "open_jobs": db.execute("SELECT COUNT(*) FROM jobs WHERE done IS NULL").fetchone()[0],
+                   "llm_errors": db.execute("SELECT COUNT(*) FROM verdicts WHERE COALESCE(error, '') != ''").fetchone()[0]}
     out["relationships_verified"] = {k: len(v) for k, v in rel.items()}
+    return out
+
+
+def cmd_report(args) -> None:
+    out = report(Path(args.store), relationships(Path(args.relationships)))
     Path(args.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(json.dumps(out["eligible_for_training"], indent=1))
+    print(json.dumps(out, indent=1))
 
 
 def main(argv: list[str] | None = None) -> None:

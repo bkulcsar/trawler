@@ -1178,6 +1178,89 @@ The four dropped pages have the status "ambiguous: label kept, not changed".
   legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
   normal Pi collection and collect phishing campaigns again after a candidate is locked.
 
+## Phase 2, run 7: Step B setup, locked diagnostic checkpoint, split and source plan (10 December 2026)
+
+The user approved Step B on the Pi with a total cap of $2. All collector searches and page fetches
+now run on the Pi only. The Dev Box is for offline analysis. No training in this step. The holdout
+stays sealed and the five checkpoints stay.
+
+### Locked checkpoint for the false-alarm diagnostic
+
+`LOCKED-diagnostic-ckpt.json` was committed (dbd1417) before Step B started, so no Step B page, label or
+score existed then.
+
+- **Rule:** the highest scam AP on the October time test, which has the same 1,896 development pages
+  (39 scams) for all five checkpoints. A tie goes to the lower LLM share. The gap results are not used.
+- **Chosen: fold 2.** It has scam AP 0.683, legit AP 0.998 and LLM share 15.9%, and it is the best of
+  the five on all three measures. The other folds have scam AP 0.495 to 0.651.
+- **Validation folds:** not used. Their scam counts differ (27 to 84), so their AP values are not
+  comparable.
+- **Disclosure:** the gap results of all five folds were seen in run 2. Fold 4 caught the most gap
+  scams. The rule ignores this.
+- The checkpoint file hashes were checked on disk. `score_targeted.py` checks them again, and the
+  production S3 file hash, before it scores.
+
+### After Step B (Dev Box, on a copy of the Pi store)
+
+- `collect.py report` gives:
+  - official controls, production-eligible legitimate pages and suspected campaigns, kept apart;
+  - the page kind of each new page: login, payment, shop or page that only loads a provider asset
+    (`asset_only`), or not fetched;
+  - distinct domains and campaigns, and the share of the largest brand or provider;
+  - label provenance (layer and sample) and the actual cost;
+  - relationships, counted as supported only when a verified record matches the domain, the scope and
+    the flow seen on the page.
+- `score_targeted.py` scores with production S3 and the locked checkpoint. For each set it gives the
+  false scam decisions as numerator/denominator, the production routes of S3 (drop, casino, LLM), and
+  the official controls separately. This sample is a diagnostic of false alarms only. Estimates of LLM
+  savings come from the random-traffic benchmark (the gap pages).
+
+### Incident: feature cache overwritten (fixed)
+
+A smoke test of `score_targeted.py` on a fake store let `records.build` overwrite the shared cache
+`data/classifier/features.jsonl.gz` with 3 fake rows. The cache was rebuilt from the stores (8,093
+rows). The October S3 refit then gives exactly the stored time-test predictions (max difference 0.0).
+`score_targeted.py` now never writes that cache.
+
+### Split if the collection justifies training (proposal)
+
+1. **Unit:** the campaign group of `dataset.assign_groups` (registered domain, joined with the kit
+   title for scam and casino pages). It is computed over all data together (October, brand search, gap,
+   research), so one group is never on both sides.
+2. **Independent evaluation:**
+   - The gap pages stay the random-traffic test. The dedup already keeps gap groups out of the research
+     data.
+   - Also, 30% of the new research groups go to a targeted test. The choice is made by a hash of the
+     group's root key, not by label, so nobody reads the labels to make the split. The targeted test is
+     reported for each stream.
+   - Pages of one shop domain or provider flow stay in one group. Because one provider has 91% of r3,
+     the report also shows the result without that provider.
+3. **Official controls** are for evaluation only (a stress test). They never go into training,
+   because production never sends them to the classifier.
+4. **Prospective holdout:** sealed. Training and the targeted test use only scans before
+   2026-12-08T00:00:00Z. At the final holdout test, holdout groups that are also in training are reported
+   separately.
+
+### Next positive-data experiment: new campaign source or PhreshPhish transfer
+
+| | New Hungarian campaign source | International PhreshPhish transfer (planned R4) |
+| --- | --- | --- |
+| Measured yield so far | Brand queries (Step A): 20 new candidates, an estimated 0 to 3 phishing or lookalike campaigns | Hungarian pilot: 110 clean rows, 58 phishing in 48 campaigns; **no gain beyond the seed spread** (one seed, Phase 1) |
+| Candidate | urlscan.io scans that urlscan.io or the community marked as malicious, on Hungarian pages (a search on its verdict fields). It does not depend on the pack brands, so it can also find copies of organizations that are not in the pack (the 4 dropped lookalikes). | About 5,000 international rows |
+| Label source | Our Sonnet protocol (same as training) | PhreshPhish labels, not checked by us |
+| Match to the target | Hungarian pages from the same source as production | Other languages and brands: domain shift |
+| Cost | Count: about 10 to 20 free searches on the Pi. Labels: about $0.003 a page | No API cost. Dev Box CPU: about 2 times the training time of A for each seed (estimate) |
+| Unknown | The yield. The verdict field syntax is not tested on our key | Whether transfer helps on Hungarian campaigns |
+
+**Recommendation:**
+
+1. First, a free count on the Pi of the verdict-based source. It is a search only, it needs the user's
+   approval, and it runs on the Pi.
+2. If it shows ≥ 10 new phishing or lookalike campaigns after the dedup, label those (cap about $1) and
+   use them for A against B.
+3. If not, run the PhreshPhish transfer as the next positive-data experiment. Expect a small effect,
+   given the Hungarian pilot.
+
 ## Results
 
 **Conclusion before Phase 1 (7 December 2026).** With thresholds as in live use, fine-tuned mmBERT-base is as

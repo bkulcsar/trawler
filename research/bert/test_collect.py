@@ -249,3 +249,50 @@ def test_status_prints_no_hostnames(tmp_path, monkeypatch, capsys):
     C.status(p.db)
     assert "example" not in capsys.readouterr().out
     _ = json, sqlite3
+
+
+def test_report_after_step_b(tmp_path, monkeypatch):
+    """A full fake Step B: a login page (legit), a shop that only loads a provider asset, a phishing
+    page, an official control; then the report separates them."""
+    shop_c, shop_s = page("shop.example", "Webshop", form=False, age=4000, ref="s1")
+    login_c, login_s = page("portal.example", "Ugyfelportal", ref="l1")
+    ph_c, ph_s = page("otp-login.example", "OTP Bank belépés", ref="p1")
+    ctl_c, ctl_s = page("netbank.official.example", "Belépés", ref="o1")
+    pages = [(shop_c, shop_s), (login_c, login_s), (ph_c, ph_s), (ctl_c, ctl_s)]
+    for c, _ in pages:
+        c.seen_at = "2026-11-02T10:00:00Z"
+    cfg, p, h, s = make(tmp_path, pages, monkeypatch)
+    verdict = {"portal.example": "benign", "shop.example": "benign"}
+    for llm in (h, s):
+        orig = llm.results
+
+        def results(bid, orig=orig, llm=llm):
+            out = orig(bid)
+            for rid, r in out.items():
+                job = p.db.execute("SELECT hostname FROM jobs WHERE id = ?", (int(rid[4:]),)).fetchone()
+                if job and job[0] in verdict:
+                    r.verdict.category = verdict[job[0]]
+                    r.verdict.asks_for = ["nothing"]
+            return out
+        llm.results = results
+    rel = {"official": [{"n": 0, "brand": "otp", "domain": "official.example", "source": "x",
+                         "verified_on": "2026-12-09", "verified_by": "x"}], "third_party": []}
+    plan = [("r1", "otp", "host", "q1"), ("r3", "barion", "resource", "q3"), ("r2", "otp", "official", "q2")]
+    monkeypatch.setattr(C, "brand_plan", lambda pack, rel: plan)
+    monkeypatch.setattr("trawler.stages.filter.OLD_DAYS", 30, raising=False)
+
+    def by_query(query, via, budget):
+        pick = {"q1": [ph_c], "q3": [shop_c, login_c], "q2": [ctl_c]}[query.split(" AND ")[0]]
+        for c in pick:
+            c.via = via
+        return Discovery(candidates=pick, searches=1)
+    p.source.run_query = by_query
+    for _ in range(4):
+        C.one_cycle(p, cfg, args(cap=2.0), rel, EMPTY)
+    out = C.report(tmp_path / "data-research" / "trawler.db", rel)
+    r1, r2, r3 = (out["streams"][k] for k in ("r1", "r2", "r3"))
+    assert r2["official_controls"]["pages"] == 1 and r2["official_controls"]["production_eligible"] == 0
+    assert r1["suspected_campaigns"]["campaigns"] == 1
+    assert r3["page_kind"].get("login") == 1
+    assert r3["production_eligible_legit"]["login_or_payment_pages"] == 1
+    assert out["cost"]["total_usd"] <= 2.0 and out["cost"]["cap_usd"] == 2.0
