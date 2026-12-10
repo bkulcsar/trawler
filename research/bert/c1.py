@@ -35,7 +35,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import DATA, HOLDOUT_START, load  # noqa: E402
+from common import DATA, HOLDOUT_SQL, HOLDOUT_START, load  # noqa: E402
 
 C1 = DATA / "c1"
 R = DATA / "results"
@@ -133,7 +133,7 @@ def build(args) -> None:
             sys.exit(f"{p} changed since the C1 pack version was fixed: stop")
     store = Path(args.store)
     db = sqlite3.connect(f"file:{store}?mode=ro", uri=True)
-    if db.execute("SELECT COUNT(*) FROM sites WHERE first_scan >= ?", (HOLDOUT_START,)).fetchone()[0]:
+    if db.execute("SELECT COUNT(*) FROM sites WHERE " + HOLDOUT_SQL).fetchone()[0]:
         sys.exit("the store has holdout pages: stop")
     rows = load()
     with gzip.open(DATA / "gap" / "gap.jsonl.gz", "rt", encoding="utf-8") as h:

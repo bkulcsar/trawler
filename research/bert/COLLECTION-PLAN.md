@@ -188,7 +188,13 @@ come from the store.
 - The r3 field `domain:` (domains that a page loads) is not tested on this key. If urlscan.io
   rejects it, Step A stops with the HTTP status, and the query stays open.
 
-### Expected numbers (estimates; Step A replaces them with counts)
+### Step A result (10 December 2026, Dev Box, search only, $0)
+
+New candidates after the dedup: r1 20 (20 domains), r2 87 hosts on 8 verified official domains, r3 86 (83
+domains, 91% one payment provider). 203 searches, no failed query. Details and the Step B recommendation:
+README, "Phase 2, run 6". **Step B: recommended cap `--cap 2` (worst case $1.38), on the Pi, after approval.**
+
+### Expected numbers (estimates; Step A replaces them with counts) (written before Step A)
 
 The basis is measured data:
 

@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import DATA, HOLDOUT_START  # noqa: E402
+from common import DATA, HOLDOUT_SQL, HOLDOUT_START  # noqa: E402
 from export import DBS  # noqa: E402
 from gap import GAP_START  # noqa: E402
 from trawler.classifier.records import arrays as rec_arrays, build  # noqa: E402
@@ -41,7 +41,7 @@ def main() -> None:
     args = ap.parse_args()
     store = Path(args.store)
     db = sqlite3.connect(f"file:{store}?mode=ro", uri=True)
-    if db.execute("SELECT COUNT(*) FROM sites WHERE first_scan >= ?", (HOLDOUT_START,)).fetchone()[0]:
+    if db.execute("SELECT COUNT(*) FROM sites WHERE " + HOLDOUT_SQL).fetchone()[0]:
         sys.exit("the store has holdout pages: stop")
     recs = build(DBS + [store])
     rows, _, y, _, groups, rule, rnd = rec_arrays(recs)

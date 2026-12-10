@@ -1073,6 +1073,111 @@ are already in the exclude file. Then:
 | Fewer of both | No new training. Continue the normal Pi collection. Run the targeted collection again after a candidate is locked. |
 | ≥ 20 pages with a verified relation (r2 or r3) | C1 becomes testable again (domain evidence with real "official" and "third party" values). |
 
+## Phase 2, run 6: Step A search-only counts and the relationship records (10 December 2026)
+
+Step A ran on the Dev Box with the user's permission. It used the urlscan.io Search API only:
+203 searches plus 3 syntax tests. It fetched no page, scan result or screenshot. It had no LLM
+layer, so the cost was $0. The research store has 1,001 hosts and 0 jobs, labels, snapshots or verdicts. No training ran. The holdout stays
+sealed and the five checkpoints stay. Counts: `summary/step-a-counts.json` (no hostnames).
+
+### The holdout cut
+
+- **Search:** each query uses `date:[start TO 2026-12-08T00:00:00Z}`, where `}` excludes the end.
+  urlscan.io accepted this form (HTTP 200).
+- **Store:** each result time is converted to a date and time and must be strictly before the
+  cutoff. A scan at `00:00:00Z` or `00:00:00.000Z`, or with no readable time, is dropped.
+- **Run result:** 0 results were dropped. The latest stored scan is 2026-12-07T20:48Z.
+- **Fixed bug:** the older text comparison in `common.in_holdout` and in the store checks of
+  `b_counts.py`, `c1.py`, `c2.py` and `gap.py` treated a scan in the first second of 8 December
+  with milliseconds as "before" ("." sorts before "Z"). No stored page was affected: the latest
+  gap scan is 23:55 on 7 December, and all 8,093 dataset rows stay.
+
+### Hits and candidates (search only, nothing labelled)
+
+| Stream | Queries | Raw hits (host per query) | Hosts | Known (host / domain / kit title) | **New candidates** | New registered domains | Largest brand share of new |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r1 brand campaigns | 66 | 676 | 597 | 560 / 12 / 5 | **20** | 20 | 30% (a classifieds brand; a second one also has 30%) |
+| r2 official controls | 10 | 91 | 87 | not applied | **87** | 8 | 51% (one telecom) |
+| r3 third-party flows | 30 | 359 | 317 | 216 / 15 / 0 | **86** | 83 | 91% (one payment provider) |
+
+Notes:
+
+- **r1 by query type** (new hosts): hostname token without a language filter 17, hostname token
+  with the Hungarian filter 2, title phrase 0, title phrase with the Hungarian filter 1. 96% of the
+  r1 hosts were already in the existing data. The same queries ran to 20 November.
+- **r1 by brand:** the 20 new candidates spread over 9 brands; the largest brands have 6 each.
+  11 are from November and 9 from December.
+- **r3:** 78 of the 86 new hosts load a resource from the payment provider's domain. These are mostly
+  web shops. Without the page, they cannot be told apart from a payment flow.
+- **Query status:** no query failed or expired. One r3 query returned exactly 500 results (the read
+  limit). The split rule was changed from "more than 500" to "500 or more", and the query was searched
+  again in two date halves: 233 + 267 = 500. So it was complete.
+- **Not separate in this table:** a host that two streams find counts once (r2, then r1, then r3).
+
+### What is confirmed and what is an estimate
+
+| Item | Confirmed now | Estimate after Step B |
+| --- | --- | --- |
+| New phishing campaigns | 0 (nothing is labelled) | 0 to 3 (r1: 20 candidates; the earlier brand search had about 10% phishing or lookalike among new sites) |
+| New lookalike campaigns | 0 | 0 to 3 |
+| Legitimate login or payment pages that reach the production classifier | 0 | 5 to 30 (r3, relation unknown; many shops are old domains that the filter removes with no label) |
+| Official-domain controls (never reach the production classifier) | 0 pages; 87 candidate hosts on 8 verified domains | 10 to 30 with a password or card field (cap: 25 for each brand) |
+| Verified relationships | 10 official domains, 5 third-party flows (desk check, not reviewed by a person) | – |
+
+### The relationship records (`relationships.yaml`)
+
+A subagent checked first-party pages only (about 31 fetches, no login, no form). It did not review the
+pages with a person. Each entry has its source URL, scope and the date 2026-12-10.
+
+- **Official, 10 domains** (one bank's internet-banking host, one bank, one utility, three telecoms,
+  two couriers, the tax authority, the road toll). **9 of 10 are on the pack allowlist**: pages there
+  never reach the production classifier. **One bank's internet-banking domain is not in the pack**
+  (the pack has a similar domain). Its login pages would reach the production classifier. Step A found 0
+  pages on it. The pack does not change in this run.
+- **Third party, 5 flows** (a telecom and a courier through a payment provider, a telecom and a
+  classifieds site through a second provider, a courier's tracking on a courier partner). The source
+  links the domain, or the provider's own imprint names the operator. **All 5 domains are on the pack
+  allowlist**, so **0 verified third-party flows can reach the production classifier.**
+- **Unsupported, 17 items, which stay unknown:**
+  - three flows where the source names a company but not its domain;
+  - an ended bill-payment partner;
+  - login hosts of five banks and the state login, whose pages refused automated fetches (HTTP 403) or
+    did not show the link;
+  - payment-page hosts that were not checked.
+- **Fetch notice:** on one telecom page, the fetch tool reported a hidden section that asks for quotes
+  and URLs. It may be the tool repeating the prompt. Nobody acted on it. Someone should look at the page
+  by hand.
+
+### The four ambiguous lookalikes
+
+The labels are not changed. `summary/lookalike-provenance.json` lists for each of the 7 gap lookalike
+pages:
+
+- the label and its confidence;
+- the Haiku and Sonnet verdicts, the source layer and the protocol;
+- that there is no human label;
+- the S3 route and its distance from the threshold.
+
+The four dropped pages have the status "ambiguous: label kept, not changed".
+
+### Recommendation on Step B
+
+- **Step B cannot give the phishing data for A against B.** Step A shows only 20 new brand candidates.
+  At the earlier rate, they give 0 to 3 phishing or lookalike campaigns. That is far below the
+  ≥ 10 campaigns of the rule in run 5.
+- **It is cheap, and it completes the legitimate side.** It fetches the 193 candidate pages and labels
+  at most 106 pages (r1 20, r3 86). It applies the filter first, so pages that the filter removes get no paid label.
+  - **Worst-case cost:** 106 × $0.013 = $1.38.
+  - **Expected cost:** about $0.1 to $0.4.
+  - **Recommended cap:** `--cap 2` in place of 15.
+  - It also gives the first official-domain controls and an exact count of production-eligible
+    legitimate login and payment pages.
+- **Where:** Step B fetches pages, so it runs on the Pi. The Pi runs Step A again first (about 200
+  free searches), because the Dev Box store stays here.
+- **Expected outcome under the run 5 rule:** the second row (A against B for false alarms on
+  legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
+  normal Pi collection and collect phishing campaigns again after a candidate is locked.
+
 ## Results
 
 **Conclusion before Phase 1 (7 December 2026).** With thresholds as in live use, fine-tuned mmBERT-base is as

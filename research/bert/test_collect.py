@@ -117,7 +117,26 @@ def test_holdout_results_are_dropped_and_queries_end_before_holdout(tmp_path, mo
     d = C.discover(p.db, p.source, None, budget=100, max_queries=1)
     assert d["holdout_dropped"] == 1
     assert p.db.execute("SELECT COUNT(*) FROM sites WHERE first_scan >= ?", (C.HOLDOUT_START,)).fetchone()[0] == 0
-    assert all("date:[" in q and "2026-12-08T00:00:00Z]" in q for q in p.source.queries)
+    assert all("date:[" in q and "TO 2026-12-08T00:00:00Z}" in q for q in p.source.queries)
+
+
+@pytest.mark.parametrize("seen,kept", [("2026-12-07T23:59:59.999Z", True), ("2026-12-08T00:00:00Z", False),
+                                       ("2026-12-08T00:00:00.000Z", False), ("2026-12-08T00:00:00.400Z", False),
+                                       ("", False), ("not a time", False)])
+def test_scan_at_the_cutoff_is_holdout(tmp_path, monkeypatch, seen, kept):
+    pages = scam_pages(1, seen=seen)
+    cfg, p, *_ = make(tmp_path, pages, monkeypatch)
+    C.ensure_plan(p.db, p.pack, REL)
+    C.discover(p.db, p.source, None, budget=100, max_queries=1)
+    assert (p.db.execute("SELECT COUNT(*) FROM sites").fetchone()[0] == 1) is kept
+    assert C.before_holdout(seen) is kept
+
+
+def test_discover_only_has_no_llm_layer(tmp_path):
+    f = tmp_path / "c.yaml"
+    f.write_text(f"profile: bootstrap\ndata_dir: {(tmp_path / 'data-research').as_posix()}\n", encoding="utf-8")
+    cfg, p = C.open_pipeline(Namespace(config=str(f), discover_only=True))
+    assert p.ctx.layers == []
 
 
 def test_known_pages_never_reach_the_llm(tmp_path, monkeypatch):

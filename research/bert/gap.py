@@ -38,7 +38,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import DATA, HOLDOUT_START, arrays, load  # noqa: E402
+from common import DATA, HOLDOUT_SQL, HOLDOUT_START, arrays, load  # noqa: E402
 from trawler.classifier.model import CASINO, LEGIT, SCAM, choose_thresholds, route  # noqa: E402
 
 R = DATA / "results"
@@ -239,7 +239,7 @@ def export_gap(args) -> None:
     GAP.mkdir(parents=True, exist_ok=True)
     cov = coverage(store)
     db = sqlite3.connect(f"file:{store}?mode=ro", uri=True)
-    sealed = db.execute("SELECT COUNT(*) FROM sites WHERE first_scan >= ?", (HOLDOUT_START,)).fetchone()[0]
+    sealed = db.execute("SELECT COUNT(*) FROM sites WHERE " + HOLDOUT_SQL).fetchone()[0]
     if sealed:   # HOLDOUT.md: the holdout pages are not read (the grouping would read them)
         sys.exit(f"the store has {sealed} pages at or after {HOLDOUT_START}: use a store that ends before it")
     recs = build(DBS + [store])

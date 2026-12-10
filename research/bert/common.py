@@ -26,8 +26,21 @@ PP_HU = DATA / "phreshphish_hu.jsonl.gz"
 HOLDOUT_START = "2026-12-08T00:00:00Z"
 
 
+# For SQL guards: compare the first 19 characters. "2026-12-08T00:00:00.500Z" >= "2026-12-08T00:00:00Z"
+# is False as a string ("." < "Z"), so a plain string compare misses the first second of the holdout.
+HOLDOUT_SQL = "substr(first_scan, 1, 19) >= '2026-12-08T00:00:00'"
+
+
 def in_holdout(first_scan: str) -> bool:
-    return first_scan >= HOLDOUT_START
+    """A page at or after HOLDOUT_START, or with no readable scan time (it is not used)."""
+    from datetime import datetime, timezone
+    try:
+        t = datetime.fromisoformat((first_scan or "").strip().replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    if t.tzinfo is None:
+        return True
+    return t.astimezone(timezone.utc) >= datetime(2026, 12, 8, tzinfo=timezone.utc)
 
 
 def load(path: Path = DATASET) -> list[dict]:

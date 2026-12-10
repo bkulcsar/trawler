@@ -45,7 +45,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import models  # noqa: E402  (sets HF_HOME)
 from audit_input import ACT, SENSITIVE, anonymize, brand_pattern, host_words  # noqa: E402
-from common import DATA, HOLDOUT_START, load  # noqa: E402
+from common import DATA, HOLDOUT_SQL, HOLDOUT_START, load  # noqa: E402
 from trawler import evidence  # noqa: E402
 from transformers import AutoTokenizer  # noqa: E402
 
@@ -221,7 +221,7 @@ def main() -> None:
 
     store = Path(args.store)
     db = sqlite3.connect(f"file:{store}?mode=ro", uri=True)
-    if db.execute("SELECT COUNT(*) FROM sites WHERE first_scan >= ?", (HOLDOUT_START,)).fetchone()[0]:
+    if db.execute("SELECT COUNT(*) FROM sites WHERE " + HOLDOUT_SQL).fetchone()[0]:
         sys.exit("the store has holdout pages: stop")
     rows = load()
     with gzip.open(DATA / "gap" / "gap.jsonl.gz", "rt", encoding="utf-8") as h:

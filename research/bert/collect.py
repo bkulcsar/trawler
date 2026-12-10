@@ -97,6 +97,30 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc).replace(microsecond=0)
 
 
+CUTOFF = datetime(2026, 12, 8, tzinfo=timezone.utc)          # = HOLDOUT_START
+
+
+def scan_time(ts: str | None) -> datetime | None:
+    """A urlscan.io time ("2026-12-07T23:59:59.999Z") as an aware datetime, or None."""
+    try:
+        t = datetime.fromisoformat((ts or "").strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return t.astimezone(timezone.utc) if t.tzinfo else None
+
+
+def before_holdout(ts: str | None) -> bool:
+    """True only for a known scan time strictly before the cutoff. A scan at the cutoff (also
+    "2026-12-08T00:00:00.000Z") or with no readable time belongs to the holdout side."""
+    t = scan_time(ts)
+    return t is not None and t < CUTOFF
+
+
+def search_dates(start: str, end: str) -> str:
+    """The date clause: start included, end EXCLUDED (Lucene "[a TO b}")."""
+    return f"date:[{start} TO {end}}}"
+
+
 def sha(s: str) -> str:
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
@@ -254,9 +278,10 @@ def build_exclude(stores: list[Path], out: Path) -> dict:
         has_labels = db.execute("SELECT 1 FROM sqlite_master WHERE name = 'labels'").fetchone()
         cat = "COALESCE(l.category, s.category)" if has_labels else ("s.category" if "category" in cols else "NULL")
         join = "LEFT JOIN labels l USING (hostname)" if has_labels else ""
-        for host, rd, title, cat in db.execute(
-                f"SELECT s.hostname, s.{reg}, s.title, {cat} FROM sites s {join} "
-                "WHERE COALESCE(s.first_scan, '') < ?", (HOLDOUT_START,)):
+        for host, rd, title, cat, fs in db.execute(
+                f"SELECT s.hostname, s.{reg}, s.title, {cat}, s.first_scan FROM sites s {join}"):
+            if not before_holdout(fs):
+                continue
             hosts.add(sha(host.lower()))
             domains.add(sha((rd or host).lower()))
             t = kit_title(title)
@@ -415,7 +440,7 @@ def discover(db: sqlite3.Connection, source, key: str | None, budget: int, max_q
     """Search the next open queries of the plan. A query with more than SPLIT_LIMIT results is cut
     into two date halves (r2: no split, the first results are enough). Results at or after the
     holdout start are dropped."""
-    from trawler.sources.urlscan import PAUSE_S, date_clause, search
+    from trawler.sources.urlscan import PAUSE_S, search
     from trawler.stages.discover import upsert
     from trawler.store import now
     st = {"queries": 0, "searches": 0, "found": 0, "new": 0, "holdout_dropped": 0, "stopped": ""}
@@ -431,7 +456,7 @@ def discover(db: sqlite3.Connection, source, key: str | None, budget: int, max_q
         if budget - st["searches"] < 6:
             st["stopped"] = "search budget"
             break
-        q = f"{row['query']} AND {date_clause(start, end)}"
+        q = f"{row['query']} AND {search_dates(start, end)}"
         r = search(q, key, size=1)
         time.sleep(PAUSE_S)
         st["searches"] += 1
@@ -441,7 +466,7 @@ def discover(db: sqlite3.Connection, source, key: str | None, budget: int, max_q
             break
         total = r["body"].get("total") or 0
         t0, t1 = (datetime.strptime(x, FMT) for x in (start, end))
-        if total > SPLIT_LIMIT and row["stream"] != "r2" and t1 - t0 > timedelta(hours=1):
+        if total >= SPLIT_LIMIT and row["stream"] != "r2" and t1 - t0 > timedelta(hours=1):
             mid = (t0 + (t1 - t0) / 2).replace(minute=0, second=0)
             mid = (mid if mid > t0 else t0 + timedelta(hours=1)).strftime(FMT)
             db.executemany("INSERT INTO research_plan (stream, brand, kind, query, start_at, end_at) "
@@ -454,7 +479,7 @@ def discover(db: sqlite3.Connection, source, key: str | None, budget: int, max_q
             continue
         d = source.run_query(q, f"{row['stream']}_{row['kind']}", budget - st["searches"]) if total else None
         cands = d.candidates if d else []
-        keep = [c for c in cands if c.seen_at and c.seen_at < HOLDOUT_START]
+        keep = [c for c in cands if before_holdout(c.seen_at)]
         st["holdout_dropped"] += len(cands) - len(keep)
         new = sum(upsert(db, c) for c in keep)
         db.executemany("INSERT OR IGNORE INTO research_hits (hostname, plan_id, stream, brand) VALUES (?, ?, ?, ?)",
@@ -485,7 +510,11 @@ def open_pipeline(args):
         sys.exit("the research config must not use an active classifier or kit memory")
     if "research" not in Path(cfg.data_dir).name:
         sys.exit(f"refused: data_dir {cfg.data_dir!r} is not a research folder (its name must contain 'research')")
-    p = Pipeline(cfg)
+    if getattr(args, "discover_only", False):
+        from trawler.stages.llm import LLMContext
+        p = Pipeline(cfg, ctx=LLMContext(layers=[]))   # no LLM layer exists: nothing can be paid
+    else:
+        p = Pipeline(cfg)
     p.db.executescript(SCHEMA)
     _ = paths
     return cfg, p
@@ -618,6 +647,56 @@ def cmd_plan(args) -> None:
             print(s, b, k, q)
 
 
+def counts(db: sqlite3.Connection) -> dict:
+    """The Step A counts (search only): raw hits and unique candidates after dedup, by stream, brand
+    and query type; distinct domains; concentration; open, failed and split queries. No hostnames."""
+    qt = "p.kind || CASE WHEN p.query LIKE '%page.language%' THEN '+hu' ELSE '' END"
+    res = {"cutoff_exclusive": HOLDOUT_START, "streams": {}}
+    for s in STREAMS:
+        raw = db.execute("SELECT COUNT(*), COUNT(DISTINCT hostname) FROM research_hits WHERE stream = ?", (s,)).fetchone()
+        rp = db.execute("SELECT COUNT(*), SUM(dedup = ''), SUM(dedup = 'known_host'), SUM(dedup = 'known_domain'), "
+                        "SUM(dedup = 'known_title'), COUNT(DISTINCT CASE WHEN dedup = '' THEN registered_domain END), "
+                        "COUNT(DISTINCT CASE WHEN dedup = '' AND length(kit_title) >= 8 THEN kit_title END) "
+                        "FROM research_pages WHERE stream = ?", (s,)).fetchone()
+        by_brand = [dict(zip(("brand", "raw_hits", "candidate_hosts", "new_hosts", "new_domains"), r)) for r in db.execute(
+            "SELECT h.brand, COUNT(*), COUNT(DISTINCT h.hostname), "
+            "(SELECT COUNT(*) FROM research_pages r WHERE r.stream = ? AND r.brand = h.brand AND r.dedup = ''), "
+            "(SELECT COUNT(DISTINCT registered_domain) FROM research_pages r WHERE r.stream = ? AND r.brand = h.brand "
+            "AND r.dedup = '') FROM research_hits h WHERE h.stream = ? GROUP BY h.brand ORDER BY 4 DESC, 2 DESC",
+            (s, s, s))]
+        by_type = [dict(zip(("query_type", "queries", "raw_hits", "new_hosts"), r)) for r in db.execute(
+            f"SELECT {qt}, COUNT(DISTINCT p.query), COALESCE(SUM(p.found), 0), "
+            f"(SELECT COUNT(*) FROM research_pages r JOIN research_hits h USING (hostname) JOIN research_plan q "
+            f"ON q.id = h.plan_id WHERE r.stream = ? AND r.dedup = '' AND h.stream = ? "
+            f"AND q.kind || CASE WHEN q.query LIKE '%page.language%' THEN '+hu' ELSE '' END = {qt}) "
+            f"FROM research_plan p WHERE p.stream = ? GROUP BY 1", (s, s, s))]
+        new = rp[1] or 0
+        top = by_brand[0]["new_hosts"] if by_brand else 0
+        plan = db.execute("SELECT COUNT(DISTINCT query), SUM(done IS NULL), SUM(note = 'split'), SUM(note = 'expired'), "
+                          "SUM(note NOT IN ('', 'split', 'expired') AND note IS NOT NULL), "
+                          "SUM(note = '' AND total >= 500) FROM research_plan WHERE stream = ?", (s,)).fetchone()
+        res["streams"][s] = {
+            "name": STREAM_NAMES[s], "queries": plan[0], "rows_open": plan[1] or 0, "rows_split": plan[2] or 0,
+            "rows_expired": plan[3] or 0, "rows_failed_or_incomplete": plan[4] or 0,
+            "raw_hits": raw[0], "distinct_hosts_found": raw[1], "hosts_assigned_to_stream": rp[0],
+            "known_host": rp[2] or 0, "known_domain": rp[3] or 0, "known_title": rp[4] or 0,
+            "unique_new_candidates": new, "new_registered_domains": rp[5], "new_kit_titles": rp[6],
+            "largest_brand_share_of_new": round(top / new, 3) if new else None,
+            "by_brand": by_brand, "by_query_type": by_type}
+    res["failed_rows"] = [dict(zip(("stream", "brand", "kind", "note"), r)) for r in db.execute(
+        "SELECT stream, brand, kind, note FROM research_plan WHERE note NOT IN ('', 'split', 'expired') "
+        "OR (done IS NULL AND searches > 0)")]
+    return res
+
+
+def cmd_counts(args) -> None:
+    _, db, _ = open_store(args)
+    out = counts(db)
+    if args.out:
+        Path(args.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(json.dumps(out, indent=1))
+
+
 def cmd_exclude(args) -> None:
     print(json.dumps(build_exclude([Path(s) for s in args.store], Path(args.out))))
 
@@ -678,11 +757,14 @@ def main(argv: list[str] | None = None) -> None:
             x.add_argument("--no-llm", action="store_true", help="stop before the LLM (no cost)")
             x.add_argument("--discover-only", action="store_true", help="search only: no page fetch, no LLM")
     sub.add_parser("status")
+    cn = sub.add_parser("counts", help="Step A counts by stream, brand and query type (no hostnames)")
+    cn.add_argument("--out")
     r = sub.add_parser("report")
     r.add_argument("--store", required=True)
     r.add_argument("--out", required=True)
     args = ap.parse_args(argv)
-    {"exclude": cmd_exclude, "plan": cmd_plan, "run": cmd_run, "status": cmd_status, "report": cmd_report}[args.cmd](args)
+    {"exclude": cmd_exclude, "plan": cmd_plan, "run": cmd_run, "status": cmd_status, "report": cmd_report,
+     "counts": cmd_counts}[args.cmd](args)
 
 
 if __name__ == "__main__":
