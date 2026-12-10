@@ -1,0 +1,55 @@
+{
+ "purpose": "The one fixed BERT checkpoint for the diagnostic of false alarms on the Step B pages (newly labelled, production-eligible legitimate pages). Not a deployment decision.",
+ "locked_at": "2026-12-10T08:28:19Z",
+ "locked_before": "Step B has not started: no Step B page, label or score exists.",
+ "rule": "Highest scam average precision on the October time test (1,896 pages, 39 scams), the same development pages for all five checkpoints; tie: lower LLM share. Gap results are NOT used.",
+ "candidates": [
+  {
+   "checkpoint": "mmbert-base-plain-512-rebuild-f0",
+   "time_test_scam_ap": 0.4948,
+   "time_test_legit_ap": 0.9978,
+   "time_test_llm_share": 0.5411
+  },
+  {
+   "checkpoint": "mmbert-base-plain-512-rebuild-f1",
+   "time_test_scam_ap": 0.5531,
+   "time_test_legit_ap": 0.9975,
+   "time_test_llm_share": 0.289
+  },
+  {
+   "checkpoint": "mmbert-base-plain-512-rebuild-f2",
+   "time_test_scam_ap": 0.6829,
+   "time_test_legit_ap": 0.9984,
+   "time_test_llm_share": 0.1588
+  },
+  {
+   "checkpoint": "mmbert-base-plain-512-rebuild-f3",
+   "time_test_scam_ap": 0.524,
+   "time_test_legit_ap": 0.9979,
+   "time_test_llm_share": 0.2969
+  },
+  {
+   "checkpoint": "mmbert-base-plain-512-rebuild-f4",
+   "time_test_scam_ap": 0.6511,
+   "time_test_legit_ap": 0.9983,
+   "time_test_llm_share": 0.4188
+  }
+ ],
+ "chosen": "mmbert-base-plain-512-rebuild-f2",
+ "chosen_note": "Fold 2 is also best on legit AP and LLM share on the time test. The validation folds were not used: their scam shares differ (27 to 84 scams), so their AP values are not comparable.",
+ "disclosure": "The gap results of all five checkpoints were seen in run 2 (fold 4 caught the most gap scams). The rule ignores them.",
+ "checkpoint_files_sha256": {
+  "config.json": "3263d39aa3fa5e8f0badd8811f00b7735c67a96723383664e924d2834afcec86",
+  "model.safetensors": "74761ca1257fcbbcce3fa9551a240a4bbd156f786b0f15c89821e4083d6c0f61",
+  "tokenizer.json": "f34b44a6dc8a0eef651bfa10e8325057530152606a69d9c3b6ae02efb1558f0a",
+  "tokenizer_config.json": "25a88ff2d2e2034feca4cd0b4d04fc1df03a730b32a642ff30cb5ff56835a94a"
+ },
+ "checkpoint_files_verified_on_disk": true,
+ "decision": "standalone argmax of the 3 classes (legit, casino, scam); the input is plain, 512 tokens, as in training",
+ "production_s3": {
+  "name": "hu-2026-11",
+  "file_sha256": "589b625ec00fce9fa268c1503cc6e7916a23769b72cc7493610c26012d121361",
+  "thresholds": "from the model card (drop, drop_brand, casino), as in production",
+  "routes": "trawler.classifier.model.route with the brand-or-form rule"
+ }
+}
