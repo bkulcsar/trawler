@@ -152,6 +152,17 @@ def main() -> None:
             "bert_false_scam_argmax": frac(int((b_arg == SCAM).sum()), n),
             "bert_false_casino_argmax": frac(int((b_arg == CASINO).sum()), n),
             "both_false_scam": frac(int(((s3_arg == SCAM) & (b_arg == SCAM)).sum()), n)}
+    flagged = sorted({i for idx in sets.values() for i in idx
+                      if SCAM in (p_s3[i].argmax(), p_bert[i].argmax()) or CASINO in (p_s3[i].argmax(), p_bert[i].argmax())})
+    out["false_decisions"] = [{
+        "stream": meta[recs[i]["hostname"]]["stream"],
+        "kind": C.page_kind(meta[recs[i]["hostname"]]["stream"], meta[recs[i]["hostname"]]["filter_reason"],
+                            meta[recs[i]["hostname"]]["control"]),
+        "raw": recs[i]["raw"], "label_source": recs[i]["source"], "confidence": recs[i]["confidence"],
+        "sample": recs[i]["sample"], "rule": bool(rule[i]), "s3_route": str(routes[i]),
+        "s3_p": [round(float(x), 4) for x in p_s3[i]], "bert_p": [round(float(x), 4) for x in p_bert[i]]}
+        for i in flagged]
+    np.savez(OUT.with_suffix(".npz"), s3=p_s3, bert=p_bert, uuid=np.array([r["uuid"] for r in recs]))
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out, indent=1))
 

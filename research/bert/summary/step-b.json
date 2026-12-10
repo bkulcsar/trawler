@@ -1,0 +1,338 @@
+{
+ "store_sha256": "fded3cccd6a4a42100740c3de8342edb494818f3729185c2a95978000b2c0c60",
+ "report": {
+  "cutoff_exclusive": "2026-12-08T00:00:00Z",
+  "streams": {
+   "r1": {
+    "new_candidates": 20,
+    "states": {
+     "scam": 4,
+     "benign": 9,
+     "unsure": 5,
+     "filtered": 2
+    },
+    "page_kind": {
+     "no_fields": 18,
+     "login": 2
+    },
+    "largest_brand_share_of_new": 0.3,
+    "brands_with_new": 9,
+    "labels": {
+     "gambling": 1,
+     "benign": 6,
+     "parked": 3,
+     "phishing": 1,
+     "unsure": 5,
+     "lookalike": 2
+    },
+    "label_provenance": {
+     "sonnet/none": 2,
+     "sonnet/brand_sign": 15,
+     "haiku/none": 1
+    },
+    "suspected_campaigns": {
+     "pages": 3,
+     "registered_domains": 3,
+     "campaigns": 3,
+     "by_type": {
+      "phishing": 1,
+      "lookalike": 2,
+      "other_scam": 0
+     },
+     "sonnet_confidence": {
+      "medium": 2,
+      "low": 1
+     }
+    },
+    "production_eligible_legit": {
+     "pages": 9,
+     "registered_domains": 9,
+     "login_or_payment_pages": 2,
+     "login_or_payment_domains": 2,
+     "by_kind": {
+      "login": 2,
+      "no_fields": 7
+     },
+     "largest_brand_share_login_or_payment": 0.5,
+     "login_or_payment_form_target": {
+      "provider_flow (form posts to a provider or official domain)": 1,
+      "other host": 0,
+      "own site (the shop's own account login or checkout)": 1,
+      "largest_shared_password_field_name_share": 0.5
+     }
+    }
+   },
+   "r2": {
+    "new_candidates": 90,
+    "states": {
+     "control_no_form": 83,
+     "control": 7
+    },
+    "page_kind": {
+     "no_fields": 83,
+     "login": 7
+    },
+    "largest_brand_share_of_new": 0.489,
+    "brands_with_new": 8,
+    "labels": {
+     "benign": 7
+    },
+    "label_provenance": {
+     "official_domain/control": 7
+    },
+    "suspected_campaigns": {
+     "pages": 0,
+     "registered_domains": 0,
+     "campaigns": 0,
+     "by_type": {
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "sonnet_confidence": {}
+    },
+    "official_controls": {
+     "pages": 7,
+     "registered_domains": 6,
+     "by_kind": {
+      "login": 7
+     },
+     "production_eligible": 0,
+     "note": "on verified official domains; label legit from the record, no LLM"
+    }
+   },
+   "r3": {
+    "new_candidates": 86,
+    "states": {
+     "benign": 29,
+     "filtered": 57
+    },
+    "page_kind": {
+     "asset_only": 69,
+     "login": 17
+    },
+    "largest_brand_share_of_new": 0.907,
+    "brands_with_new": 4,
+    "labels": {
+     "benign": 29
+    },
+    "label_provenance": {
+     "sonnet/sample_sonnet": 6,
+     "sonnet/none": 3,
+     "haiku/none": 20
+    },
+    "suspected_campaigns": {
+     "pages": 0,
+     "registered_domains": 0,
+     "campaigns": 0,
+     "by_type": {
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "sonnet_confidence": {}
+    },
+    "production_eligible_legit": {
+     "pages": 29,
+     "registered_domains": 29,
+     "login_or_payment_pages": 17,
+     "login_or_payment_domains": 17,
+     "by_kind": {
+      "asset_only": 12,
+      "login": 17
+     },
+     "largest_brand_share_login_or_payment": 0.941,
+     "login_or_payment_form_target": {
+      "provider_flow (form posts to a provider or official domain)": 0,
+      "other host": 0,
+      "own site (the shop's own account login or checkout)": 17,
+      "largest_shared_password_field_name_share": 0.529
+     }
+    },
+    "relationship": {
+     "unknown": 86
+    }
+   }
+  },
+  "cost": {
+   "by_model": [
+    {
+     "model": "claude-haiku-5-5",
+     "n": 47,
+     "usd": 0.0122
+    },
+    {
+     "model": "claude-sonnet-5-5",
+     "n": 26,
+     "usd": 0.0978
+    }
+   ],
+   "total_usd": 0.1101,
+   "cap_usd": 2.0,
+   "open_jobs": 0,
+   "llm_errors": 0
+  },
+  "relationships_verified": {
+   "official": 10,
+   "third_party": 5
+  }
+ },
+ "diagnostic": {
+  "checkpoint": "mmbert-base-plain-512-rebuild-f2",
+  "locked_at": "2026-12-10T08:28:19Z",
+  "s3": "hu-2026-11",
+  "thresholds": {
+   "drop": 0.9987624299636437,
+   "drop_brand": 0.9999927467419206,
+   "casino": 0.9801772985153269
+  },
+  "note": "Targeted sample: a diagnostic of false alarms, not an estimate of LLM savings.",
+  "sets": {
+   "A_all": {
+    "pages": 38,
+    "s3_false_scam_argmax": "2/38",
+    "s3_false_casino_argmax": "0/38",
+    "s3_production_routes": {
+     "llm": 24,
+     "drop": 14
+    },
+    "s3_false_casino_route": "0/38",
+    "s3_routes_brand_or_form_rule": {
+     "llm": 21,
+     "drop": 4
+    },
+    "bert_false_scam_argmax": "2/38",
+    "bert_false_casino_argmax": "1/38",
+    "both_false_scam": "1/38"
+   },
+   "A_login_or_payment": {
+    "pages": 19,
+    "s3_false_scam_argmax": "0/19",
+    "s3_false_casino_argmax": "0/19",
+    "s3_production_routes": {
+     "llm": 15,
+     "drop": 4
+    },
+    "s3_false_casino_route": "0/19",
+    "s3_routes_brand_or_form_rule": {
+     "llm": 15,
+     "drop": 4
+    },
+    "bert_false_scam_argmax": "0/19",
+    "bert_false_casino_argmax": "0/19",
+    "both_false_scam": "0/19"
+   },
+   "B_official_controls": {
+    "pages": 7,
+    "s3_false_scam_argmax": "0/7",
+    "s3_false_casino_argmax": "0/7",
+    "s3_production_routes": {
+     "llm": 7
+    },
+    "s3_false_casino_route": "0/7",
+    "s3_routes_brand_or_form_rule": {
+     "llm": 7
+    },
+    "bert_false_scam_argmax": "0/7",
+    "bert_false_casino_argmax": "0/7",
+    "both_false_scam": "0/7"
+   }
+  },
+  "false_decisions": [
+   {
+    "stream": "r3",
+    "kind": "asset_only",
+    "raw": "benign",
+    "label_source": "first",
+    "confidence": "high",
+    "sample": "",
+    "rule": false,
+    "s3_route": "llm",
+    "s3_p": [
+     0.9935,
+     0.0062,
+     0.0003
+    ],
+    "bert_p": [
+     0.0888,
+     0.9093,
+     0.0019
+    ]
+   },
+   {
+    "stream": "r1",
+    "kind": "no_fields",
+    "raw": "benign",
+    "label_source": "deep",
+    "confidence": "medium",
+    "sample": "brand_sign",
+    "rule": true,
+    "s3_route": "llm",
+    "s3_p": [
+     0.9707,
+     0.0,
+     0.0292
+    ],
+    "bert_p": [
+     0.182,
+     0.0001,
+     0.8179
+    ]
+   },
+   {
+    "stream": "r1",
+    "kind": "no_fields",
+    "raw": "benign",
+    "label_source": "first",
+    "confidence": "medium",
+    "sample": "",
+    "rule": false,
+    "s3_route": "llm",
+    "s3_p": [
+     0.0258,
+     0.0003,
+     0.9739
+    ],
+    "bert_p": [
+     0.9985,
+     0.0,
+     0.0015
+    ]
+   },
+   {
+    "stream": "r1",
+    "kind": "no_fields",
+    "raw": "parked",
+    "label_source": "deep",
+    "confidence": "medium",
+    "sample": "brand_sign",
+    "rule": true,
+    "s3_route": "llm",
+    "s3_p": [
+     0.4542,
+     0.0001,
+     0.5457
+    ],
+    "bert_p": [
+     0.0394,
+     0.0,
+     0.9605
+    ]
+   }
+  ],
+  "flagged_pages_legit_all": {
+   "false_scam": {
+    "s3": 2,
+    "bert": 2,
+    "both": 1,
+    "unique_pages": 3
+   },
+   "false_casino": {
+    "s3": 0,
+    "bert": 1,
+    "unique_pages": 1
+   },
+   "unique_pages_any_false_scam_or_casino": 4
+  }
+ }
+}

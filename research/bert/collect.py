@@ -731,6 +731,20 @@ def flow_matches(record: dict, kind: str) -> bool:
     return False
 
 
+def form_targets(store: Path, uuid: str, host: str, provider_domains: list[str]) -> dict:
+    """Where the forms of a saved page post: to a known provider or official domain, to another
+    host, or to the same site. Also the password field names (a sign of the shop engine)."""
+    import re
+    from trawler.classifier import dataset
+    html = dataset.load_snapshot(store, uuid).html or ""
+    actions = re.findall(r'<form[^>]*action=["\']([^"\']*)', html, re.I)
+    prov = [a for a in actions if any(d in a.lower() for d in provider_domains)]
+    other = [a for a in actions if a.lower().startswith("http") and host not in a.lower() and a not in prov]
+    names = re.findall(r'<input[^>]*type=["\']password["\'][^>]*name=["\']([^"\']*)', html, re.I)
+    names += re.findall(r'<input[^>]*name=["\']([^"\']*)["\'][^>]*type=["\']password', html, re.I)
+    return {"to_provider": bool(prov), "to_other_host": bool(other), "password_names": sorted(set(names))}
+
+
 def report(store: Path, rel: dict) -> dict:
     """Aggregates of a copied research store after Step B (Dev Box). No hostnames."""
     from collections import Counter
@@ -746,6 +760,10 @@ def report(store: Path, rel: dict) -> dict:
     pages = [x for x in load([store], with_content=False) if x.hostname in meta and before_holdout(x.site.get("first_scan"))]
     assign_groups(pages)
     group = {x.hostname: x.group for x in pages}
+    uuid = {x.hostname: x.uuid for x in pages}
+    provider_domains = sorted({str(e.get("domain", "")).lower() for k in ("official", "third_party") for e in rel.get(k, [])
+                               if e.get("domain")} | {"barion.com", "simplepay.hu", "otpmobil", "cib.hu", "paypal.com",
+                                                     "stripe.com", "revolut.com"})
     label = {x.hostname: x.label for x in pages}
     raw = {x.hostname: x.raw_category for x in pages}
     out = {"cutoff_exclusive": HOLDOUT_START, "streams": {}}
@@ -783,6 +801,15 @@ def report(store: Path, rel: dict) -> dict:
                 "by_kind": dict(Counter(kinds[h] for h in leg)),
                 "largest_brand_share_login_or_payment": (round(Counter(new[h]["brand"] for h in lp).most_common(1)[0][1]
                                                                / len(lp), 3) if lp else None)}
+            ft = {h: form_targets(store, uuid[h], h, provider_domains) for h in lp if h in uuid}
+            engine = Counter(n for v in ft.values() for n in v["password_names"])
+            st["production_eligible_legit"]["login_or_payment_form_target"] = {
+                "provider_flow (form posts to a provider or official domain)": sum(v["to_provider"] for v in ft.values()),
+                "other host": sum(v["to_other_host"] and not v["to_provider"] for v in ft.values()),
+                "own site (the shop's own account login or checkout)": sum(not v["to_provider"] and not v["to_other_host"]
+                                                                           for v in ft.values()),
+                "largest_shared_password_field_name_share": (round(engine.most_common(1)[0][1] / len(ft), 3)
+                                                             if engine and ft else None)}
             if s == "r3":
                 sup = Counter()
                 for h, v in new.items():

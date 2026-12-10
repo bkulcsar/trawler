@@ -1178,6 +1178,90 @@ The four dropped pages have the status "ambiguous: label kept, not changed".
   legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
   normal Pi collection and collect phishing campaigns again after a candidate is locked.
 
+## Phase 2, run 8: Step B result and false-alarm diagnostic (10 December 2026)
+
+Step B ran on the Pi with the total cap of $2. The Dev Box read only a copy of the store (SHA-256
+`fded3ccc…0c60`, integrity ok, 0 scans at or after the holdout start, latest scan 2026-12-07T20:48Z).
+No training. Aggregates: `summary/step-b.json` (no hostnames).
+
+### Collection
+
+- **Cost:** $0.110 in total. Haiku: 47 requests, $0.012. Sonnet: 26 requests, $0.098. No LLM error,
+  no open job. The run stopped by itself, because nothing was left to do (not because of the cap).
+- **Label provenance:** no human label.
+  - r1: 17 Sonnet labels (15 forced by a brand sign, 2 escalated from Haiku) and 1 Haiku label.
+  - r3: 20 Haiku labels and 9 Sonnet labels (6 from the 10% Sonnet sample, 3 escalated).
+  - r2: 7 labels from the verified official-domain records, no LLM.
+
+| Group | Pages | Distinct domains | Note |
+| --- | --- | --- | --- |
+| Suspected campaigns (r1) | 3 | 3 | 3 campaigns: 1 phishing, 2 lookalike. Sonnet confidence: 2 medium, 1 low. Also 5 unsure and 1 gambling page |
+| Production-eligible legit, all (r1 + r3) | 38 | 38 | 9 from r1 (6 benign, 3 parked), 29 from r3 |
+| ... of which login or payment pages | 19 | 19 | 19 login, 0 payment |
+| Official controls (r2) | 7 | 6 | All login pages. 83 official pages had no form. The pack allowlist removes them in production |
+
+- **Login pages compared with shops that only load a provider asset:**
+  - r3: of the 86 new pages, 69 only load a provider asset. The other 17 have a password field.
+  - All 17 are the shop's own customer login: their forms post to the shop's own site, and none posts
+    to a provider.
+  - In r1, 1 of the 2 login pages has a form that posts to an official domain. No verified record
+    covers that page's domain, so it stays unknown.
+  - **Real provider login or payment flows that reach the production classifier: 0.**
+- **Provider concentration:** one payment provider has 90.7% of the new r3 pages and 94.1% of the login
+  pages. 52.9% of the r3 login pages share one password field name, so they probably come from one
+  webshop engine. The 19 login pages are therefore less independent than their 19 domains suggest.
+- **Relationships:** 0 pages are supported by a verified record for both the domain and the flow.
+  All 86 r3 pages stay unknown. That is the expected result, because the verified provider domains are
+  allowlisted.
+
+### False-alarm diagnostic (production S3 and the locked fold 2 checkpoint)
+
+This is a targeted sample. It shows false alarms. It does not estimate LLM savings: the random-traffic
+benchmark (the gap pages) stays the source for that.
+
+| Set | Pages | S3 false scam (argmax) | BERT f2 false scam (argmax) | Both | BERT false casino | S3 production routes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Production-eligible legit, all | 38 | 2/38 | 2/38 | 1/38 | 1/38 | drop 14, LLM 24, casino 0 |
+| ... login or payment pages only | 19 | 0/19 | 0/19 | 0/19 | 0/19 | drop 4, LLM 15, casino 0 |
+| Official controls (not production-eligible) | 7 | 0/7 | 0/7 | 0/7 | 0/7 | LLM 7 |
+
+- **Uncertainty (Wilson 95%):** 2/38 is 1.5% to 17.3%. 0/19 is 0% to 16.8%. 0/7 is 0% to 35%.
+- **Production effect of S3:** 0 wrong verdicts. S3 never blocks a page as scam. A page that S3 does not
+  drop goes to the LLM. Its scam argmax therefore costs only an LLM call. S3 sent no legitimate page to
+  the casino route.
+- **The brand-or-form rule:** all 19 login pages match it, because they have a password field. S3 still
+  dropped 4 of them above the strict brand threshold. The other 15 went to the LLM.
+- **Per class and unique pages (legit, all 38):**
+
+  | Decision | S3 | BERT f2 | Unique pages |
+  | --- | --- | --- | --- |
+  | False scam | 2 | 2 (1 page shared with S3) | 3 |
+  | False casino | 0 | 1 (a page that S3 did not flag) | 1 |
+  | False scam or casino, either model | 2 | 3 | 4 |
+
+  None of the 4 pages is a login or payment page:
+  - **Scam, both models:** 1 parked page with a brand sign in the hostname. Sonnet labelled it with
+    medium confidence. It is closer to an ambiguous lookalike than to a clear false alarm.
+  - **Scam, BERT only:** 1 benign r1 page (Sonnet, medium).
+  - **Scam, S3 only:** 1 benign r1 page (Haiku only, medium).
+  - **Casino, BERT only:** 1 benign r3 shop that only loads a provider asset (Haiku only). BERT gives
+    casino 0.91. S3 sent it to the LLM.
+  - Two of the four labels come from Haiku alone. Nobody reviewed them.
+- **Result:** on the legitimate login pages that production can see, neither model made a false scam
+  decision (0/19). The sample is small and comes mostly from one shop engine. It cannot show a
+  difference between S3 and BERT.
+
+### Decision under the run-5 rule
+
+- Phishing or lookalike campaigns: 3, which is fewer than 10.
+- Legitimate login or payment pages: 19, which is fewer than 30.
+- **No training.** The split proposal of run 7 is not applied. C1 cannot be tested again, because there
+  are 0 verified-relation pages and the rule needs at least 20.
+- The brand and provider searches are now exhausted for the pre-holdout period. Most hits were already
+  in the data. The next positive-data step is the free count of the verdict-based source on the Pi,
+  as recommended in run 7. If that count gives fewer than 10 new campaigns, the PhreshPhish transfer
+  comes next.
+
 ## Phase 2, run 7: Step B setup, locked diagnostic checkpoint, split and source plan (10 December 2026)
 
 The user approved Step B on the Pi with a total cap of $2. All collector searches and page fetches
