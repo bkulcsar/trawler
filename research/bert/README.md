@@ -1178,6 +1178,153 @@ The four dropped pages have the status "ambiguous: label kept, not changed".
   legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
   normal Pi collection and collect phishing campaigns again after a candidate is locked.
 
+## Phase 2, run 9: tagged-scan count (search only), path closed, PhreshPhish transfer plan (10 December 2026)
+
+The user approved a free, search-only count and allowed it on the Dev Box, because it fetches no
+page and opens no page. No paid label, no training. Code: `tag_count.py`. Aggregates:
+`summary/tag-count.json` (no hostnames). The metadata is stored only in
+`data/research/bert/tag-search/`; delete it with the other scam data.
+
+### The signal
+
+- Our urlscan.io plan cannot search urlscan's own verdict: `verdicts.malicious` and `labels` give
+  HTTP 403.
+- The available signal is the submitter tags (`task.tags`): phishing, malicious, smishing,
+  impersonation, "fake shop", scam, fraud or possiblethreat.
+- These tags come from the submitters, and most of them come from automatic submitters. They are a
+  weaker hint than a urlscan verdict. All campaign counts below are provisional.
+
+### Count
+
+- **Query:** the tags, with `page.language:hu`, in two windows. Each search ends before
+  2026-12-08T00:00:00Z, and the end is excluded.
+  - Window 1 is the same as the brand queries: 2026-09-10 to the cutoff.
+  - Window 0 is earlier: 2026-03-01 to 2026-09-10.
+- **A second scope** (`.hu` domains with another page language) gave 0 results.
+- **Completeness:** all 4 queries were complete, with 2,949 results in total.
+
+| Step | Window 1 (same as brand queries) | Window 0 (earlier) |
+| --- | --- | --- |
+| 1. Raw results | 1,070 | 1,879 |
+| 2. After the holdout cut (scan time strictly before the cutoff) | 1,070 | 1,879 |
+| 3. Unique hostnames | 783 | 1,199 |
+| 4a. Known host (training or gap data) | −566 | −291 |
+| 4b. Known registered domain | −128 | −114 |
+| 4c. Known kit title | −32 | −212 |
+| ... of 4a to 4c, in a gap evaluation group | 101 | 79 |
+| 5. Already found by the Step A/B searches | 0 | 0 |
+| **6. New candidates** | **57** | **582** |
+| New registered domains | 57 | 277 |
+| Groups (registered domain + kit title) | 55 | 243 |
+| Groups, also joined by server IP (lower bound) | 38 | 170 |
+
+**Metadata review:** I read only the title, the tags and the group size, and opened no page.
+
+| | Window 1 | Window 0 |
+| --- | --- | --- |
+| No phishing sign in the title or the tags (blogs, jokes, games, small businesses) | 28 | 450 |
+| Gambling (tag or casino template title) | 19 | 48 |
+| Plausible phishing (a phishing sign in the title or the tags) | 10 | 84 |
+
+The plausible groups are counted over both windows together, because one kit can span them.
+
+| Tier | Groups | What it is |
+| --- | --- | --- |
+| Strong | **8** (3 in window 1) | 1 verification kit on 19 domains, 1 security-check kit, 1 file-share lure (32 pages on 1 domain), 1 bank login copy, 1 smishing page, 3 crypto-wallet or drainer pages |
+| Weak | 14 | Unclear bank, credit or login titles. The content must decide |
+| Likely benign | 13 | Bank information pages, articles, shops and games with a phishing tag |
+
+- **Missed by the brand queries:**
+  - All 57 new candidates of window 1 are missed. None has a pack brand sign.
+  - The 3 strong groups of window 1 are a verification kit, a drainer and a wallet copy. The brand
+    queries cannot reach these by design.
+  - Of the 8 strong groups, only the bank login copy has a pack brand sign. It is from May 2026, before
+    the brand-query window.
+- **Concentration:** one hosting network has 65% (window 1) and 50% (window 0) of the plausible pages.
+
+### Decision: this collection path is closed
+
+- Even if all 8 strong groups were confirmed, they would give 8 campaigns, which is fewer than 10.
+  3 of them are international crypto pages and not Hungarian brand phishing.
+- To reach 10, at least 2 of the 14 weak groups would also have to be phishing. Their titles look like
+  information pages and small sites. The expected yield is below 10.
+- No fetch or label batch is proposed. For reference, the smallest batch that would settle them is one
+  page per strong or weak group: 22 pages on the Pi, all to Sonnet. Its cost is about $0.07, and at
+  most $0.25 with the measured maximum cost per request.
+
+### Proposal: controlled PhreshPhish transfer experiment (not started)
+
+**Arms:** one deployable mmBERT-base model (plain input, 512 tokens) per run.
+
+| Arm | Training | Seeds |
+| --- | --- | --- |
+| A, Trawler only | The fold-2 setup of the rebuild: the same time-train pages, validation fold 2, 2 epochs, lr 5e-5, batch 16 | 1 (the existing locked f2 checkpoint), 2, 3 |
+| B, PhreshPhish then Trawler | Stage 1: 1 epoch on the PhreshPhish subset (phish = scam, benign = legit). Stage 2: a new classification head, then exactly the A training | 1, 2, 3 (same as A) |
+
+- A and B differ only in the encoder start. The seeds, the data order, the validation part and the
+  threshold rule are the same.
+
+**Evaluation pages:** the same for both arms.
+- The time test: 1,896 pages, 39 scams.
+- The gap random-traffic pages: 3,204 pages, 47 scams, 361 casino. This is the main source for the LLM
+  share.
+- As a false-alarm diagnostic only: the Step B legitimate pages (38, of which 19 login pages) and the 7
+  official controls.
+- The prospective holdout stays sealed.
+
+**Measures, fixed before training:**
+- scam AP;
+- the LLM share at 0 and at 1 lost scam, with thresholds from the validation fold;
+- the paired difference B − A for each seed, with a group bootstrap interval.
+
+B counts as better only when the mean difference is larger than the spread of the A seeds and the
+interval excludes 0.
+
+**Proposed subset:** about 5,000 rows, from the PhreshPhish train split only.
+- Languages other than Hungarian, with `lang_score` ≥ 0.9. The Hungarian rows were already tested in
+  the Phase 1 pilot.
+- About 50% phish and 50% benign.
+- At most 50 rows for each target brand, at most 2 for each registered domain, and at most 2 for each
+  cluster of near copies.
+- At least 100 characters of page text.
+- The same input form as `export.py`.
+
+**Overlap checks, run before any training.** Each check reports the rows it removes.
+1. A host or registered domain is in the Trawler data: the exclude file, the gap pages or the research
+   store.
+2. For phish rows, the kit title is in a Trawler evaluation group: the time test, the gap or Step B.
+3. A near copy of an evaluation page: TF-IDF character 4-grams, cosine ≥ 0.8. The evaluation pages are
+   the time test, the gap and the Step B pages.
+4. A near copy of a Trawler training page: cosine ≥ 0.9.
+5. An exact duplicate (`sha256`) inside the subset.
+
+No check reads a holdout page.
+
+**Download needed (not started):** it needs the user's approval.
+- Source: the Hugging Face dataset `phreshphish/phreshphish` (CC BY 4.0, "anti-phishing research"
+  only, no gating). It has 666,315 rows and about 36.6 GB of Parquet files.
+- Plan:
+  1. Read only the metadata columns of the train files: sha256, url, label, target, date, lang and
+     lang_score. Estimate: 0.1 to 0.3 GB.
+  2. Read the HTML of the chosen rows from a few train files only, because a row group is read as a
+     whole. Estimate: about 2 GB.
+- The HTML includes phishing pages. The data stays in `data/research/bert/` (not OneDrive). Delete it
+  after the experiment.
+
+**Compute estimate (Dev Box CPU):** the fold-2 rebuild trained in 168 minutes, which is about 1.1 s
+per row and epoch.
+
+| Item | Time |
+| --- | --- |
+| Download, parse and the overlap checks | 1 to 2 h (Hugging Face limits requests without a token) |
+| A, seeds 2 and 3 | 2 × 2.8 h = 5.6 h |
+| B, seeds 1 to 3 (stage 1 about 1.5 h, then stage 2 2.8 h) | 3 × 4.3 h = 12.9 h |
+| Scoring on the evaluation pages | about 0.5 h |
+| **Total** | **about 20 to 21 h**, or two nights |
+
+An optional rerun of A seed 1 (2.8 h) would show whether a retrain reproduces the locked f2
+checkpoint.
+
 ## Phase 2, run 8: Step B result and false-alarm diagnostic (10 December 2026)
 
 Step B ran on the Pi with the total cap of $2. The Dev Box read only a copy of the store (SHA-256
