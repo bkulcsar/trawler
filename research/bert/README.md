@@ -1178,6 +1178,197 @@ The four dropped pages have the status "ambiguous: label kept, not changed".
   legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
   normal Pi collection and collect phishing campaigns again after a candidate is locked.
 
+## Phase 2, run 10: PhreshPhish transfer experiment, three seed pairs (11 to 12 December 2026)
+
+The user approved the targeted PhreshPhish download and the full three-seed experiment on the Dev
+Box. The tagged-search path is closed, and the optional 22-page batch is skipped. Code:
+`pp_intl.py` (subset), `transfer.py` (training), `pp_eval.py` (evaluation), `pp_targeted.py`
+(Step B false-alarm diagnostic). Aggregates: `summary/pp-intl-subset.json`,
+`summary/pp-transfer.json`, `summary/pp-targeted.json` (no hostnames). The prospective holdout
+stayed sealed: no step read a page with a first scan at or after 2026-12-08T00:00:00Z.
+
+### The frozen external subset (commit a9dba91, before any training)
+
+- **Source:** Hugging Face `phreshphish/phreshphish`, train split only (CC BY 4.0, anti-phishing
+  research). The metadata of all 56 train files was read (47 MB). The HTML came from 5 files
+  (2.75 GB), which gave 7,000 candidates.
+- **Subset:** 4,396 rows, 2,198 phish and 2,198 benign. SHA-256 `af73f865…cfa16e`. Page dates
+  2024-07-04 to 2025-09-08.
+- **Languages:** no Hungarian row. en 2,279, ja 1,208, fr 150, pt 124, it 124, de 112, es 106, other
+  293. The phish rows are mostly ja (844) and en (765).
+- **Diversity of the phish rows:** 189 named targets, but 1,662 rows have no target or "other". 2,016
+  registered domains and 1,737 campaigns (registered domain or kit title). The benign rows have 2,065
+  registered domains. 454 rows have a password field.
+
+| Overlap or quality check (in this order) | Rows removed | Of which phish |
+| --- | --- | --- |
+| Empty page (less than 100 characters of text) | 269 | 208 |
+| Exact duplicate (`sha256`) | 0 | 0 |
+| Host or registered domain in the Trawler data (exclude file, research store) | 36 | 13 |
+| Kit title in a Trawler evaluation group | 0 | 0 |
+| Near copy of an evaluation page (cosine ≥ 0.8: October test, gap, Step B) | 0 | 0 |
+| Near copy of a Trawler training page (cosine ≥ 0.9) | 0 | 0 |
+| More than 2 rows in one near-copy cluster | 1,083 | 1,081 |
+| Class balance (benign rows above the phish count) | 1,216 | 0 |
+
+The checks used only pre-holdout Trawler pages: 1,896 October test pages, 3,204 gap pages, 49 Step
+B pages and 5,665 training pages.
+
+### Design and validity
+
+- **One fixed Trawler split for all pairs:** GroupKFold(5, shuffle, random_state 2), fold 2. 4,545
+  training rows and 1,120 validation rows. The October test (1,896 pages) and the gap (3,204 pages)
+  are the evaluation pages.
+- **Same recipe for A and B:** mmBERT-base, plain input, 512 tokens, 2 epochs, lr 5e-5, batch 16,
+  class weights. The seed sets the head start and the data order.
+- **B only:** before the Trawler training, the encoder trains 1 epoch on the subset (phish = scam,
+  benign = legit). 250 subset rows are held out. Then B gets a new head with the same start values
+  as A, and only the encoder weights are loaded.
+- **A seed 1:** the locked f2 checkpoint is reused. Its training rows, its validation index, its
+  seed and its settings match. The code and library versions are the same as at its training.
+- **Checks for each pair (all passed):**
+  - The head start hash of B is the same as that of A.
+  - The head hash after the encoder load is the same as before it.
+  - The encoder that B loaded is the encoder that stage 1 saved.
+  - The logs have no traceback and no NaN.
+  - For each new checkpoint, 32 validation pages scored again agree with the saved validation
+    scores (max difference ≤ 1e-4).
+
+| Seed | Stage 1 time | Held-out subset accuracy, before → after | B training | A training |
+| --- | --- | --- | --- | --- |
+| 1 | 94 min | 0.576 → 0.960 | 149 min | (locked f2, 168 min) |
+| 2 | 95 min | 0.508 → 0.964 | 162 min | 161 min |
+| 3 | 98 min | 0.408 → 0.960 | 160 min | 164 min |
+
+The total compute was about 18 hours on the Dev Box CPU.
+
+### Results for each seed pair
+
+The thresholds come from the validation fold of each model (the same rule as in the earlier runs). A
+scam is missed when the route is "drop". A false block is a non-casino page on the casino route.
+
+**October test (1,896 pages: 39 scams, of which 3 phishing and 2 lookalike)**
+
+| Model | Scam AP | LLM per 1,000 | Missed phishing + lookalike (of 5) | Missed other scams (of 34) | Legit pages to the LLM | False blocks |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | 0.683 | 158.8 | 0 | 6 | 263 | 1 |
+| B1 | 0.648 | 243.1 | 0 | 3 | 415 | 2 |
+| A2 | 0.649 | 153.5 | 0 | 5 | 241 | 1 |
+| B2 | 0.601 | 226.3 | 0 | 2 | 383 | 2 |
+| A3 | 0.631 | 98.1 | 0 | 4 | 148 | 2 |
+| B3 | 0.677 | 111.3 | 0 | 6 | 169 | 2 |
+
+**Gap (3,204 pages: 47 scams, of which 7 phishing and 7 lookalike; 361 casino)**
+
+| Model | Scam AP | LLM per 1,000 | Missed phishing + lookalike (of 14) | Missed other scams (of 33) | Legit pages to the LLM | False blocks |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | 0.561 | 202.2 | 6 | 2 | 591 | 0 |
+| B1 | 0.681 | 250.6 | 4 | 1 | 741 | 6 |
+| A2 | 0.421 | 184.1 | 5 | 9 | 525 | 22 |
+| B2 | 0.587 | 245.9 | 2 | 1 | 725 | 0 |
+| A3 | 0.533 | 121.1 | 7 | 1 | 332 | 13 |
+| B3 | 0.650 | 122.7 | 7 | 2 | 337 | 1 |
+| Production S3 | 0.752 | 205.4 | 4 | 1 | 598 | 1 |
+
+No model sent a scam to the casino route.
+
+**Paired changes, B against A of the same seed**
+
+| | Seed 1 | Seed 2 | Seed 3 |
+| --- | --- | --- | --- |
+| October: phishing + lookalike that B recovers / that B now misses | 0 / 0 | 0 / 0 | 0 / 0 |
+| October: other scams that B recovers / that B now misses | 4 / 1 | 4 / 1 | 0 / 2 |
+| October: legit pages to the LLM only with B / only with A | 275 / 123 | 225 / 83 | 74 / 53 |
+| October: false blocks only with B / only with A | 1 / 0 | 1 / 0 | 1 / 1 |
+| Gap: phishing + lookalike that B recovers / that B now misses | 2 / 0 | 3 / 0 | 0 / 0 |
+| Gap: other scams that B recovers / that B now misses | 1 / 0 | 8 / 0 | 0 / 1 |
+| Gap: legit pages to the LLM only with B / only with A | 446 / 296 | 385 / 185 | 114 / 109 |
+| Gap: false blocks only with B / only with A | 6 / 0 | 0 / 22 | 1 / 13 |
+| Gap: scam AP, B − A | +0.120 | +0.166 | +0.116 |
+| October: scam AP, B − A | −0.035 | −0.049 | +0.047 |
+
+**Mean B − A over the three seeds** (95% group bootstrap interval, 500 samples for AP)
+
+| | October | Gap |
+| --- | --- | --- |
+| Scam AP | −0.012 (−0.079 to +0.060) | **+0.134 (+0.063 to +0.214)** |
+| LLM per 1,000 | +56.8 (+45.5 to +68.5) | +37.2 (+26.8 to +47.4) |
+| Missed scams | −1.3 (−4.0 to +1.0) | −4.3 (−7.3 to −2.3) |
+| Spread of the A seeds, scam AP | 0.631 to 0.683 (0.052) | 0.421 to 0.561 (0.140) |
+
+**The rule fixed before training:** B is better only when the mean difference is larger than the
+spread of the A seeds and the interval excludes 0.
+- **Gap:** the interval excludes 0, but +0.134 is just below the A spread of 0.140. The rule is not
+  met.
+- **October:** no difference.
+- B is more stable across seeds: gap AP 0.587 to 0.681 (spread 0.094) against 0.421 to 0.561 for A.
+
+### Gap operating comparison with production S3
+
+The same pages. Each model uses its own validation thresholds. S3 uses its production thresholds.
+
+| Model | LLM per 1,000 | Missed scams (of 47) | Of which phishing + lookalike | False blocks | Recovers vs S3 / newly misses vs S3 |
+| --- | --- | --- | --- | --- | --- |
+| Production S3 | 205.4 | 5 | 4 | 1 | — |
+| A1 | 202.2 | 8 | 6 | 0 | 1 / 4 |
+| A2 | 184.1 | 14 | 5 | 22 | 1 / 10 |
+| A3 | 121.1 | 8 | 7 | 13 | 1 / 4 |
+| B1 | 250.6 | 5 | 4 | 6 | 2 / 2 |
+| B2 | 245.9 | 3 | 2 | 0 | 4 / 2 |
+| B3 | 122.7 | 9 | 7 | 1 | 1 / 5 |
+
+- Only B2 misses fewer scams than S3: 2 fewer. But it uses 40 more LLM calls per 1,000 pages.
+- B1 has the same misses as S3, with 45 more LLM calls and 5 more false blocks.
+- B3 makes 83 fewer LLM calls than S3, but it misses 4 more scams.
+- No arm is better than S3 on all three measures. The best B gap AP (0.681) is below S3 (0.752).
+
+### False-alarm diagnostic on the Step B pages (targeted sample, not an LLM-share estimate)
+
+The same sets as run 8, from the same research store copy (SHA-256 `fded3ccc…`). The A1 counts are
+the same as in run 8.
+
+| Model | 38 legit pages: false scam / false casino (argmax) | 19 login pages: false scam | 7 official controls: false scam | 38 legit pages to the LLM (validation thresholds) |
+| --- | --- | --- | --- | --- |
+| A1 | 2 / 1 | 0 | 0 | 23 |
+| B1 | 2 / 0 | 0 | 1 | 22 |
+| A2 | 2 / 0 | 0 | 0 | 23 |
+| B2 | 1 / 0 | 0 | 0 | 19 |
+| A3 | 2 / 0 | 0 | 0 | 20 |
+| B3 | 2 / 1 | 0 | 1 | 17 |
+
+No model sends one of these pages to the casino route. B gives no new false alarm on the shop
+login pages. Two B models call one official control a scam. Production removes the controls with
+the pack allowlist.
+
+### Recommendation: do not scale up PhreshPhish now
+
+- **The benefit is real but small.** B improves the gap scam AP in all three pairs, and the
+  interval excludes 0. But the gain is not larger than the seed spread of A, so the fixed rule is
+  not met. On the October test, B gives no gain.
+- **The phishing gain is a few pages.** On the gap, B recovers 2, 3 and 0 of the 14 phishing and
+  lookalike pages, and it loses none. On the October test, all models catch all 5.
+- **It costs LLM calls.** With validation thresholds, B sends 37 more pages per 1,000 to the LLM on
+  the gap, and 57 more on the October test.
+- **It does not reach the baseline.** No B model is as good as production S3 on the gap. The
+  single-model target is Sonnet level, which is higher.
+- **More data aims at the wrong task.** Stage 1 already reaches 0.96 accuracy on the international
+  phishing task after one epoch, with 4,396 rows. The pages that all models miss are Hungarian. 4 of
+  the 7 gap lookalikes are copies of organizations outside the pack (run 5), and international rows
+  do not teach these.
+- **What is worth keeping:** B makes the seeds more stable, and two of three B models have few false
+  blocks. If a later single-model run uses mmBERT-base, the 4,396-row stage 1 (about 1.5 hours) can
+  stay as a cheap option. It needs no larger download.
+- **A better use of the next compute:** more Hungarian phishing and lookalike campaigns with labels,
+  from the Pi labeler. Then evaluate one locked checkpoint on the sealed prospective holdout.
+
+### Files and deletion
+
+- Checkpoints (kept, not committed): `data/research/bert/ckpt/mmbert-base-plain-512-pp{A,B}-s*-f2`,
+  `pp-stage1-s{1,2,3}` and the locked `mmbert-base-plain-512-rebuild-f2`. Together with the earlier
+  checkpoints, the folder uses about 16 GB.
+- Scam data to delete after the work: `data/research/bert/phreshphish_intl.jsonl.gz`,
+  `data/research/bert/pp-intl/` and the Hugging Face cache, with the other research scam data.
+
 ## Phase 2, run 9: tagged-scan count (search only), path closed, PhreshPhish transfer plan (10 December 2026)
 
 The user approved a free, search-only count and allowed it on the Dev Box, because it fetches no
