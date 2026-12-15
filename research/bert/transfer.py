@@ -4,6 +4,9 @@ A  Trawler only: the training of finetune.py (fold-2 split, 2 epochs, lr 5e-5, b
 B  Stage 1: 1 epoch on the frozen international PhreshPhish subset (phish = scam, benign = legit).
    Stage 2: exactly the A training with seed k. Only the encoder weights come from stage 1. The
    classification head (`head` and `classifier`) has the same seeded initialization as A.
+C  (run 11) The stage-1 encoder of B with seed k, then the A training with seed k plus the frozen
+   Hungarian PhreshPhish rows (phreshphish_hu_c, pp_hu.py) as extra training rows only. The
+   validation part, the evaluation pages, the head initialization and the settings are the same.
 
 Stage 2 of both arms runs the unchanged finetune.main(): this script only wraps the model loader.
 The wrapper records a hash of the head right after the seeded build, so the head initialization of
@@ -13,6 +16,7 @@ settings, code and library versions); its head hash is recorded with `headhash`.
     PYTHONPATH=. research/.venv/Scripts/python research/bert/transfer.py stage1 --seed 1
     PYTHONPATH=. research/.venv/Scripts/python research/bert/transfer.py train --arm B --seed 1
     PYTHONPATH=. research/.venv/Scripts/python research/bert/transfer.py train --arm A --seed 2
+    PYTHONPATH=. research/.venv/Scripts/python research/bert/transfer.py train --arm C --seed 1
     PYTHONPATH=. research/.venv/Scripts/python research/bert/transfer.py headhash --seed 1
 """
 
@@ -41,6 +45,9 @@ AUDIT = Path(__file__).parent / "summary" / "pp-intl-subset.json"
 CKPT = DATA / "ckpt"
 RESULTS = DATA / "results"
 FOLD = 2
+HU_EXTRA = "phreshphish_hu_c"   # arm C: extra training rows (DATA/<name>.jsonl.gz)
+HU_AUDIT = Path(__file__).parent / "summary" / "pp-hu-subset.json"
+TRAIN_ROWS = 4545          # the fold-2 Trawler training rows
 STAGE1_HOLD = 250          # rows of the subset held out of stage 1, only to check that it learns
 
 
@@ -126,15 +133,38 @@ def cmd_train(args) -> None:
     real = finetune.AutoModelForSequenceClassification
     info: dict = {"arm": args.arm, "seed": args.seed}
     enc_file = stage1_dir(args.seed) / "encoder.safetensors"
-    if args.arm == "B" and not enc_file.exists():
+    if args.arm in ("B", "C") and not enc_file.exists():
         sys.exit(f"no stage-1 encoder for seed {args.seed}: run stage1 first")
+    extra = []
+    if args.arm == "C":
+        audit = json.loads(HU_AUDIT.read_text(encoding="utf-8"))
+        digest = hashlib.sha256((DATA / f"{HU_EXTRA}.jsonl.gz").read_bytes()).hexdigest()
+        if digest != audit["frozen_sha256"]:
+            sys.exit("the Hungarian PhreshPhish subset differs from the frozen record: stop")
+        info["hu_extra_sha256"] = digest
+        extra = ["--extra", HU_EXTRA]
+        # common.load() drops rows without a readable Trawler scan time (strict holdout cut, run 6),
+        # so it would drop every external row. The external rows are loaded here instead. They are
+        # not Trawler scans; each must have a PhreshPhish date before the holdout start.
+        real_load = finetune.load
+
+        def load_with_extra(path=None):
+            if path is not None and Path(path).name == f"{HU_EXTRA}.jsonl.gz":
+                with gzip.open(path, "rt", encoding="utf-8") as h:
+                    ext = [json.loads(line) for line in h]
+                if not all("" < r.get("date", "") < "2026-12-08" for r in ext):
+                    sys.exit("an external row has no date before the holdout start: stop")
+                info["hu_extra_rows"] = len(ext)
+                return ext
+            return real_load() if path is None else real_load(path)
+        finetune.load = load_with_extra
 
     class Loader:
         @staticmethod
         def from_pretrained(path, **kw):
             m = real.from_pretrained(path, **kw)                # the seeded build: same RNG use in A and B
             info["head_init_sha256"] = head_hash(m)
-            if args.arm == "B":
+            if args.arm in ("B", "C"):
                 from safetensors.torch import load_file
                 sd = load_file(str(enc_file))
                 m.model.load_state_dict(sd, strict=True)          # the encoder only
@@ -145,12 +175,14 @@ def cmd_train(args) -> None:
     finetune.AutoModelForSequenceClassification = Loader
     tag = f"pp{args.arm}-s{args.seed}"
     sys.argv = ["finetune.py", "mmbert-base", "--fold", str(FOLD), "--seed", str(args.seed), "--tag", tag,
-                "--threads", str(args.threads), "--save"]
+                "--threads", str(args.threads), "--save"] + extra
     finetune.main()
-    run = f"mmbert-base-plain-512-{tag}-f{FOLD}"
+    run = f"mmbert-base-plain-512" + (f"+{HU_EXTRA}" if extra else "") + f"-{tag}-f{FOLD}"
     res = RESULTS / f"ft-{run}.json"
     d = json.loads(res.read_text())
     d["transfer"] = info
+    if args.arm == "C" and d["train_pages"] != TRAIN_ROWS + info.get("hu_extra_rows", -1):
+        sys.exit(f"arm C trained on {d['train_pages']} rows, not {TRAIN_ROWS} + the external rows: stop")
     res.write_text(json.dumps(d, indent=1))
     print(json.dumps(info), flush=True)
 
@@ -167,7 +199,7 @@ def cmd_headhash(args) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("stage1", "train", "headhash"))
-    ap.add_argument("--arm", choices=("A", "B"))
+    ap.add_argument("--arm", choices=("A", "B", "C"))
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--threads", type=int, default=4)
     args = ap.parse_args()

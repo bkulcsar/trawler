@@ -1178,6 +1178,341 @@ The four dropped pages have the status "ambiguous: label kept, not changed".
   legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
   normal Pi collection and collect phishing campaigns again after a candidate is locked.
 
+## Phase 2, run 11: Hungarian PhreshPhish rows on top of B (experiment C), standalone and referral evaluation (14 to 15 December 2026)
+
+The user asked for three things:
+
+1. A standalone evaluation (no LLM) of the existing A and B checkpoints, with referral budgets.
+2. A recheck of the audited Hungarian PhreshPhish rows.
+3. Experiment C, with three seeds.
+
+Code: `pp_hu.py` (recheck and freeze), `transfer.py` (arm C), `pp_compare.py` (standalone, referral,
+routed and pairs), `pp_targeted.py` (brand-search diagnostic, run 11 mode). Aggregates:
+`summary/pp-hu-subset.json`, `summary/pp-compare.json`, `summary/pp-targeted-abc.json` (no
+hostnames). The prospective holdout stayed sealed. No collector run, paid label or production
+change was made. Production S3 and the pack are unchanged.
+
+### Summary
+
+- **C is the best single-model recipe so far, but it does not reach production S3 standalone.**
+  - Gap scam AP: C 0.635 (0.624 to 0.657). B is 0.639, A 0.505, S3 0.752.
+  - October scam AP: C 0.708 (0.696 to 0.728). B is 0.642, A 0.654.
+- **The Hungarian rows give the October gain that B did not give.** All three C seeds are better
+  than their B pair (+0.080, +0.095, +0.024) and their A pair (+0.045, +0.047, +0.070). C − B on
+  October is +0.066, with a bootstrap interval of 0.009 to 0.121. On the gap, C and B are equal
+  (−0.003, interval −0.052 to 0.048).
+- **C is much more stable across seeds.** The gap AP range is 0.033 for C, 0.094 for B and 0.140
+  for A. On October it is 0.032, 0.076 and 0.052.
+- **Unseen phishing campaigns:** standalone, C catches 4 to 5 of the 14 gap phishing and lookalike
+  pages (B 3 to 4, A 0 to 1, S3 6). It catches 2 of the 5 October pages with all seeds. All these
+  pages are from campaigns that are not in the training pages. No model catches a gap lookalike
+  page standalone, S3 included.
+- **Legit login pages:** C does not improve them. Standalone false scam decisions on the 579 gap
+  login pages are 0, 4 and 1 for C (A 0, B 0 to 2, S3 0). With a referral budget of 5% or more, no
+  C seed leaves a false scam on a login page.
+- **Cost:** C has a few more standalone false scam decisions on legit pages: gap 11.0 (A 8.3, B
+  8.3, S3 8), October 5.3 (A 2.7, B 4.7).
+- **With referral, C is equal to or better than S3 at the same budget on the gap.** At a 10%
+  budget, C leaves 6 to 8 missed scams and 9 to 12 local errors. S3 at the same budget leaves 9
+  and 10. At 20%: C 4 to 5 and 5 to 8, S3 6 and 6. A2 and B3 keep 30 and 26 confident wrong casino
+  decisions at 20%, which referral does not remove. The C seeds keep 0 to 3.
+- **Routed (validation thresholds), gap:** C misses 4, 4 and 7 scams at 92 to 291 LLM calls per
+  1,000 pages. S3 misses 5 at 205 per 1,000. Over the seeds, C has 0.3 false blocks and S3 has 1.
+
+### Hungarian subset: recheck and freeze
+
+The input was the 110 audited rows from the Phase 1 pilot (58 phish in 48 campaigns, 52 benign). The checks ran
+in this order. They used the run 10 rules and also the gap pages and the international subset.
+
+| Check (in this order) | Rows removed | Of which scam |
+| --- | --- | --- |
+| Empty page (less than 100 characters of text) | 0 | 0 |
+| Exact duplicate inside the subset | 0 | 0 |
+| Host or registered domain in the Trawler data (5 of them in evaluation data) | 29 | 5 |
+| Scam kit title in a Trawler evaluation group | 0 | 0 |
+| Near copy of an evaluation page (cosine ≥ 0.8: October test and later, gap, Step B) | 4 | 4 |
+| Near copy of a Trawler training page (cosine ≥ 0.9) | 0 | 0 |
+| Overlap with the international subset (host, domain, same text, cosine ≥ 0.9) | 2 | 2 |
+| More than 2 rows of one domain, kit title or near-copy cluster | 0 | 0 |
+
+- **Frozen:** 75 rows (47 scam, 28 legit), SHA-256 `31200581…448a115`.
+  - The scam rows have 43 registered domains, 37 kit titles and 42 campaigns (domain or kit title),
+    with 17 distinct targets. 21 rows have no target or "other".
+  - The page dates are 2024-07-10 to 2025-11-05. 8 scam rows and 6 legit rows have a password field.
+- **Max cosine** to the evaluation pages before the check: 0.918. Max cosine to the international
+  subset: 0.515.
+- **Label conflict (data-quality caveat):** the 4 near-copy removals are not scam leaks. PhreshPhish
+  labels them phish. The Trawler copies are labelled parked (3 pages, cosine 0.82 to 0.84) or benign
+  (1 page, cosine 0.90 to a gap page and 0.92 to a Step B page). The rule removed them. This shows
+  that the PhreshPhish labels are not verified for Trawler's task.
+- **Fixed fold-2 Trawler training split:** 4,545 pages. It has 28 phishing pages in 17 campaigns,
+  47 lookalike pages in 27 campaigns and 92 other scam pages in 51 campaigns. All time-train pages
+  together have 40 phishing pages in 25 campaigns. So C adds 47 phish pages in 42 campaigns to 28
+  in 17, which is 1.7 times the pages and 2.5 times the campaigns.
+- **The holdout was not read.** When the holdout is unsealed, run the same overlap check of the 75
+  rows against it before the holdout is used to judge C.
+
+### Implementation finding: the holdout cut dropped the extra rows
+
+The first C start logged "train 4545". `common.load()` drops every row without a valid
+`first_scan`, and the run 6 strict cut counts such a row as a holdout row. The PhreshPhish rows have
+no `first_scan`, so all 75 rows were dropped without a message. I stopped the run before a
+checkpoint was saved. Arm C now loads the extra file directly. It stops if a row has no date before
+2026-12-08, and it stops if the training row count is not 4,545 + 75. `finetune.py` and
+`common.py` are unchanged. Run 10 used no extra rows, so it is not affected. The pilot A/B in
+the Phase 1 report used `--extra` before the run 6 cut, so it is not affected either.
+
+### Design and validity
+
+- **C** = the B stage-1 encoder of the same seed, then Trawler fine-tuning on the 4,545 fold-2
+  rows plus the 75 Hungarian rows (scam = scam, benign = legit). The class weights are computed
+  again on the 4,620 rows. The extra rows change the batch order and add about 10 optimizer steps.
+- **The same for A, B and C:** the seeds 1 to 3, the head start values, the backbone, the recipe
+  (mmBERT-base, plain, 512 tokens, 2 epochs, lr 5e-5, batch 16, class weights), the 1,120
+  validation pages, the threshold rule, and the October (1,896) and gap (3,204) evaluation pages.
+- **Checks for each C seed (all passed):**
+  - The head start hash is the same as for A and B of the same seed.
+  - The head hash after the encoder load is the same as before it.
+  - The loaded encoder is the saved stage-1 encoder of that seed.
+  - The Hungarian file hash is the frozen hash, and 75 rows were loaded.
+  - The run trained on 4,620 rows.
+  - The log has no traceback and no NaN.
+  - 32 validation pages scored again agree with the saved scores.
+- **Training time:** 153, 152 and 150 minutes. A Dev Box restart stopped the first evaluation run
+  during the gap scoring of C3. No training was lost, and the evaluation ran again from the start.
+- **Validation scam AP:** A 0.533, 0.448, 0.452; B 0.551, 0.421, 0.580; C 0.516, 0.512, 0.587.
+
+### How to read the results
+
+- **Standalone** = the argmax class, no LLM. This is the deployment case with zero referrals.
+- **Referral at budget b** = the b share of pages with the lowest max probability goes to the LLM.
+  The other pages keep the local decision.
+- **Reference labels** are the stored LLM-pipeline decisions. The gap has 937 Sonnet labels and no
+  human verdict. October has 498 deep labels (up to Sonnet) and 14 human verdicts. A referred error
+  is "corrected" only by construction, because the reference is the LLM decision. So the tables keep
+  apart: referred pages, referred errors, referred errors with a stored Sonnet decision, and
+  referred errors with a human verdict.
+- **Login page** = a legit page whose form line has a password field: 282 October pages and 579 gap
+  pages.
+- **Unseen campaign** = a group that is not in the time-train pages. All 5 October and all 14 gap
+  phishing and lookalike pages are unseen.
+
+### Standalone results (no LLM)
+
+**October test** (1,896 pages: 1,713 legit, 144 casino, 39 scams: 3 phishing, 2 lookalike, 34
+other). Confusion rows are true legit, casino, scam. Columns are predicted legit, casino, scam.
+
+| Model | Scam AP | Phishing | Lookalike | Other | Scam P / R / F1 | Casino P / R | False scam on legit (login) | False casino on legit | Confusion matrix |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | 0.683 | 0/3 | 0/2 | 17/34 | 0.809 / 0.436 / 0.567 | 0.972 / 0.972 | 4 (0) | 4 | [[1705,4,4],[4,140,0],[22,0,17]] |
+| A2 | 0.649 | 0/3 | 0/2 | 18/34 | 0.900 / 0.462 / 0.610 | 0.972 / 0.979 | 2 (0) | 4 | [[1707,4,2],[3,141,0],[21,0,18]] |
+| A3 | 0.631 | 1/3 | 0/2 | 16/34 | 0.895 / 0.436 / 0.586 | 0.959 / 0.972 | 2 (0) | 5 | [[1706,5,2],[4,140,0],[21,1,17]] |
+| B1 | 0.648 | 2/3 | 0/2 | 14/34 | 0.800 / 0.410 / 0.542 | 0.986 / 0.958 | 3 (0) | 2 | [[1708,2,3],[5,138,1],[23,0,16]] |
+| B2 | 0.601 | 1/3 | 1/2 | 16/34 | 0.750 / 0.462 / 0.571 | 0.979 / 0.972 | 6 (0) | 3 | [[1704,3,6],[4,140,0],[21,0,18]] |
+| B3 | 0.677 | 1/3 | 0/2 | 18/34 | 0.792 / 0.487 / 0.603 | 0.972 / 0.972 | 5 (0) | 4 | [[1704,4,5],[4,140,0],[20,0,19]] |
+| C1 | 0.728 | 2/3 | 0/2 | 17/34 | 0.826 / 0.487 / 0.613 | 0.979 / 0.972 | 4 (0) | 3 | [[1706,3,4],[4,140,0],[20,0,19]] |
+| C2 | 0.696 | 2/3 | 0/2 | 18/34 | 0.741 / 0.513 / 0.606 | 0.972 / 0.972 | 7 (1) | 4 | [[1702,4,7],[4,140,0],[19,0,20]] |
+| C3 | 0.701 | 2/3 | 0/2 | 19/34 | 0.808 / 0.538 / 0.646 | 0.959 / 0.972 | 5 (0) | 6 | [[1702,6,5],[4,140,0],[18,0,21]] |
+
+**Gap** (3,204 pages: 2,796 legit, 361 casino, 47 scams: 7 phishing, 7 lookalike, 33 other).
+
+| Model | Scam AP | Phishing | Lookalike | Other | Scam P / R / F1 | Casino P / R | False scam on legit (login) | False casino on legit | Confusion matrix |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | 0.561 | 1/7 | 0/7 | 22/33 | 0.719 / 0.489 / 0.582 | 0.935 / 0.992 | 9 (0) | 25 | [[2762,25,9],[3,358,0],[24,0,23]] |
+| A2 | 0.421 | 0/7 | 0/7 | 14/33 | 0.667 / 0.298 / 0.412 | 0.918 / 0.989 | 7 (0) | 32 | [[2757,32,7],[4,357,0],[33,0,14]] |
+| A3 | 0.533 | 1/7 | 0/7 | 17/33 | 0.667 / 0.383 / 0.486 | 0.916 / 0.995 | 9 (0) | 33 | [[2754,33,9],[2,359,0],[29,0,18]] |
+| B1 | 0.681 | 3/7 | 0/7 | 21/33 | 0.800 / 0.511 / 0.623 | 0.947 / 0.983 | 6 (0) | 20 | [[2770,20,6],[6,355,0],[23,0,24]] |
+| B2 | 0.587 | 3/7 | 0/7 | 20/33 | 0.590 / 0.489 / 0.535 | 0.917 / 0.983 | 14 (2) | 32 | [[2750,32,14],[4,355,2],[24,0,23]] |
+| B3 | 0.650 | 4/7 | 0/7 | 25/33 | 0.829 / 0.617 / 0.707 | 0.916 / 0.992 | 5 (0) | 33 | [[2758,33,5],[2,358,1],[18,0,29]] |
+| C1 | 0.657 | 5/7 | 0/7 | 22/33 | 0.818 / 0.575 / 0.675 | 0.992 / 0.995 | 5 (0) | 3 | [[2788,3,5],[1,359,1],[20,0,27]] |
+| C2 | 0.624 | 4/7 | 0/7 | 23/33 | 0.628 / 0.575 / 0.600 | 0.918 / 0.992 | 15 (4) | 32 | [[2749,32,15],[2,358,1],[20,0,27]] |
+| C3 | 0.625 | 4/7 | 0/7 | 22/33 | 0.650 / 0.553 / 0.598 | 0.916 / 0.997 | 13 (1) | 33 | [[2750,33,13],[0,360,1],[21,0,26]] |
+| S3 | 0.752 | 6/7 | 0/7 | 30/33 | 0.800 / 0.766 / 0.783 | 0.960 / 0.989 | 8 (0) | 15 | [[2773,15,8],[3,357,1],[11,0,36]] |
+
+S3 also has one false scam on a casino page. C1 has only 3 false casino decisions on legit gap
+pages. The other eight BERT models have 20 to 33. Only one seed shows this, so it is not a clear
+C effect.
+
+**Mean over the three seeds (min to max)**
+
+| Metric | October A | October B | October C | Gap A | Gap B | Gap C | Gap S3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Scam AP | 0.654 (0.631–0.683) | 0.642 (0.601–0.677) | **0.708** (0.696–0.728) | 0.505 (0.421–0.561) | 0.639 (0.587–0.681) | 0.635 (0.624–0.657) | 0.752 |
+| Scam F1 | 0.588 | 0.572 | 0.622 | 0.493 | 0.622 | 0.624 | 0.783 |
+| Scam precision | 0.868 | 0.781 | 0.791 | 0.684 | 0.739 | 0.699 | 0.800 |
+| Scam recall | 0.444 | 0.453 | 0.513 | 0.390 | 0.539 | 0.567 | 0.766 |
+| Phishing caught | 0.3 of 3 | 1.3 | 2.0 | 0.7 of 7 | 3.3 | 4.3 | 6 |
+| Lookalike caught | 0 of 2 | 0.3 | 0 | 0 of 7 | 0 | 0 | 0 |
+| Other scams caught | 17.0 of 34 | 16.0 | 18.0 | 17.7 of 33 | 22.0 | 22.3 | 30 |
+| Casino precision / recall | 0.968 / 0.975 | 0.979 / 0.968 | 0.970 / 0.972 | 0.923 / 0.992 | 0.926 / 0.986 | 0.942 / 0.995 | 0.960 / 0.989 |
+| False scam on legit | 2.7 | 4.7 | 5.3 | 8.3 | 8.3 | 11.0 | 8 |
+| … of them on login pages | 0 | 0 | 0.3 | 0 | 0.7 | 1.7 | 0 |
+| False casino on legit | 4.3 | 3.0 | 4.3 | 30.0 | 28.3 | 22.7 | 15 |
+
+### Referral at fixed budgets
+
+Cell format: **referred pages / referred errors / with a Sonnet decision / with a human verdict ‖
+remaining local errors / missed scams / missed phishing + lookalike / false scam / false scam on
+login / false casino / missed casino.**
+
+**October**
+
+| Model | 1% | 5% | 10% | 20% |
+| --- | --- | --- | --- | --- |
+| A1 | 19/11/9/0 ‖ 23/16/5/1/0/3/3 | 95/20/15/3 ‖ 14/9/2/0/0/2/3 | 190/25/18/5 ‖ 9/4/1/0/0/2/3 | 380/29/19/8 ‖ 5/3/1/0/0/2/0 |
+| A2 | 19/7/5/1 ‖ 23/17/4/0/0/3/3 | 95/17/13/2 ‖ 13/10/3/0/0/2/1 | 190/20/14/4 ‖ 10/7/1/0/0/2/1 | 380/25/16/7 ‖ 5/3/0/0/0/2/0 |
+| A3 | 19/7/6/1 ‖ 26/18/3/2/0/3/3 | 95/21/17/3 ‖ 12/7/2/0/0/2/3 | 190/23/19/3 ‖ 10/6/2/0/0/2/2 | 380/27/20/6 ‖ 6/3/0/0/0/2/1 |
+| B1 | 19/10/9/0 ‖ 24/17/3/2/0/2/4 | 95/20/16/2 ‖ 14/9/1/0/0/2/3 | 190/26/20/4 ‖ 8/5/0/0/0/2/1 | 380/28/20/6 ‖ 6/4/0/0/0/2/0 |
+| B2 | 19/8/6/0 ‖ 26/16/3/4/0/3/3 | 95/19/12/3 ‖ 15/10/2/0/0/3/2 | 190/25/15/6 ‖ 9/6/0/0/0/2/1 | 380/30/19/7 ‖ 4/2/0/0/0/2/0 |
+| B3 | 19/10/6/2 ‖ 23/14/2/2/0/4/3 | 95/19/11/4 ‖ 14/9/2/0/0/3/2 | 190/23/13/6 ‖ 10/6/0/0/0/3/1 | 380/27/16/7 ‖ 6/3/0/0/0/2/1 |
+| C1 | 19/9/9/0 ‖ 22/14/3/2/0/3/3 | 95/21/15/3 ‖ 10/6/0/0/0/2/2 | 190/24/17/4 ‖ 7/3/0/0/0/2/2 | 380/26/18/5 ‖ 5/2/0/0/0/2/1 |
+| C2 | 19/9/5/1 ‖ 25/15/2/3/0/4/3 | 95/24/15/4 ‖ 10/6/0/0/0/2/2 | 190/26/16/4 ‖ 8/5/0/0/0/1/2 | 380/32/20/6 ‖ 2/2/0/0/0/0/0 |
+| C3 | 19/7/4/2 ‖ 26/14/2/4/0/6/2 | 95/22/14/3 ‖ 11/8/1/0/0/2/1 | 190/26/16/5 ‖ 7/4/0/0/0/2/1 | 380/27/16/6 ‖ 6/4/0/0/0/2/0 |
+
+**Gap** (no human verdicts, so the fourth referred number is always 0)
+
+| Model | 1% | 5% | 10% | 20% |
+| --- | --- | --- | --- | --- |
+| A1 | 33/12/9/0 ‖ 49/20/12/4/0/24/1 | 161/28/23/0 ‖ 33/11/9/2/0/20/0 | 321/34/28/0 ‖ 27/8/7/0/0/19/0 | 641/40/34/0 ‖ 21/7/7/0/0/14/0 |
+| A2 | 33/16/11/0 ‖ 60/26/13/2/0/31/1 | 161/26/21/0 ‖ 50/17/8/2/0/31/0 | 321/29/23/0 ‖ 47/15/8/1/0/31/0 | 641/36/29/0 ‖ 40/10/7/0/0/30/0 |
+| A3 | 33/13/7/0 ‖ 60/23/13/3/0/33/1 | 161/48/39/0 ‖ 25/10/8/1/0/14/0 | 321/57/47/0 ‖ 16/8/7/0/0/8/0 | 641/64/53/0 ‖ 9/7/6/0/0/2/0 |
+| B1 | 33/16/14/0 ‖ 39/15/10/4/0/15/5 | 161/32/27/0 ‖ 23/10/8/1/0/10/2 | 321/36/30/0 ‖ 19/9/8/0/0/9/1 | 641/42/36/0 ‖ 13/7/6/0/0/6/0 |
+| B2 | 33/14/9/0 ‖ 62/18/10/8/1/32/5 | 161/45/38/0 ‖ 31/12/8/4/1/14/1 | 321/64/54/0 ‖ 12/8/7/0/0/3/1 | 641/72/61/0 ‖ 4/4/3/0/0/0/0 |
+| B3 | 33/6/3/0 ‖ 53/16/10/3/0/32/3 | 161/16/12/0 ‖ 43/10/8/1/0/31/1 | 321/21/17/0 ‖ 38/7/6/1/0/30/0 | 641/26/22/0 ‖ 33/6/5/1/0/26/0 |
+| C1 | 33/9/7/0 ‖ 21/15/9/4/0/2/1 | 161/18/13/0 ‖ 12/11/9/1/0/0/0 | 321/21/16/0 ‖ 9/8/7/1/0/0/0 | 641/25/19/0 ‖ 5/5/4/0/0/0/0 |
+| C2 | 33/19/14/0 ‖ 51/18/10/8/2/25/0 | 161/46/36/0 ‖ 24/12/9/1/0/11/0 | 321/58/47/0 ‖ 12/6/5/1/0/5/0 | 641/62/50/0 ‖ 8/5/5/0/0/3/0 |
+| C3 | 33/15/12/0 ‖ 53/15/8/8/0/30/1 | 161/55/46/0 ‖ 13/9/5/2/0/2/1 | 321/59/50/0 ‖ 9/7/5/1/0/1/0 | 641/62/53/0 ‖ 6/4/3/1/0/1/0 |
+| S3 | 33/10/7/0 ‖ 28/11/8/6/0/8/3 | 161/26/20/0 ‖ 12/10/7/1/0/1/0 | 321/28/21/0 ‖ 10/9/7/0/0/1/0 | 641/32/24/0 ‖ 6/6/4/0/0/0/0 |
+
+Notes:
+
+- **A and B cannot fix their confident casino errors by referral.** On the gap, A2 and B3 still
+  have 30 and 26 false casino decisions at 20%. The C seeds have 0 to 5 at 10% and 0 to 3 at 20%.
+  This is the main reason why the remaining errors of C are near those of S3.
+- **Phishing and lookalike pages that stay local:** on the gap, 3 to 5 stay wrong at 20% for C and
+  4 for S3. These are confident wrong decisions, so referral does not reach them. All 7 gap
+  lookalikes are missed standalone by every model.
+- **October:** at 5%, C leaves 0 to 1 missed phishing or lookalike page, A 2 to 3, B 1 to 2.
+
+### Routed operating point (validation thresholds, as in run 10)
+
+| Model | October LLM per 1,000 | October missed scams (of 39) | October false blocks | Gap LLM per 1,000 | Gap missed scams (of 47) | Gap missed phishing + lookalike (of 14) | Gap legit pages to the LLM | Gap false blocks |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A1 | 158.8 | 6 | 1 | 202.2 | 8 | 6 | 591 | 0 |
+| A2 | 153.5 | 5 | 1 | 184.1 | 14 | 5 | 525 | 22 |
+| A3 | 98.1 | 4 | 2 | 121.1 | 8 | 7 | 332 | 13 |
+| B1 | 243.1 | 3 | 2 | 250.6 | 5 | 4 | 741 | 6 |
+| B2 | 226.3 | 2 | 2 | 245.9 | 3 | 2 | 725 | 0 |
+| B3 | 111.3 | 6 | 2 | 122.7 | 9 | 7 | 337 | 1 |
+| C1 | 217.3 | 1 | 2 | 233.5 | 4 | 4 | 676 | 0 |
+| C2 | 243.7 | 2 | 0 | 291.2 | 4 | 4 | 860 | 1 |
+| C3 | 81.8 | 5 | 1 | 92.4 | 7 | 4 | 230 | 0 |
+| S3 (production thresholds) | – | – | – | 205.4 | 5 | 4 | 598 | 1 |
+
+The threshold rule picks very different LLM shares for the C seeds (82 to 291 per 1,000). The
+fixed referral budgets above are the fairer comparison of the trade-off.
+
+### Paired recoveries and new errors (sum over the three seed pairs)
+
+"Recovered" = x catches it and y does not. "New" = y catches it and x does not. Standalone uses the
+argmax. Routed counts a scam as caught when it is not dropped.
+
+| Pair | Set | Phishing + lookalike recovered / new (all unseen) | Other scams recovered / new | False scam on legit: only x / only y | Login: only x / only y | False casino on legit: only x / only y |
+| --- | --- | --- | --- | --- | --- | --- |
+| B vs A | October | 4 / 0 | 9 / 12 | 12 / 6 | 0 / 0 | 0 / 4 |
+| C vs A | October | 5 / 0 | 12 / 9 | 14 / 6 | 1 / 0 | 5 / 5 |
+| C vs B | October | 3 / 2 | 11 / 5 | 13 / 11 | 1 / 0 | 5 / 1 |
+| B vs A | Gap | 8 / 0 | 20 / 7 | 18 / 18 | 2 / 0 | 2 / 7 |
+| C vs A | Gap | 11 / 0 | 19 / 5 | 26 / 18 | 5 / 0 | 4 / 26 |
+| C vs B | Gap | 4 / 1 | 9 / 8 | 25 / 17 | 5 / 2 | 3 / 20 |
+
+Routed, gap:
+
+- C vs A: phishing + lookalike 6 recovered, 0 new; other scams 11 recovered, 2 new. False blocks:
+  0 only for C, 34 only for A.
+- C vs B: phishing + lookalike 4 recovered, 3 new; other scams 2 recovered, 1 new. False blocks:
+  1 only for C, 7 only for B.
+
+Routed, October, C vs B: other scams 5 recovered, 2 new. False blocks: 0 only for C, 3 only for B.
+
+Against S3 on the gap (standalone):
+
+- S3 catches 1 to 2 phishing or lookalike pages that each C seed misses. No C seed catches one that
+  S3 misses.
+- S3 catches 9 to 10 other scams that each C seed misses. Each C seed catches 1 to 2 that S3 misses.
+- Routed, C and S3 recover the same number of phishing or lookalike pages from each other (2/2,
+  1/1, 2/2).
+
+### Mean difference over the seeds (group bootstrap, 95% interval)
+
+| Difference | Set | Scam AP | Standalone missed scams | Standalone false scam on legit | Routed LLM per 1,000 |
+| --- | --- | --- | --- | --- | --- |
+| B − A | October | −0.012 (−0.079 to 0.060) | −0.3 (−3.7 to 3.0) | +2.0 (−1.0 to 5.0) | +56.8 (45.5 to 68.5) |
+| B − A | Gap | +0.134 (0.063 to 0.214) | −7.0 (−12.3 to −2.0) | 0.0 (−4.0 to 4.0) | +37.2 (26.8 to 47.4) |
+| C − A | October | +0.054 (−0.019 to 0.131) | −2.7 (−6.0 to 0.7) | +2.7 (0.0 to 6.0) | +44.1 (32.9 to 56.1) |
+| C − A | Gap | +0.131 (0.059 to 0.214) | −8.3 (−13.7 to −4.0) | +2.7 (−2.0 to 7.3) | +36.5 (26.1 to 46.4) |
+| C − B | October | **+0.066 (0.009 to 0.121)** | −2.3 (−5.7 to 0.3) | +0.7 (−2.7 to 4.3) | −12.7 (−22.7 to −2.8) |
+| C − B | Gap | −0.003 (−0.052 to 0.048) | −1.3 (−4.7 to 2.3) | +2.7 (−1.3 to 6.7) | −0.7 (−12.3 to 8.7) |
+
+The interval resamples the evaluation groups and keeps the three seeds fixed. So it does not
+include the seed variation. Only 5 October and 14 gap pages are phishing or lookalike.
+
+### Brand-search diagnostic (Step B pages, not in any training set)
+
+| Model | 38 legit pages: false scam / false casino | Login or payment pages (19) | Official controls (7) | Brand-search scams (1 phishing, 2 lookalike): standalone / routed |
+| --- | --- | --- | --- | --- |
+| A1, A2, A3 | 2/1, 2/0, 2/0 | 0, 0, 0 | 0, 0, 0 | 2/3, 3/3 (each) |
+| B1, B2, B3 | 2/0, 1/0, 2/1 | 0, 0, 0 | 1, 0, 1 | 2/3, 3/3 (each) |
+| C1, C2, C3 | 2/1, 2/1, 2/1 | 0, 0, 0 | 1, 1, 0 | 2/3, 3/3 (each) |
+| S3 | 2/0 | 0 | 0 | 3/3, 3/3 |
+
+C does not change this diagnostic. C3 drops more legit pages and sends fewer to the LLM (29 drop,
+9 LLM), which matches its low LLM share.
+
+### Interpretation
+
+- **The Hungarian phishing campaigns help.** The evidence is October AP (all three seeds better
+  than B and A), the standalone phishing catches (October 2 of 3 with every seed, gap 4 to 5 of 7),
+  and the paired counts (11 unseen phishing or lookalike pages recovered against A on the gap, 0
+  lost). The gain on the gap over B is small. B already got most of the gap gain from the
+  international data.
+- **The two sources add different things.** The international stage gave the gap gain (run 10).
+  The Hungarian rows give the October gain and the stability. B alone did not give either of
+  these.
+- **Lookalikes stay unsolved.** No model catches a gap lookalike page standalone, S3 included. The
+  Hungarian rows are phishing pages, so this is expected. Lookalike recall needs other data or the
+  brand pack.
+- **Login pages:** the Hungarian rows did not cut false alarms on legit login pages. There is a
+  small rise in the standalone count (gap 0 → 0 to 4 of 579). A 5% referral removes it. This
+  agrees with the label-conflict caveat above.
+- **Confidence:** the evaluation has few phishing pages (5 and 14), and the gap has no human
+  verdicts. The C − B October interval does not include seed variation. Three seeds agree, but the
+  holdout is the real test.
+
+### Recommendation
+
+1. **Use C as the training recipe for the single-model candidate:** international stage 1, then
+   Trawler plus the 75 audited Hungarian rows. It is the best or equal-best arm on scam AP, scam
+   recall, scam F1, phishing catches and routed missed scams. It is also the most stable arm. It
+   is worse on standalone false scam decisions on legit pages, and A has the best scam precision. The best
+   seed by validation AP is C3 (0.587), and the best by gap AP is C1. Do not choose a deployment
+   seed from the evaluation pages.
+2. **Do not deploy C as a standalone replacement for S3.** Standalone, C is still 0.117 gap AP
+   below S3, and it catches 57% of the gap scams against 77% for S3.
+3. **C with referral is the closest match to the target so far.** On the gap, a 10% budget (100
+   LLM calls per 1,000 pages) leaves 6 to 8 missed scams. S3 leaves 9 at the same budget, and 5 at
+   its production routing (205 per 1,000). A 20% budget (200 per 1,000) leaves 4 to 5 for C. So C
+   matches production S3 at about the same LLM share, and it is better than S3 at an equal budget.
+   It does not yet cut the LLM share much below today. These counts take the LLM decision on a
+   referred page as correct, because the reference labels are LLM decisions. The production change
+   stays out of scope.
+4. **Next test:** score C on the prospective holdout when it is unsealed. First run the overlap
+   check of the 75 Hungarian rows against the holdout. Fix the deployment seed and the referral
+   budget before the holdout is read.
+5. **Next data:** the weak class is now lookalike (0 of 7 gap pages standalone). A larger
+   international subset is still an open question. The C − B gap result does not show that more
+   international phishing data helps further, but it does not exclude it.
+
 ## Phase 2, run 10: PhreshPhish transfer experiment, three seed pairs (11 to 12 December 2026)
 
 The user approved the targeted PhreshPhish download and the full three-seed experiment on the Dev
@@ -1340,26 +1675,30 @@ No model sends one of these pages to the casino route. B gives no new false alar
 login pages. Two B models call one official control a scam. Production removes the controls with
 the pack allowlist.
 
-### Recommendation: do not scale up PhreshPhish now
+### Decision under the fixed rule, and interpretation (revised 14 December 2026)
 
-- **The benefit is real but small.** B improves the gap scam AP in all three pairs, and the
-  interval excludes 0. But the gain is not larger than the seed spread of A, so the fixed rule is
-  not met. On the October test, B gives no gain.
+**Decision under the rule fixed before training (unchanged):** the rule is not met. The mean gap
+gain (+0.134) is just below the A seed spread (0.140). On the October test, B gives no gain.
+
+**Interpretation (revised after the user's review):**
+- **A possible transfer effect.** All three paired seeds improve the gap scam AP: +0.120, +0.166 and
+  +0.116. The paired interval excludes 0. This suggests a useful transfer effect. The October
+  result (no gain) and the small number of scams (47 on the gap, 39 in October) limit the
+  confidence.
 - **The phishing gain is a few pages.** On the gap, B recovers 2, 3 and 0 of the 14 phishing and
-  lookalike pages, and it loses none. On the October test, all models catch all 5.
+  lookalike pages, and it loses none. With validation thresholds, all models catch all 5 October
+  phishing and lookalike pages.
 - **It costs LLM calls.** With validation thresholds, B sends 37 more pages per 1,000 to the LLM on
   the gap, and 57 more on the October test.
 - **It does not reach the baseline.** No B model is as good as production S3 on the gap. The
   single-model target is Sonnet level, which is higher.
-- **More data aims at the wrong task.** Stage 1 already reaches 0.96 accuracy on the international
-  phishing task after one epoch, with 4,396 rows. The pages that all models miss are Hungarian. 4 of
-  the 7 gap lookalikes are copies of organizations outside the pack (run 5), and international rows
-  do not teach these.
-- **What is worth keeping:** B makes the seeds more stable, and two of three B models have few false
-  blocks. If a later single-model run uses mmBERT-base, the 4,396-row stage 1 (about 1.5 hours) can
-  stay as a cheap option. It needs no larger download.
-- **A better use of the next compute:** more Hungarian phishing and lookalike campaigns with labels,
-  from the Pi labeler. Then evaluate one locked checkpoint on the sealed prospective holdout.
+- **More international data: an open question.** Stage 1 reaches 0.96 accuracy on 250 held-out
+  PhreshPhish rows. This shows that the encoder learns the PhreshPhish task. It does not show
+  whether more international rows would help on Trawler pages. This run does not answer it.
+- **Seed stability:** B makes the seeds more stable (gap AP spread 0.094 against 0.140), and two of
+  three B models have few false blocks.
+- **Next step (agreed):** do not scale up the international subset now. First test the audited
+  Hungarian PhreshPhish rows on top of B (run 11, experiment C).
 
 ### Files and deletion
 

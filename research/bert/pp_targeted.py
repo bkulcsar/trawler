@@ -5,6 +5,10 @@ A_login_or_payment, and B_official_controls (stress test only). For each of the 
 (A1 = the locked f2 checkpoint, A2, A3, B1, B2, B3) it gives:
   - false scam and false casino decisions by argmax;
   - the routes with the thresholds that pp_eval.py chose on the validation fold (llm, casino).
+Run 11 (--summary summary/pp-compare.json --out summary/pp-targeted-abc.json): also arm C, production
+S3 (from the run-8 scores in targeted-diagnostic.npz) and the brand-search scam pages
+(C_brand_search_scams: labelled scam, not r2, not a duplicate, production-eligible), with the
+standalone catch (argmax scam) and the routed catch (not dropped).
 No hostname in the output. The store must have no scan at or after the holdout start.
 
     PYTHONPATH=. research/.venv/Scripts/python research/bert/pp_targeted.py --store <copy>.db
@@ -39,9 +43,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--store", required=True)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--summary", default=str(SUMMARY / "pp-transfer.json"))
+    ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     store = Path(args.store)
-    models = json.loads((SUMMARY / "pp-transfer.json").read_text(encoding="utf-8"))["models"]
+    models = json.loads(Path(args.summary).read_text(encoding="utf-8"))["models"]
+    run11 = Path(args.out) != OUT
 
     db = sqlite3.connect(f"file:{store.as_posix()}?mode=ro", uri=True)
     if db.execute("SELECT COUNT(*) FROM sites WHERE " + HOLDOUT_SQL).fetchone()[0]:
@@ -52,6 +59,8 @@ def main() -> None:
 
     recs = [r for r in build([store]) if r["hostname"] in meta and C.before_holdout(r["first_scan"])]
     sets: dict[str, list[int]] = {"A_all": [], "A_login_or_payment": [], "B_official_controls": []}
+    if run11:
+        sets["C_brand_search_scams"] = []
     for i, r in enumerate(recs):
         m = meta[r["hostname"]]
         kind = C.page_kind(m["stream"], m["filter_reason"], m["control"])
@@ -61,6 +70,9 @@ def main() -> None:
             sets["A_all"].append(i)
             if kind in ("login", "payment"):
                 sets["A_login_or_payment"].append(i)
+        elif (run11 and m["stream"] != "r2" and m["dedup"] == "" and m["production_eligible"] == 1
+              and r["label"] == "scam"):
+            sets["C_brand_search_scams"].append(i)
     _, _, _, _, _, rule, _ = arrays(recs)
     plain = plain_inputs(store, recs)
     texts = [plain[r["uuid"]] for r in recs]
@@ -77,9 +89,31 @@ def main() -> None:
             res[k] = {"false_scam_argmax": int((arg[idx] == SCAM).sum()),
                       "false_casino_argmax": int((arg[idx] == CASINO).sum()),
                       "routes_validation_thresholds": dict(Counter(routes[idx].tolist()))}
+            if k == "C_brand_search_scams":
+                res[k].update({"raw": [recs[i]["raw"] for i in idx], "caught_standalone": int((arg[idx] == SCAM).sum()),
+                               "caught_routed": int((routes[idx] != "drop").sum())})
         out["models"][key] = {"run": m["run"], "sets": res}
         print(key, json.dumps(res), flush=True)
-    OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    if run11:   # production S3, from the run-8 scores of the same pages
+        z = np.load(DATA / "results" / "targeted-diagnostic.npz")
+        if list(z["uuid"]) != [r["uuid"] for r in recs]:
+            sys.exit("the run-8 S3 scores are not in the same page order: stop")
+        from trawler.classifier import modelfile
+        thr = modelfile.load(Path("data/models/hu-2026-11.zip"))["thresholds"]
+        p = z["s3"]
+        routes, arg = route(p, rule, thr), p.argmax(1)
+        res = {}
+        for k, idx in sets.items():
+            idx = np.array(idx, dtype=int)
+            res[k] = {"false_scam_argmax": int((arg[idx] == SCAM).sum()),
+                      "false_casino_argmax": int((arg[idx] == CASINO).sum()),
+                      "routes_production_thresholds": dict(Counter(routes[idx].tolist()))}
+            if k == "C_brand_search_scams":
+                res[k].update({"caught_standalone": int((arg[idx] == SCAM).sum()),
+                               "caught_routed": int((routes[idx] != "drop").sum())})
+        out["models"]["S3"] = {"run": "hu-2026-11", "sets": res}
+        print("S3", json.dumps(res), flush=True)
+    Path(args.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

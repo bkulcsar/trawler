@@ -1,0 +1,112 @@
+{
+ "input": "phreshphish_hu_clean.jsonl.gz",
+ "input_sha256": "2761dc09fc6742275e5b7b997cc7cdd9d011eb1ee358c82ac20839902ab0b116",
+ "input_rows": 110,
+ "input_by_label": {
+  "scam": 58,
+  "legit": 52
+ },
+ "removed": {
+  "empty page (less than 100 characters of text)": {
+   "rows": 0,
+   "scam": 0
+  },
+  "exact duplicate inside the subset": {
+   "rows": 0,
+   "scam": 0
+  },
+  "host or registered domain in the Trawler data": {
+   "rows": 29,
+   "scam": 5
+  },
+  "scam kit title in a Trawler evaluation group": {
+   "rows": 0,
+   "scam": 0
+  },
+  "near copy of an evaluation page (cosine >= 0.8)": {
+   "rows": 4,
+   "scam": 4
+  },
+  "near copy of a Trawler training page (cosine >= 0.9)": {
+   "rows": 0,
+   "scam": 0
+  },
+  "overlap with the international subset (host, domain, same text or cosine >= 0.9)": {
+   "rows": 2,
+   "scam": 2
+  },
+  "more than 2 rows of one domain, kit title or near-copy cluster": {
+   "rows": 0,
+   "scam": 0
+  }
+ },
+ "removed_host_or_domain_in_evaluation_data": 5,
+ "max_cosine_to_evaluation_before_check": 0.918,
+ "max_cosine_to_international_subset": 0.515,
+ "frozen_file": "phreshphish_hu_c.jsonl.gz",
+ "frozen_sha256": "312005811e1a15052f77a1fea764f2dd6d40def1cdd22bb47de2ddee5448a115",
+ "rows": 75,
+ "by_label": {
+  "scam": 47,
+  "legit": 28
+ },
+ "scam_registered_domains": 43,
+ "scam_kit_titles": 37,
+ "scam_campaigns_domain_or_kit_title": 42,
+ "legit_registered_domains": 27,
+ "scam_targets_distinct": 17,
+ "scam_target_none_or_other": 21,
+ "date_range": [
+  "2024-07-10",
+  "2025-11-05"
+ ],
+ "pages_with_password_field": {
+  "scam": 8,
+  "legit": 6
+ },
+ "fold2_training_split": {
+  "pages": 4545,
+  "scam_types": {
+   "phishing": {
+    "pages": 28,
+    "campaigns": 17
+   },
+   "lookalike": {
+    "pages": 47,
+    "campaigns": 27
+   },
+   "other_scam": {
+    "pages": 92,
+    "campaigns": 51
+   }
+  }
+ },
+ "fold2_validation_split": {
+  "pages": 1120,
+  "scam_types": {
+   "phishing": {
+    "pages": 12,
+    "campaigns": 8
+   },
+   "lookalike": {
+    "pages": 4,
+    "campaigns": 3
+   },
+   "other_scam": {
+    "pages": 13,
+    "campaigns": 12
+   }
+  }
+ },
+ "c_training_rows": 4620,
+ "checks_against": {
+  "exclude_file": "training, gap, labels and collector stores, pre-holdout",
+  "research_store": "Step A/B, pre-holdout",
+  "october_test_and_later": 2428,
+  "gap_pages": 3204,
+  "step_b_pages": 49,
+  "trawler_train_pages": 5665,
+  "international_subset": 4396,
+  "holdout": "not read"
+ }
+}
