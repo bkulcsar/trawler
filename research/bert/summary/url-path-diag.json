@@ -1,0 +1,2223 @@
+{
+ "note": "Inference only. Original URL against host only (path pages) and host + a neutral path '/index.html' (root pages). Counts are pages; 'flips' are changes of the argmax decision.",
+ "subset_path_share": {
+  "4k": {
+   "benign": 0.93,
+   "phishing": 0.344
+  },
+  "20k": {
+   "benign": 0.91,
+   "phishing": 0.409
+  }
+ },
+ "pp_rows": {
+  "phishing_path": 97,
+  "phishing_root": 126,
+  "benign_path": 148,
+  "benign_root": 26
+ },
+ "models": {
+  "A1": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0621,
+     0.0673
+    ],
+    "called_scam": [
+     7,
+     7
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0276,
+     0.0254
+    ],
+    "called_scam": [
+     0,
+     0
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.3529,
+     0.3575
+    ],
+    "called_scam": [
+     33,
+     33
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.3941,
+     0.3866
+    ],
+    "called_scam": [
+     50,
+     50
+    ]
+   },
+   "pp_accuracy": [
+    0.6423,
+    0.6423
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0033,
+     0.0034
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     0,
+     0
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     4,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0023,
+     0.0023
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     1,
+     1
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     4,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     3
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.012,
+      0.012
+     ],
+     "mean_p_scam_scams": [
+      0.4943,
+      0.4908
+     ],
+     "false_scam_on_legit": [
+      4,
+      4
+     ],
+     "scams_caught": [
+      16,
+      16
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0067,
+     0.0055
+    ],
+    "false_scam_on_legit": [
+     1,
+     1
+    ],
+    "scams_caught": [
+     1,
+     1
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     8,
+     1
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     6
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0245,
+      0.0268
+     ],
+     "mean_p_scam_scams": [
+      0.4953,
+      0.4887
+     ],
+     "false_scam_on_legit": [
+      8,
+      9
+     ],
+     "scams_caught": [
+      22,
+      21
+     ],
+     "false_casino_on_legit": [
+      17,
+      17
+     ]
+    }
+   }
+  },
+  "A2": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.1777,
+     0.183
+    ],
+    "called_scam": [
+     21,
+     19
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.1241,
+     0.1233
+    ],
+    "called_scam": [
+     2,
+     2
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.4046,
+     0.3949
+    ],
+    "called_scam": [
+     43,
+     42
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.4451,
+     0.4443
+    ],
+    "called_scam": [
+     52,
+     51
+    ]
+   },
+   "pp_accuracy": [
+    0.6398,
+    0.6373
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0039,
+     0.0037
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     0,
+     0
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     5,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0037,
+     0.0035
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     1,
+     1
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     2,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     3
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0106,
+      0.01
+     ],
+     "mean_p_scam_scams": [
+      0.5008,
+      0.4839
+     ],
+     "false_scam_on_legit": [
+      2,
+      2
+     ],
+     "scams_caught": [
+      17,
+      16
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0111,
+     0.0107
+    ],
+    "false_scam_on_legit": [
+     3,
+     2
+    ],
+    "scams_caught": [
+     0,
+     0
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 1,
+    "all_false_scam_on_legit_root_vs_path": [
+     4,
+     3
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     7
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.022,
+      0.0207
+     ],
+     "mean_p_scam_scams": [
+      0.3766,
+      0.3706
+     ],
+     "false_scam_on_legit": [
+      4,
+      5
+     ],
+     "scams_caught": [
+      14,
+      14
+     ],
+     "false_casino_on_legit": [
+      19,
+      18
+     ]
+    }
+   }
+  },
+  "A3": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0896,
+     0.0966
+    ],
+    "called_scam": [
+     5,
+     10
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0554,
+     0.0548
+    ],
+    "called_scam": [
+     1,
+     1
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.3346,
+     0.3248
+    ],
+    "called_scam": [
+     30,
+     27
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.3813,
+     0.3567
+    ],
+    "called_scam": [
+     49,
+     44
+    ]
+   },
+   "pp_accuracy": [
+    0.6222,
+    0.5894
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0058,
+     0.0052
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     0,
+     0
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     7,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0043,
+     0.0034
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     2,
+     2
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     2,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     2
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0208,
+      0.0196
+     ],
+     "mean_p_scam_scams": [
+      0.4644,
+      0.4599
+     ],
+     "false_scam_on_legit": [
+      2,
+      2
+     ],
+     "scams_caught": [
+      15,
+      15
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0083,
+     0.0076
+    ],
+    "false_scam_on_legit": [
+     1,
+     1
+    ],
+    "scams_caught": [
+     1,
+     1
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     8,
+     1
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     6
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0305,
+      0.0287
+     ],
+     "mean_p_scam_scams": [
+      0.4552,
+      0.4318
+     ],
+     "false_scam_on_legit": [
+      8,
+      6
+     ],
+     "scams_caught": [
+      17,
+      17
+     ],
+     "false_casino_on_legit": [
+      19,
+      19
+     ]
+    }
+   }
+  },
+  "B1": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0098,
+     0.009
+    ],
+    "called_scam": [
+     0,
+     0
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0193,
+     0.017
+    ],
+    "called_scam": [
+     0,
+     0
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.6571,
+     0.6319
+    ],
+    "called_scam": [
+     65,
+     63
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.5089,
+     0.5182
+    ],
+    "called_scam": [
+     65,
+     66
+    ]
+   },
+   "pp_accuracy": [
+    0.7783,
+    0.7758
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0028,
+     0.0029
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     2,
+     0
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 2,
+    "all_false_scam_on_legit_root_vs_path": [
+     7,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0024,
+     0.0023
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     3,
+     2
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 1,
+    "all_false_scam_on_legit_root_vs_path": [
+     3,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     1
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0133,
+      0.0126
+     ],
+     "mean_p_scam_scams": [
+      0.4173,
+      0.4383
+     ],
+     "false_scam_on_legit": [
+      3,
+      3
+     ],
+     "scams_caught": [
+      13,
+      14
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0067,
+     0.0065
+    ],
+    "false_scam_on_legit": [
+     1,
+     1
+    ],
+    "scams_caught": [
+     3,
+     3
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     5,
+     1
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     4
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0193,
+      0.0196
+     ],
+     "mean_p_scam_scams": [
+      0.5418,
+      0.5394
+     ],
+     "false_scam_on_legit": [
+      5,
+      6
+     ],
+     "scams_caught": [
+      21,
+      22
+     ],
+     "false_casino_on_legit": [
+      13,
+      11
+     ]
+    }
+   }
+  },
+  "B2": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0181,
+     0.1249
+    ],
+    "called_scam": [
+     1,
+     14
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.03,
+     0.0739
+    ],
+    "called_scam": [
+     1,
+     1
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.7899,
+     0.8443
+    ],
+    "called_scam": [
+     78,
+     82
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.5876,
+     0.6621
+    ],
+    "called_scam": [
+     75,
+     87
+    ]
+   },
+   "pp_accuracy": [
+    0.8212,
+    0.8312
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0044,
+     0.0068
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     0,
+     0
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     10,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0036,
+     0.0195
+    ],
+    "false_scam_on_legit": [
+     0,
+     1
+    ],
+    "scams_caught": [
+     2,
+     2
+    ],
+    "flips_to_scam": 1,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     6,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     1,
+     2
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0237,
+      0.0298
+     ],
+     "mean_p_scam_scams": [
+      0.4668,
+      0.5617
+     ],
+     "false_scam_on_legit": [
+      6,
+      9
+     ],
+     "scams_caught": [
+      16,
+      18
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0114,
+     0.0258
+    ],
+    "false_scam_on_legit": [
+     3,
+     5
+    ],
+    "scams_caught": [
+     3,
+     3
+    ],
+    "flips_to_scam": 3,
+    "flips_from_scam": 1,
+    "all_false_scam_on_legit_root_vs_path": [
+     11,
+     3
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     4
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0333,
+      0.0416
+     ],
+     "mean_p_scam_scams": [
+      0.5174,
+      0.5846
+     ],
+     "false_scam_on_legit": [
+      11,
+      14
+     ],
+     "scams_caught": [
+      20,
+      24
+     ],
+     "false_casino_on_legit": [
+      18,
+      18
+     ]
+    }
+   }
+  },
+  "B3": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0221,
+     0.0231
+    ],
+    "called_scam": [
+     0,
+     1
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0185,
+     0.0277
+    ],
+    "called_scam": [
+     0,
+     0
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.7769,
+     0.7835
+    ],
+    "called_scam": [
+     74,
+     76
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.609,
+     0.6212
+    ],
+    "called_scam": [
+     76,
+     79
+    ]
+   },
+   "pp_accuracy": [
+    0.8388,
+    0.8489
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.001,
+     0.001
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     3,
+     3
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     5,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0021,
+     0.0018
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     2,
+     2
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     5,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     2
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0182,
+      0.022
+     ],
+     "mean_p_scam_scams": [
+      0.5186,
+      0.5374
+     ],
+     "false_scam_on_legit": [
+      5,
+      6
+     ],
+     "scams_caught": [
+      17,
+      18
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0073,
+     0.0082
+    ],
+    "false_scam_on_legit": [
+     2,
+     2
+    ],
+    "scams_caught": [
+     4,
+     4
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     3,
+     2
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     3
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0228,
+      0.0277
+     ],
+     "mean_p_scam_scams": [
+      0.6006,
+      0.6025
+     ],
+     "false_scam_on_legit": [
+      3,
+      4
+     ],
+     "scams_caught": [
+      25,
+      26
+     ],
+     "false_casino_on_legit": [
+      18,
+      18
+     ]
+    }
+   }
+  },
+  "C1": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.023,
+     0.018
+    ],
+    "called_scam": [
+     3,
+     2
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0346,
+     0.0399
+    ],
+    "called_scam": [
+     0,
+     0
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.6665,
+     0.6373
+    ],
+    "called_scam": [
+     65,
+     63
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.5387,
+     0.5438
+    ],
+    "called_scam": [
+     69,
+     71
+    ]
+   },
+   "pp_accuracy": [
+    0.7733,
+    0.7758
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0016,
+     0.0039
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     3,
+     4
+    ],
+    "flips_to_scam": 1,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     4,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0077,
+     0.0035
+    ],
+    "false_scam_on_legit": [
+     1,
+     0
+    ],
+    "scams_caught": [
+     3,
+     2
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 2,
+    "all_false_scam_on_legit_root_vs_path": [
+     3,
+     1
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     1
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.013,
+      0.017
+     ],
+     "mean_p_scam_scams": [
+      0.4928,
+      0.5327
+     ],
+     "false_scam_on_legit": [
+      3,
+      5
+     ],
+     "scams_caught": [
+      16,
+      18
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0052,
+     0.0052
+    ],
+    "false_scam_on_legit": [
+     1,
+     1
+    ],
+    "scams_caught": [
+     5,
+     4
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 1,
+    "all_false_scam_on_legit_root_vs_path": [
+     4,
+     1
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     2
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0159,
+      0.0183
+     ],
+     "mean_p_scam_scams": [
+      0.5453,
+      0.5675
+     ],
+     "false_scam_on_legit": [
+      4,
+      5
+     ],
+     "scams_caught": [
+      22,
+      24
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "C2": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0385,
+     0.2047
+    ],
+    "called_scam": [
+     4,
+     24
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0906,
+     0.1097
+    ],
+    "called_scam": [
+     2,
+     2
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.8693,
+     0.89
+    ],
+    "called_scam": [
+     87,
+     87
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.7094,
+     0.7047
+    ],
+    "called_scam": [
+     91,
+     89
+    ]
+   },
+   "pp_accuracy": [
+    0.8791,
+    0.8212
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0102,
+     0.0401
+    ],
+    "false_scam_on_legit": [
+     1,
+     4
+    ],
+    "scams_caught": [
+     0,
+     0
+    ],
+    "flips_to_scam": 3,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     9,
+     1
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0107,
+     0.0402
+    ],
+    "false_scam_on_legit": [
+     0,
+     4
+    ],
+    "scams_caught": [
+     3,
+     3
+    ],
+    "flips_to_scam": 4,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     7,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     1
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.021,
+      0.0301
+     ],
+     "mean_p_scam_scams": [
+      0.5268,
+      0.5936
+     ],
+     "false_scam_on_legit": [
+      7,
+      9
+     ],
+     "scams_caught": [
+      17,
+      19
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0153,
+     0.0516
+    ],
+    "false_scam_on_legit": [
+     4,
+     10
+    ],
+    "scams_caught": [
+     4,
+     4
+    ],
+    "flips_to_scam": 7,
+    "flips_from_scam": 1,
+    "all_false_scam_on_legit_root_vs_path": [
+     11,
+     4
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     3
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0331,
+      0.0424
+     ],
+     "mean_p_scam_scams": [
+      0.577,
+      0.6076
+     ],
+     "false_scam_on_legit": [
+      11,
+      13
+     ],
+     "scams_caught": [
+      23,
+      24
+     ],
+     "false_casino_on_legit": [
+      18,
+      18
+     ]
+    }
+   }
+  },
+  "C3": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0213,
+     0.0163
+    ],
+    "called_scam": [
+     1,
+     0
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0343,
+     0.0455
+    ],
+    "called_scam": [
+     0,
+     0
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.8293,
+     0.7961
+    ],
+    "called_scam": [
+     81,
+     77
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.6346,
+     0.6629
+    ],
+    "called_scam": [
+     76,
+     82
+    ]
+   },
+   "pp_accuracy": [
+    0.8514,
+    0.8589
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0134,
+     0.0137
+    ],
+    "false_scam_on_legit": [
+     1,
+     1
+    ],
+    "scams_caught": [
+     2,
+     2
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     6,
+     1
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0022,
+     0.0028
+    ],
+    "false_scam_on_legit": [
+     0,
+     0
+    ],
+    "scams_caught": [
+     3,
+     2
+    ],
+    "flips_to_scam": 0,
+    "flips_from_scam": 1,
+    "all_false_scam_on_legit_root_vs_path": [
+     5,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     1
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0194,
+      0.0226
+     ],
+     "mean_p_scam_scams": [
+      0.5303,
+      0.5757
+     ],
+     "false_scam_on_legit": [
+      5,
+      7
+     ],
+     "scams_caught": [
+      18,
+      20
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0085,
+     0.01
+    ],
+    "false_scam_on_legit": [
+     2,
+     3
+    ],
+    "scams_caught": [
+     4,
+     4
+    ],
+    "flips_to_scam": 1,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     11,
+     2
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     3
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0337,
+      0.0397
+     ],
+     "mean_p_scam_scams": [
+      0.5694,
+      0.5951
+     ],
+     "false_scam_on_legit": [
+      11,
+      12
+     ],
+     "scams_caught": [
+      22,
+      24
+     ],
+     "false_casino_on_legit": [
+      19,
+      19
+     ]
+    }
+   }
+  },
+  "D1": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0009,
+     0.1768
+    ],
+    "called_scam": [
+     0,
+     20
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0066,
+     0.0186
+    ],
+    "called_scam": [
+     0,
+     0
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.8078,
+     0.8877
+    ],
+    "called_scam": [
+     79,
+     88
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.6278,
+     0.6504
+    ],
+    "called_scam": [
+     81,
+     83
+    ]
+   },
+   "pp_accuracy": [
+    0.8514,
+    0.8312
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0007,
+     0.0633
+    ],
+    "false_scam_on_legit": [
+     0,
+     4
+    ],
+    "scams_caught": [
+     2,
+     4
+    ],
+    "flips_to_scam": 6,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     3,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0013,
+     0.0534
+    ],
+    "false_scam_on_legit": [
+     0,
+     3
+    ],
+    "scams_caught": [
+     3,
+     3
+    ],
+    "flips_to_scam": 3,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     1,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     1
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0084,
+      0.0227
+     ],
+     "mean_p_scam_scams": [
+      0.3908,
+      0.4815
+     ],
+     "false_scam_on_legit": [
+      1,
+      6
+     ],
+     "scams_caught": [
+      13,
+      15
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0007,
+     0.054
+    ],
+    "false_scam_on_legit": [
+     0,
+     8
+    ],
+    "scams_caught": [
+     2,
+     4
+    ],
+    "flips_to_scam": 10,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     2,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     5
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0088,
+      0.0183
+     ],
+     "mean_p_scam_scams": [
+      0.4707,
+      0.5887
+     ],
+     "false_scam_on_legit": [
+      2,
+      3
+     ],
+     "scams_caught": [
+      17,
+      25
+     ],
+     "false_casino_on_legit": [
+      7,
+      12
+     ]
+    }
+   }
+  },
+  "D2": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0092,
+     0.609
+    ],
+    "called_scam": [
+     1,
+     91
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0117,
+     0.0645
+    ],
+    "called_scam": [
+     0,
+     1
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.7676,
+     0.9639
+    ],
+    "called_scam": [
+     78,
+     95
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.67,
+     0.7435
+    ],
+    "called_scam": [
+     83,
+     93
+    ]
+   },
+   "pp_accuracy": [
+    0.864,
+    0.7028
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0038,
+     0.2785
+    ],
+    "false_scam_on_legit": [
+     0,
+     21
+    ],
+    "scams_caught": [
+     4,
+     5
+    ],
+    "flips_to_scam": 22,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     11,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0066,
+     0.2553
+    ],
+    "false_scam_on_legit": [
+     0,
+     33
+    ],
+    "scams_caught": [
+     3,
+     3
+    ],
+    "flips_to_scam": 33,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     10,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     1
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0281,
+      0.0597
+     ],
+     "mean_p_scam_scams": [
+      0.4404,
+      0.6636
+     ],
+     "false_scam_on_legit": [
+      10,
+      18
+     ],
+     "scams_caught": [
+      14,
+      21
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0071,
+     0.2051
+    ],
+    "false_scam_on_legit": [
+     2,
+     48
+    ],
+    "scams_caught": [
+     5,
+     6
+    ],
+    "flips_to_scam": 47,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     24,
+     2
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     2
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0656,
+      0.1295
+     ],
+     "mean_p_scam_scams": [
+      0.538,
+      0.6956
+     ],
+     "false_scam_on_legit": [
+      24,
+      45
+     ],
+     "scams_caught": [
+      22,
+      28
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   }
+  },
+  "D3": {
+   "pp_benign_path_to_host_only": {
+    "rows": 148,
+    "mean_p_scam": [
+     0.0057,
+     0.0429
+    ],
+    "called_scam": [
+     1,
+     5
+    ]
+   },
+   "pp_benign_root_to_added_path": {
+    "rows": 26,
+    "mean_p_scam": [
+     0.0449,
+     0.0873
+    ],
+    "called_scam": [
+     1,
+     2
+    ]
+   },
+   "pp_phishing_path_to_host_only": {
+    "rows": 97,
+    "mean_p_scam": [
+     0.8672,
+     0.9061
+    ],
+    "called_scam": [
+     85,
+     90
+    ]
+   },
+   "pp_phishing_root_to_added_path": {
+    "rows": 126,
+    "mean_p_scam": [
+     0.6561,
+     0.7016
+    ],
+    "called_scam": [
+     82,
+     88
+    ]
+   },
+   "pp_accuracy": [
+    0.8841,
+    0.8992
+   ],
+   "val": {
+    "path_pages": 84,
+    "legit": 79,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0025,
+     0.0528
+    ],
+    "false_scam_on_legit": [
+     0,
+     3
+    ],
+    "scams_caught": [
+     3,
+     3
+    ],
+    "flips_to_scam": 3,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     5,
+     0
+    ]
+   },
+   "october": {
+    "path_pages": 163,
+    "legit": 154,
+    "scams": 5,
+    "mean_p_scam_legit": [
+     0.0051,
+     0.0368
+    ],
+    "false_scam_on_legit": [
+     0,
+     3
+    ],
+    "scams_caught": [
+     3,
+     3
+    ],
+    "flips_to_scam": 3,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     8,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     2,
+     1
+    ],
+    "root_add_path": {
+     "pages": 359,
+     "legit": 325,
+     "scams": 34,
+     "mean_p_scam_legit": [
+      0.0252,
+      0.0401
+     ],
+     "mean_p_scam_scams": [
+      0.5527,
+      0.6625
+     ],
+     "false_scam_on_legit": [
+      8,
+      12
+     ],
+     "scams_caught": [
+      19,
+      22
+     ],
+     "false_casino_on_legit": [
+      1,
+      1
+     ]
+    }
+   },
+   "gap": {
+    "path_pages": 321,
+    "legit": 298,
+    "scams": 7,
+    "mean_p_scam_legit": [
+     0.0051,
+     0.0404
+    ],
+    "false_scam_on_legit": [
+     0,
+     9
+    ],
+    "scams_caught": [
+     5,
+     5
+    ],
+    "flips_to_scam": 9,
+    "flips_from_scam": 0,
+    "all_false_scam_on_legit_root_vs_path": [
+     11,
+     0
+    ],
+    "missed_phish_lookalike_root_vs_path": [
+     7,
+     2
+    ],
+    "root_add_path": {
+     "pages": 402,
+     "legit": 362,
+     "scams": 40,
+     "mean_p_scam_legit": [
+      0.0384,
+      0.0743
+     ],
+     "mean_p_scam_scams": [
+      0.5885,
+      0.6733
+     ],
+     "false_scam_on_legit": [
+      11,
+      29
+     ],
+     "scams_caught": [
+      24,
+      28
+     ],
+     "false_casino_on_legit": [
+      15,
+      7
+     ]
+    }
+   }
+  }
+ },
+ "arm_means": {
+  "A": {
+   "pp_benign_path_to_host_only_delta_p_scam": 0.0058,
+   "pp_phishing_path_to_host_only_delta_p_scam": -0.005,
+   "pp_phishing_root_to_added_path_delta_p_scam": -0.011,
+   "pp_benign_called_scam_host_only_minus_orig": 1.0,
+   "pp_phishing_caught_added_path_minus_orig": -2.0,
+   "val_legit_path_delta_p_scam": -0.0002,
+   "october_legit_path_delta_p_scam": -0.0004,
+   "gap_legit_path_delta_p_scam": -0.0008,
+   "val_false_scam_path_pages_host_only_minus_orig": 0.0,
+   "october_false_scam_path_pages_host_only_minus_orig": 0.0,
+   "gap_false_scam_path_pages_host_only_minus_orig": -0.3333,
+   "october_root_legit_add_path_delta_p_scam": -0.0006,
+   "gap_root_legit_add_path_delta_p_scam": -0.0003,
+   "october_root_false_scam_add_path_minus_orig": 0.0,
+   "gap_root_false_scam_add_path_minus_orig": 0.0,
+   "october_root_scams_caught_add_path_minus_orig": -0.3333,
+   "gap_root_scams_caught_add_path_minus_orig": -0.3333
+  },
+  "B": {
+   "pp_benign_path_to_host_only_delta_p_scam": 0.0357,
+   "pp_phishing_path_to_host_only_delta_p_scam": 0.0119,
+   "pp_phishing_root_to_added_path_delta_p_scam": 0.032,
+   "pp_benign_called_scam_host_only_minus_orig": 4.6667,
+   "pp_phishing_caught_added_path_minus_orig": 5.3333,
+   "val_legit_path_delta_p_scam": 0.0008,
+   "october_legit_path_delta_p_scam": 0.0052,
+   "gap_legit_path_delta_p_scam": 0.005,
+   "val_false_scam_path_pages_host_only_minus_orig": 0.0,
+   "october_false_scam_path_pages_host_only_minus_orig": 0.3333,
+   "gap_false_scam_path_pages_host_only_minus_orig": 0.6667,
+   "october_root_legit_add_path_delta_p_scam": 0.0031,
+   "gap_root_legit_add_path_delta_p_scam": 0.0045,
+   "october_root_false_scam_add_path_minus_orig": 1.3333,
+   "gap_root_false_scam_add_path_minus_orig": 1.6667,
+   "october_root_scams_caught_add_path_minus_orig": 1.3333,
+   "gap_root_scams_caught_add_path_minus_orig": 2.0
+  },
+  "C": {
+   "pp_benign_path_to_host_only_delta_p_scam": 0.0521,
+   "pp_phishing_path_to_host_only_delta_p_scam": -0.0139,
+   "pp_phishing_root_to_added_path_delta_p_scam": 0.0096,
+   "pp_benign_called_scam_host_only_minus_orig": 6.0,
+   "pp_phishing_caught_added_path_minus_orig": 2.0,
+   "val_legit_path_delta_p_scam": 0.0108,
+   "october_legit_path_delta_p_scam": 0.0086,
+   "gap_legit_path_delta_p_scam": 0.0126,
+   "val_false_scam_path_pages_host_only_minus_orig": 1.0,
+   "october_false_scam_path_pages_host_only_minus_orig": 1.0,
+   "gap_false_scam_path_pages_host_only_minus_orig": 2.3333,
+   "october_root_legit_add_path_delta_p_scam": 0.0054,
+   "gap_root_legit_add_path_delta_p_scam": 0.0059,
+   "october_root_false_scam_add_path_minus_orig": 2.0,
+   "gap_root_false_scam_add_path_minus_orig": 1.3333,
+   "october_root_scams_caught_add_path_minus_orig": 2.0,
+   "gap_root_scams_caught_add_path_minus_orig": 1.6667
+  },
+  "D": {
+   "pp_benign_path_to_host_only_delta_p_scam": 0.271,
+   "pp_phishing_path_to_host_only_delta_p_scam": 0.105,
+   "pp_phishing_root_to_added_path_delta_p_scam": 0.0472,
+   "pp_benign_called_scam_host_only_minus_orig": 38.0,
+   "pp_phishing_caught_added_path_minus_orig": 6.0,
+   "val_legit_path_delta_p_scam": 0.1292,
+   "october_legit_path_delta_p_scam": 0.1108,
+   "gap_legit_path_delta_p_scam": 0.0955,
+   "val_false_scam_path_pages_host_only_minus_orig": 9.3333,
+   "october_false_scam_path_pages_host_only_minus_orig": 13.0,
+   "gap_false_scam_path_pages_host_only_minus_orig": 21.0,
+   "october_root_legit_add_path_delta_p_scam": 0.0203,
+   "gap_root_legit_add_path_delta_p_scam": 0.0364,
+   "october_root_false_scam_add_path_minus_orig": 5.6667,
+   "gap_root_false_scam_add_path_minus_orig": 13.3333,
+   "october_root_scams_caught_add_path_minus_orig": 4.0,
+   "gap_root_scams_caught_add_path_minus_orig": 6.0
+  }
+ }
+}

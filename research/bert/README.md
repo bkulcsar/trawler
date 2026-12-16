@@ -1178,6 +1178,305 @@ The four dropped pages have the status "ambiguous: label kept, not changed".
   legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
   normal Pi collection and collect phishing campaigns again after a candidate is locked.
 
+## Phase 2, run 13: PhreshPhish knowledge in S3, URL-path diagnostic, error overlap (16 December 2026)
+
+The user asked for three ways to give S3 the PhreshPhish knowledge, a URL-path diagnostic for the
+BERT arms, wider decision criteria, and a paired error-overlap analysis of the best S3 variant,
+production S3 and BERT D. The plan is `S3-PP-PLAN.md` (written and accepted before any result). Code:
+`s3_pp.py` (S3 variants, verify, select, eval), `url_path_diag.py` (inference only),
+`overlap.py` (no training). Aggregates: `summary/s3-pp-compare.json`, `summary/url-path-diag.json`,
+`summary/error-overlap.json` (no hostnames). The prospective holdout stayed sealed. Production S3
+and the pack did not change. No model file was published. No collector run or paid label was made.
+
+### Summary
+
+- **No S3 variant passes the pre-registered rule P.** Each fails on one item, most on the October
+  routed missed scams.
+- **S3-B4k (λ = 0.25) is the most promising variant.** It passes both added criteria (E1: lower LLM
+  use, E2: better detection) at the 10%, 15% and 20% referral budgets.
+  - Gap scam AP: 0.771 against 0.745 for S3-0. Difference +0.027 (0.007 to 0.047).
+  - Gap referral at 10%: 6.7 missed scams against 9.0. It recovers more distinct scam pages than it
+    newly misses at all four budgets.
+  - Routed (production recipe): 7.6 fewer LLM calls per 1,000 on the gap (−13.3 to −2.1) and 23.4
+    fewer on October. False blocks: 1 to 1.7 fewer.
+  - The cost: on October, routed mode drops 4 more scam pages (other scams, 1 seed each). That is
+    why it fails P.
+- **S3-C (a separate PhreshPhish model as a tree feature) gets its signal from the hostname, not from
+  the text.** S3-C20k gives the largest routed LLM cut on the gap (−26.8 per 1,000, about 11%), with
+  the same gap misses. But it loses gap AP and does not pass E2.
+- **The URL path is a shortcut in PhreshPhish, and BERT D learned it.** 91–93% of the benign rows
+  have a URL path. Only 34–41% of the phishing rows have one. If the path is removed, D calls many legit pages
+  scams. The other arms change very little. This explains a large part of the D false alarms and
+  of its seed instability.
+- **Errors overlap.** S3-B4k and production S3 make almost the same errors (error correlation φ 0.6
+  to 0.93). BERT D is partly complementary (φ 0.4 to 0.66): it catches 2 to 4 scam pages that both S3
+  models miss. With referral, the union of all three models catches only 1 to 2 more scams than the
+  best single model. **All models miss the same lookalike pages.**
+- **Recommendation:** do not change production yet. Freeze S3-B4k and BERT C as the candidates. Test
+  them once on the prospective holdout. Put new research effort into the lookalike blind spot. See
+  the end of this section.
+
+### Reproduction of production S3 (before any variant)
+
+`s3_pp.py verify` refits production S3 (`hu-2026-11`, seed 1) in the research code.
+
+- **Group ids.** The first check failed. A combined build of the October and gap stores gives 284
+  October test pages other group ids (7,120 groups become 7,119), because the clustering crosses the
+  stores. The research code now takes the October groups from the October-only build, as production
+  does. The time-train groups were already equal.
+- **Thread count.** One outer fold of the gap protocol (124 pages) and one October page differ by a
+  near-tie in the trees. The production code gives the same difference when it runs with one thread.
+  All variants run with one thread, so they compare fairly.
+- **Result:** gap scores equal production (max difference 0.0). October test scores equal the
+  time-split reference (0.0). The drop and drop_brand thresholds are exact. The casino threshold is
+  0.97975 against 0.98018. Verify: `valid: true`.
+
+### The variants
+
+| Variant | What it adds | Selection (October, seed 1, out-of-fold scam AP on 5,665 time-train pages) |
+| --- | --- | --- |
+| S3-0 | nothing (the production recipe, research refit) | 0.677 |
+| S3-A | the 75 Hungarian PhreshPhish rows in the text head (weight 1 each) | 0.684 |
+| S3-B4k | 4,396 international rows in the text head, classes weighted with λ | λ 0.25: **0.743**, 1.0: 0.722, 4.0: 0.730 |
+| S3-B20k | 19,630 international rows, the same | λ 0.25: **0.726**, 1.0: 0.703, 4.0: 0.673 |
+| S3-C4k | one tree feature: the score of a PhreshPhish-only model (4,396 rows) | 0.710 |
+| S3-C20k | the same, 19,630 rows | **0.730** |
+| S3-AC | S3-A and S3-C20k together | – |
+| S3-Ctext (secondary) | as S3-C20k, but the PhreshPhish model reads the page text only | – |
+
+The rule chose λ = 0.25 for both S3-B subsets and the 20k subset for S3-C. Then each variant ran
+3 seeds on both protocols (October time split and gap). Runtime with 4 jobs: about 5 minutes per run,
+10 minutes for S3-B20k. S3-B and S3-A keep the production model form and size. S3-C adds 1.3 million
+weights (5.2 MB as float32) and 1.5 ms per page.
+
+### What the S3-C model reads
+
+The PhreshPhish model is a logistic regression on hashed n-grams. Inputs: page text (title,
+description, first 1,500 characters), hostname n-grams and 8 form flags. It reads no URL path (see
+the diagnostic below). The input ablation shows where its Trawler signal comes from:
+
+| Inputs | PhreshPhish CV AUC (4k / 20k) | Trawler time-train, scam vs legit AUC (4k / 20k) |
+| --- | --- | --- |
+| All | 0.983 / 0.987 | 0.678 / 0.779 |
+| Text only | 0.972 / 0.973 | 0.569 / 0.605 |
+| Hostname only | 0.960 / 0.965 | **0.774 / 0.800** |
+| Form flags only | 0.700 / 0.721 | 0.420 / 0.420 |
+| Hostname + form flags | 0.961 / 0.961 | 0.744 / 0.784 |
+
+- **The transfer comes from the hostname n-grams.** The text knowledge does not transfer: PhreshPhish
+  text is mostly English, and Trawler pages are Hungarian.
+- The model does not separate casino pages from legit pages (AUC 0.33 to 0.57). The trees must keep
+  that job.
+- S3-Ctext (text-only score) has almost the same routed LLM cut as S3-C20k, but more routed misses on
+  the gap (+1.0). So the text score adds noise more than signal.
+
+### Results (mean of 3 seeds)
+
+October: time-split protocol, 1,896 test pages, 39 scams. Gap: 3,204 pages, 47 scams. Standalone =
+argmax, no LLM. Routed = each variant's own thresholds, from the out-of-fold scores of its training
+pages.
+
+| Metric | S3-0 | S3-A | S3-B4k | S3-B20k | S3-C4k | S3-C20k | S3-AC | S3-Ctext |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Gap scam AP | 0.745 | 0.752 | **0.771** | 0.760 | 0.747 | 0.734 | 0.751 | 0.751 |
+| Gap scam precision / recall | 0.790 / 0.745 | 0.820 / 0.738 | 0.830 / 0.752 | 0.798 / 0.752 | 0.771 / 0.738 | 0.786 / 0.731 | 0.800 / 0.738 | 0.793 / 0.731 |
+| Gap phishing / other scams caught | 5.7 / 29.3 | 5.3 / 29.3 | 5.7 / 29.7 | 5.7 / 29.7 | 5.3 / 29.3 | 5.0 / 29.3 | 5.3 / 29.3 | 5.0 / 29.3 |
+| Gap lookalike caught (of 7) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Gap false scam on legit | 9.0 | 7.0 | **6.3** | 9.0 | 9.7 | 9.0 | 8.0 | 8.0 |
+| Gap casino precision / recall | 0.967 / 0.993 | 0.975 / 0.993 | 0.977 / 0.991 | 0.978 / 0.995 | 0.968 / 0.992 | 0.970 / 0.993 | 0.979 / 0.993 | 0.967 / 0.988 |
+| Gap coverage-risk area | 0.0031 | 0.0025 | 0.0026 | 0.0027 | 0.0031 | 0.0029 | **0.0024** | 0.0031 |
+| Gap referral missed at 5 / 10 / 15 / 20% | 10.0 / 9.0 / 7.7 / 6.3 | 10.3 / 8.3 / 6.7 / 5.0 | 9.3 / 6.7 / 6.0 / 5.0 | 9.7 / 7.3 / 6.7 / 5.3 | 10.3 / 8.3 / 7.3 / 7.3 | 9.0 / 8.3 / 7.3 / 6.0 | **8.7 / 6.0 / 5.0 / 5.0** | 10.3 / 9.0 / 7.7 / 6.7 |
+| Gap routed LLM per 1,000 | 240.3 | 236.5 | 232.7 | 231.0 | 238.8 | **213.5** | 225.0 | 213.4 |
+| Gap routed missed / false blocks | 5.3 / 3.0 | 4.0 / 3.0 | 5.0 / 2.0 | 5.3 / 2.0 | 5.0 / 2.3 | 5.3 / 1.7 | **3.3** / 3.0 | 6.3 / 2.0 |
+| October scam AP | 0.642 | **0.667** | 0.642 | 0.630 | 0.650 | 0.637 | 0.659 | 0.658 |
+| October false scam on legit | 8.0 | 6.0 | 6.0 | 7.0 | 6.3 | 7.3 | 7.0 | 7.0 |
+| October referral missed at 5 / 10 / 15 / 20% | 8.7 / 6.3 / 5.3 / 5.0 | 9.3 / 6.7 / 4.7 / 3.7 | 9.0 / 6.0 / 5.3 / 4.3 | 10.0 / 5.7 / 5.0 / 3.7 | 8.0 / 6.0 / 5.3 / 5.0 | 8.3 / 6.3 / 5.7 / 5.0 | 8.7 / 6.0 / 5.0 / 4.0 | 8.7 / 6.3 / 5.7 / 5.3 |
+| October routed LLM per 1,000 | 267.6 | 283.4 | **244.2** | 248.2 | 254.4 | 256.7 | 324.7 | 254.2 |
+| October routed missed / false blocks | 2.3 / 3.0 | **1.3** / 2.7 | 3.7 / 1.3 | 3.0 / 1.3 | 3.3 / 2.7 | 3.0 / 2.7 | 2.3 / 3.0 | 3.7 / 2.3 |
+
+Login or payment pages: 0 false scam decisions on the gap and 1 on October for every variant.
+Production S3 itself (seed 1 of S3-0) has gap AP 0.752, 205.4 LLM calls per 1,000, 5 missed and 1
+false block. The routed LLM rate of S3 changes much with the seed (205 to 265 per 1,000 for S3-0).
+
+### Differences against S3-0 and the criteria
+
+Group bootstrap, 95% interval, seeds fixed.
+
+| Variant | Gap AP | Gap routed LLM per 1,000 | Gap routed missed | October routed LLM per 1,000 | October routed missed | P | E1 (budgets) | E2 (budgets) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S3-A | +0.007 (−0.008 to 0.024) | −3.8 (−9.9 to 2.3) | −1.3 | +15.8 | −1.0 | no | yes (10, 15, 20%) | yes (15, 20%; routed) |
+| S3-B4k | **+0.027 (0.007 to 0.047)** | −7.6 (−13.3 to −2.1) | −0.3 | −23.4 | +1.3 | no | yes (10, 15, 20%) | **yes (10, 15, 20%)** |
+| S3-B20k | +0.015 (−0.001 to 0.033) | −9.4 (−15.0 to −3.6) | 0.0 | −19.3 | +0.7 | no | yes (10, 15, 20%) | yes (10, 15, 20%) |
+| S3-C4k | +0.002 (−0.006 to 0.010) | −1.6 (−5.7 to 2.6) | −0.3 | −13.2 | +1.0 | no | yes (10, 15%) | no |
+| S3-C20k | −0.011 (−0.034 to 0.011) | **−26.8 (−32.5 to −21.3)** | 0.0 | −10.9 | +0.7 | no | yes (10, 15, 20%) | no (5% only) |
+| S3-AC | +0.006 (−0.019 to 0.027) | −15.3 (−21.1 to −9.7) | **−2.0** | **+57.1** | 0.0 | no | yes (10, 15, 20%) | yes (all 4) |
+| S3-Ctext | +0.006 (−0.003 to 0.018) | −26.9 (−31.8 to −22.1) | +1.0 | −13.4 | +1.3 | no | yes (10, 15%) | no |
+
+Why P fails:
+
+- **S3-B4k, S3-B20k, S3-C20k:** the October routed missed scams are higher by more than 0.5. All
+  gap items pass.
+- **S3-A, S3-C4k:** the gap LLM interval includes 0.
+- **S3-AC:** October routed LLM use is much higher (+57 per 1,000).
+- **S3-Ctext:** more routed misses on the gap.
+
+S3-C20k is the closest to P: on the gap it cuts about 11% of the LLM calls with no extra miss, but on
+October it drops 2 more scam pages (other scams, 1 seed each). S3-B4k is the best on detection.
+
+### Paired pages: S3-B4k against S3-0 (distinct pages)
+
+| Set, mode | Phishing + lookalike recovered / newly missed | Other scams recovered / newly missed | False scam on legit only S3-B4k / only S3-0 |
+| --- | --- | --- | --- |
+| Gap, standalone | 1 / 1 | 1 / 0 | 2 / 7 |
+| Gap, routed | 1 / 2 | 1 / 0 | – |
+| October, standalone | 1 / 2 | 1 / 3 | 6 / 9 |
+| October, routed | 0 / 0 | 0 / 4 | – |
+| Gap referral 10% (all scams) | 3 recovered / 0 newly missed | | |
+
+The gain is real but small: a few pages per mode. The October routed loss is 4 other-scam pages,
+each in 1 of the 3 seeds.
+
+### URL-path diagnostic (BERT A to D, inference only)
+
+`url_path_diag.py` scores the existing 12 checkpoints again. Pages with a URL path get the hostname only.
+Root pages get a neutral path (`/index.html`). Nothing else changes.
+
+| Mean change (3 seeds) | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| PhreshPhish benign rows with a path, called phishing after the path is removed (of 148) | +1.0 | +4.7 | +6.0 | **+38.0** |
+| October legit pages with a path: more false scams after the path is removed (of 154) | 0.0 | +0.3 | +1.0 | **+13.0** |
+| Gap legit pages with a path: more false scams after the path is removed (of 298) | −0.3 | +0.7 | +2.3 | **+21.0** |
+| Gap root legit pages: more false scams with the neutral path (of 362) | 0.0 | +1.7 | +1.3 | +13.3 |
+| Gap root scams: more caught with the neutral path (of 40) | −0.3 | +2.0 | +1.7 | +6.0 |
+
+- **The path imbalance in PhreshPhish is a shortcut.** In the D subset, 91% of the benign rows and
+  41% of the phishing rows have a path (4k subset: 93% and 34%). D learned "no path = phishing". A,
+  B and C hardly use it.
+- **It explains the D seed instability.** D2 (26 false scams on the gap) is the seed that uses the
+  shortcut most. If the path is removed, 47 legit gap pages change to "scam". For D1, 10 pages change; for D3, 9.
+- **It explains where D makes false scam decisions.** D2's gap false scams are 24 on root URLs and 2 on
+  path URLs. For C1 it is 4 and 1.
+- **It does not explain missed phishing.** All arms miss mostly the same root-URL phishing and
+  lookalike pages.
+- **The neutral path is not fully neutral.** `/index.html` also raises the scam score in B, C and D.
+  Phishing kits often use that path. So the root-page numbers are an upper bound.
+- **The 4k against 20k difference:** the 20k subset has slightly more phishing rows with a path
+  (41% against 34%). So the larger subset does not make the shortcut stronger by itself. D learns
+  it more because it trains on 4.5 times more rows with the same imbalance.
+- **For S3-C we removed the path before training** (plan section 4). The S3-C model reads the hostname only.
+
+### Error overlap: S3-B4k, production S3 and BERT D
+
+`overlap.py --s3 S3-B4k-l0.25`. Gap: S3-B4k (3 seeds), production S3 (seed 1), BERT D (3 seeds).
+October: S3-B4k, time-split S3 (seed 1, the production recipe on the October time split), BERT D. A 3-seed model
+catches a page if 2 or more seeds catch it. The JSON also gives "any seed" and "all seeds". The cells
+are distinct scam pages (phishing / lookalike / other). The reference labels are the stored LLM
+pipeline decisions.
+
+**Gap (47 scams: 7 phishing, 7 lookalike, 33 other)**
+
+| Mode | Caught: S3-B4k / prod S3 / D | All three | Only S3-B4k | Only prod S3 | Only D | Both S3, not D | No model | Union (best single) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Standalone | 36 / 36 / 26 | 24 | 0 | 0 | 2 (0/0/2) | 12 (2/0/10) | 9 (1/7/1) | 38 (36) |
+| Referral 10% | 40 / 38 / 38 | 35 | 1 (0/1/0) | 0 | 2 (0/1/1) | 3 (0/1/2) | 5 (1/4/0) | 42 (40) |
+| Referral 20% | 42 / 41 / 41 | 38 | 0 | 0 | 0 | 2 (1/1/0) | 4 (0/4/0) | 43 (42) |
+| Routed | 42 / 42 / 40 | 37 | 1 (0/1/0) | 1 (0/1/0) | 1 (0/1/0) | 3 (1/0/2) | 2 (0/2/0) | 45 (42) |
+
+**October (39 scams: 3 phishing, 2 lookalike, 34 other)**
+
+| Mode | Caught: S3-B4k / time-split S3 / D | All three | Only S3-B4k | Only S3 | Only D | Both S3, not D | No model | Union (best single) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Standalone | 18 / 18 / 19 | 14 | 1 (0/0/1) | 0 | 4 (1/0/3) | 3 (0/0/3) | 16 (1/2/13) | 23 (19) |
+| Referral 10% | 33 / 32 / 34 | 30 | 0 | 0 | 3 (0/0/3) | 2 (0/0/2) | 3 (0/1/2) | 36 (34) |
+| Referral 20% | 35 / 33 / 35 | 31 | 0 | 0 | 2 (0/0/2) | 2 (0/0/2) | 2 (0/1/1) | 37 (35) |
+| Routed | 36 / 38 / 36 | 33 | 0 | 0 | 1 (0/0/1) | 3 (0/0/3) | 0 | 39 (38) |
+
+**Error correlation (φ over the scam pages, 1 = the same errors):**
+
+| Mode | S3-B4k – S3 | S3-B4k – D | S3 – D |
+| --- | --- | --- | --- |
+| Gap standalone | 0.89 | 0.43 | 0.41 |
+| Gap referral 10% | 0.88 | 0.60 | 0.63 |
+| Gap referral 20% | 0.73 | 0.73 | 0.67 |
+| Gap routed | 0.60 | 0.51 | 0.51 |
+| October standalone | 0.93 | 0.62 | 0.66 |
+| October referral 10% | 0.93 | 0.55 | 0.51 |
+
+**False scam decisions on legit pages (gap standalone, majority):** only S3-B4k 1, only production S3
+3, only D 4, both S3 models 5, D together with an S3 model 0. The S3 false alarms and the D false alarms
+are different pages.
+
+What the overlap shows:
+
+- **S3-B4k is a refinement of production S3, not a new view.** The two S3 models share most errors.
+  On the gap, S3-B4k catches nothing alone in standalone mode.
+- **BERT D is partly complementary.** Standalone, it catches 2 gap and 4 October scam pages that
+  both S3 models miss (1 of them phishing). But the S3 models catch 12 gap pages that D misses. So
+  D is a weaker model with some different errors, not an equal partner.
+- **With referral, the gain from a second model is small.** At 10% the union of all three catches 2
+  more scams than the best single model, on each set. At 20% it catches 1 more on the gap and 2 more
+  on October. Routed, it catches 3 more on the gap
+  (all lookalikes, each caught by one model only) and 1 more on October.
+- **All models miss the lookalike pages.** On the gap, no model catches any of the 7 lookalikes
+  standalone. 4 of them stay missed at a 20% budget. This is the largest shared blind spot.
+- **The false alarms are complementary.** An S3 decision that D must confirm would remove most false
+  scam decisions. But it would also lose the 12 gap scams that only the S3 models catch.
+
+### Consolidated comparison (mean of 3 seeds; production S3 is one fit)
+
+October = time split for S3, fold 2 test for BERT (the same 1,896 pages and the same training pages).
+
+| Model | Gap scam AP | Gap false scam on legit | Gap referral missed 5 / 10 / 15 / 20% | Gap routed LLM per 1,000 / missed / false blocks | October scam AP | October referral missed 5 / 10 / 15 / 20% |
+| --- | --- | --- | --- | --- | --- | --- |
+| Production S3 | 0.752 | 8 | 10 / 9 / 7 / 6 | 205 / 5 / 1 | 0.640 (time split) | 9 / 7 / 6 / 6 |
+| S3-0 (3 seeds) | 0.745 | 9.0 | 10.0 / 9.0 / 7.7 / 6.3 | 240 / 5.3 / 3.0 | 0.642 | 8.7 / 6.3 / 5.3 / 5.0 |
+| **S3-B4k** | **0.771** | **6.3** | 9.3 / 6.7 / 6.0 / 5.0 | 233 / 5.0 / 2.0 | 0.642 | 9.0 / 6.0 / 5.3 / 4.3 |
+| S3-C20k | 0.734 | 9.0 | 9.0 / 8.3 / 7.3 / 6.0 | **214** / 5.3 / 1.7 | 0.637 | 8.3 / 6.3 / 5.7 / 5.0 |
+| S3-AC | 0.751 | 8.0 | **8.7 / 6.0 / 5.0** / 5.0 | 225 / **3.3** / 3.0 | 0.659 | 8.7 / 6.0 / 5.0 / 4.0 |
+| BERT A | 0.505 | 8.3 | 12.7 / 10.3 / 9.0 / 8.0 | – | 0.654 | 8.7 / 5.7 / 4.3 / 3.0 |
+| BERT B | 0.639 | 8.3 | 10.7 / 8.0 / 7.0 / 5.7 | – | 0.642 | 9.3 / 5.7 / 4.3 / 3.0 |
+| **BERT C** | 0.635 | 11.0 | 10.7 / 7.0 / 5.3 / **4.7** | 206 / 5.0 / 0.3 | **0.708** | **6.7 / 4.0 / 2.7 / 2.7** |
+| BERT D | 0.639 | 13.0 | 10.3 / 8.3 / 6.3 / 5.7 | 191 / 6.3 / 0.3 | 0.631 | 8.0 / 5.7 / 5.0 / 3.7 |
+
+The production S3 October row is its time-split refit (seed 1 of S3-0). BERT routed thresholds come
+from validation (run 12). The S3 routed thresholds come from the production recipe. So the routed
+columns use different threshold rules.
+
+- **On the gap, S3-B4k is the best local model** (AP, false scams). With referral at 10 to 20%, BERT C
+  and S3-B4k are equal within one page.
+- **On October, BERT C is clearly the best**, in AP and at every referral budget.
+- **None of them reaches production detection at 5–10% LLM use.** Production routed misses 5 gap
+  scams at 20.5% LLM use. At 10%, the best models miss 6.0 to 7.0.
+- The gap has no human verdicts, and referred pages count as caught. The differences between the
+  good models are 1 to 3 pages. They are not proven.
+
+### Recommendation: the next research direction
+
+1. **Keep production unchanged now.** No variant passed the pre-registered rule P. The best gains are
+   a few pages, and some do not repeat on October.
+2. **Freeze two candidates and test them once on the prospective holdout:** S3-B4k (λ = 0.25) as the
+   S3 change, BERT C as the single BERT. Compare them with S3-0 in one pre-registered test with the
+   same criteria (P, E1, E2). Do this when the holdout has enough scam pages, before any other
+   tuning. This is the cheapest step that can give a real decision.
+3. **Work on the shared blind spot: lookalike pages.** Every model misses them, and a second model
+   does not help. S3 already has `brand_in_host`, `brand_in_title` and the matcher score, but the
+   lookalike pages still pass. Many of them have little page content (run 12 tier L3). So a text
+   model cannot see them. Proposed, in this order, with no new collection:
+   1. A diagnostic on the existing features: for each gap and October lookalike (tiers L1 and L2),
+      which brand and matcher signals fire, and why the trees do not use them.
+   2. If the signals fire but the trees ignore them (too few lookalike training pages), test a
+      lookalike rule or a mismatch feature: brand in the host or the page, host not in the `domains`
+      of that brand, plus the matcher distance.
+   3. If the signals do not fire, the gap is in the brand list or the matcher, not in the models.
+4. **Do not add BERT D (or a second model) to the funnel for its errors alone.** The union gives 1 to
+   2 scams more at 10–20% referral. That does not pay for a second model on the Pi.
+5. **If PhreshPhish is used again, remove the shortcut first.** Use hostnames only, or sample benign
+   and phishing rows with the same path share. Keep the 4k subset. The 20k subset gave nothing more
+   in BERT (run 12) or in S3.
+6. **Optional, no training:** a rank average of S3-B4k and BERT C as the referral score, on the existing
+   predictions. It shows if a joint score does better than the union counts above. Run it only if the
+   holdout test (step 2) needs a tie-breaker.
+
 ## Phase 2, run 12: larger international stage 1 (experiment D), three seeds (15 to 16 December 2026)
 
 The user asked for experiment D: the C recipe with a stage 1 on about 20,000 international PhreshPhish
