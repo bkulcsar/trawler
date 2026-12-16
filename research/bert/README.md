@@ -1178,6 +1178,258 @@ The four dropped pages have the status "ambiguous: label kept, not changed".
   legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
   normal Pi collection and collect phishing campaigns again after a candidate is locked.
 
+## Phase 2, run 12: larger international stage 1 (experiment D), three seeds (15 to 16 December 2026)
+
+The user asked for experiment D: the C recipe with a stage 1 on about 20,000 international PhreshPhish
+rows in place of 4,396. Code: `pp_scale.py` (subset), `transfer.py` (arm D and its checks),
+`pp_compare.py` (evaluation, now with the 15% budget, payment pages, coverage-risk, distinct pages
+and the referral trade-off), `lookalike_review.py` (lookalike tiers), `pp_plots.py` (coverage-risk
+plot). Aggregates: `summary/pp-intl-d-subset.json`, `summary/pp-compare-run12.json`,
+`summary/pp-targeted-abcd.json`, `summary/lookalike-review.json`, `summary/pp-coverage-risk-run12.png`
+(no hostnames). The prospective holdout stayed sealed. No collector run, paid label or production
+change was made.
+
+### Summary
+
+- **D is not better than C.** More international rows did not help.
+  - October scam AP: D 0.631 (0.566 to 0.683), C 0.708. D − C = −0.077, interval −0.124 to −0.027.
+  - Gap scam AP: D 0.639 (0.572 to 0.677), C 0.635. D − C = +0.003, interval −0.065 to 0.075.
+- **D is less stable across seeds than C.** The AP range is 0.117 on October and 0.105 on the gap. For
+  C it is 0.032 and 0.033.
+- **Phishing and lookalike:** D catches the same October phishing pages as C (2 of 3 with all seeds).
+  On the gap it catches 2 to 5 of 7 phishing pages (C 4 to 5). No arm catches a lookalike page.
+- **False alarms:** D has fewer false casino decisions on legit gap pages (15.3 against 22.7) and
+  fewer on login or payment pages (0.7 against 2.0). It has more false scam decisions on legit gap
+  pages (13.0 against 11.0; D2 alone has 26).
+- **Referral:** at equal budgets, D misses about 1 scam more than C on the gap and 1 to 2 more on
+  October. To reach the missed-scam count of C at 10%, D needs 11.5 to 20.5% on the gap.
+- **Recommendation:** keep C as the single-model recipe. Do not grow the international subset to
+  50,000–100,000 rows (see below).
+
+### Subset and stage 1
+
+- **Download:** 51 more parquet files (24.65 GB) of the PhreshPhish train split (27.4 GB in all).
+  Together with the run 10 files, this is almost all of the train split. No Hungarian row, no
+  test-split row.
+- **Checks** (the run 10 and run 11 rules, on the union of the old and new rows):
+
+| Check (in this order) | Rows removed | Of which phish | Of them run 10 rows |
+| --- | --- | --- | --- |
+| Empty page (less than 100 characters of text) | 1,731 | 1,511 | 0 |
+| Exact duplicate | 0 | 0 | 0 |
+| Host or registered domain in the Trawler data | 71 | 25 | 0 |
+| Kit title in a Trawler evaluation group | 1 | 1 | 0 |
+| Near copy of an evaluation page (cosine ≥ 0.8) | 4 | 4 | 0 |
+| Near copy of a Trawler training page (cosine ≥ 0.9) | 2 | 2 | 0 |
+| Overlap with the 75 Hungarian rows of C | 2 | 1 | 0 |
+| More than 2 near copies or rows of one kit title | 13,129 | 13,107 | 27 |
+| Class balance (equal classes, run 10 rows first) | 1,396 | 0 | 0 |
+
+- **Frozen:** 19,630 rows (9,815 phish, 9,815 benign), SHA-256 `50616b3e…9387c7d`. 4,369 run 10 rows
+  are in it. The phish rows have 9,633 registered domains, 8,434 campaigns (domain or kit title), 615
+  named targets and 51 languages (English 48.7%). The dates are 2024-07-03 to 2025-09-08.
+- **Stage 1:** 19,130 training rows and 500 held-out rows (the same for all seeds), 1 epoch, batch 16,
+  peak lr 5e-5, linear warmup over 10% of the 1,196 steps, then linear decay to 0.
+- **Runtime and checks:**
+
+| Seed | Stage 1 (minutes) | Held-out accuracy before → after | Fine-tuning (minutes) | Validation scam AP | All checks |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 385.7 | 0.518 → 0.978 | 143.9 | 0.615 | passed |
+| 2 | 395.1 | 0.462 → 0.978 | 142.3 | 0.528 | passed |
+| 3 | 379.1 | 0.476 → 0.974 | 150.0 | 0.615 | passed |
+
+  The checks are those of run 11, plus: stage 1 used the frozen subset and the planned held-out
+  rows, it learned, and its loss is finite. D loads the stage-1 encoder of its own seed. The head
+  start is the same as for A, B and C of that seed. The 75 Hungarian rows are the frozen rows.
+- **Validation AP is not a guide here.** D has the best validation AP of all arms (mean 0.586, C
+  0.538), but the worst October AP of the transfer arms. Validation has only 24 root scams.
+
+### Standalone results (no LLM)
+
+October test (1,896 pages, 39 scams) and gap (3,204 pages, 47 scams). Seed 1 to 3 per row; mean over
+the seeds in the second table.
+
+| Model | October AP | October phishing / lookalike / other | Gap AP | Gap phishing / lookalike / other | Gap scam P / R / F1 | Gap false scam on legit (login or payment) | Gap false casino on legit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| D1 | 0.645 | 2/3, 0/2, 14/34 | 0.677 | 2/7, 0/7, 17/33 | 0.905 / 0.404 / 0.559 | 2 (0) | 13 |
+| D2 | 0.566 | 2/3, 0/2, 15/34 | 0.572 | 5/7, 0/7, 22/33 | 0.509 / 0.575 / 0.540 | 26 (1) | 6 |
+| D3 | 0.683 | 2/3, 0/2, 20/34 | 0.668 | 5/7, 0/7, 24/33 | 0.725 / 0.617 / 0.667 | 11 (1) | 27 |
+
+| Metric (mean, min–max) | October C | October D | Gap A | Gap B | Gap C | Gap D | Gap S3 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Scam AP | **0.708** (0.696–0.728) | 0.631 (0.566–0.683) | 0.505 | 0.639 | 0.635 (0.624–0.657) | 0.639 (0.572–0.677) | 0.752 |
+| Scam F1 | 0.622 | 0.571 | 0.493 | 0.622 | 0.624 | 0.589 | 0.783 |
+| Scam precision / recall | 0.791 / 0.513 | 0.751 / 0.470 | 0.684 / 0.390 | 0.739 / 0.539 | 0.699 / 0.567 | 0.713 / 0.532 | 0.800 / 0.766 |
+| Phishing caught | 2.0 of 3 | 2.0 | 0.7 of 7 | 3.3 | 4.3 | 4.0 | 6 |
+| Lookalike caught | 0 of 2 | 0 | 0 of 7 | 0 | 0 | 0 | 0 |
+| Other scams caught | 18.0 of 34 | 16.3 | 17.7 of 33 | 22.0 | 22.3 | 21.0 | 30 |
+| Casino precision / recall | 0.970 / 0.972 | 0.972 / 0.972 | 0.923 / 0.992 | 0.926 / 0.986 | 0.942 / 0.995 | 0.960 / 0.999 | 0.960 / 0.989 |
+| False scam on legit | 5.3 | 6.3 | 8.3 | 8.3 | 11.0 | 13.0 | 8 |
+| … on login or payment pages | 0.3 | 0.3 | 0 | 1.0 | 2.0 | 0.7 | 0 |
+| False casino on legit | 4.3 | 3.7 | 30.0 | 28.3 | 22.7 | 15.3 | 15 |
+| Coverage-risk area (50–100% coverage) | 0.0034 | 0.0045 | 0.0091 | 0.0062 | 0.0032 | 0.0033 | 0.0028 |
+
+Payment pages had no false scam decision on October for any arm. The coverage-risk area is the mean
+error rate of the kept pages when the most confident 50% to 100% of the pages keep the local
+decision. Lower is better. The plot is `summary/pp-coverage-risk-run12.png`.
+
+### Referral at fixed budgets (gap, mean of the seeds)
+
+| Arm | Missed scams at 5 / 10 / 15 / 20% | Missed phishing + lookalike at 20% | Local false scam at 10% | Local false casino at 20% |
+| --- | --- | --- | --- | --- |
+| A | 12.7 / 10.3 / 9.0 / 8.0 | 6.7 | 0.3 | 15.3 |
+| B | 10.7 / 8.0 / 7.0 / 5.7 | 4.7 | 0.3 | 10.7 |
+| C | 10.7 / 7.0 / 5.3 / 4.7 | 4.0 | 1.0 | 1.3 |
+| D | 10.3 / 8.3 / 6.3 / 5.7 | 5.3 | 0.7 | 1.3 |
+| S3 | 10 / 9 / 7 / 6 | 4 | 0 | 0 |
+
+The full cells (referred pages, referred errors with a Sonnet decision, remaining errors by type, 1%
+to 20%) are in `summary/pp-compare-run12.json`.
+
+### Referral trade-off: lower LLM use or better detection
+
+"Budget x needs" = the smallest referral budget (0.5% steps, up to 40%) where x has no more missed
+scams than y at the given budget. Distinct pages are counted over the three seed pairs.
+
+| x vs y | Budget | Missed scams x / y | Local false scam x / y | Budget x needs, per seed (%) | Scams recovered / newly missed (distinct pages) | Phishing + lookalike recovered / newly missed |
+| --- | --- | --- | --- | --- | --- | --- |
+| D vs C, October | 5% | 8.0 / 6.7 | 0.3 / 0.0 | 7.0, 11.0, 3.5 | 5 / 8 | 0 / 1 |
+| D vs C, October | 10% | 5.7 / 4.0 | 0.3 / 0.0 | 29.0, 16.0, 8.0 | 2 / 5 | 0 / 1 |
+| D vs C, October | 20% | 3.7 / 2.7 | 0.0 / 0.0 | 38.0, >40, 8.0 | 1 / 2 | 0 / 1 |
+| D vs C, gap | 5% | 10.3 / 10.7 | 1.7 / 1.0 | 3.5, 4.5, 4.5 | 6 / 6 | 3 / 2 |
+| D vs C, gap | 10% | 8.3 / 7.0 | 0.7 / 1.0 | 11.5, 20.5, 12.0 | 1 / 4 | 0 / 3 |
+| D vs C, gap | 15% | 6.3 / 5.3 | 0.7 / 0.7 | 14.5, 26.5, 12.0 | 2 / 4 | 0 / 2 |
+| D vs C, gap | 20% | 5.7 / 4.7 | 0.3 / 0.3 | 14.5, 26.5, 21.0 | 2 / 4 | 0 / 3 |
+| C vs S3, gap | 5% | 10.7 / 10 | 1.0 / 1 | 5.5, 6.0, 4.5 | 5 / 7 | 2 / 3 |
+| C vs S3, gap | 10% | 7.0 / 9 | 1.0 / 0 | 8.0, 7.0, 5.0 | 5 / 3 | 3 / 1 |
+| C vs S3, gap | 15% | 5.3 / 7 | 0.7 / 0 | 10.5, 9.5, 7.5 | 4 / 4 | 2 / 2 |
+| C vs S3, gap | 20% | 4.7 / 6 | 0.3 / 0 | 12.5, 10.0, 12.5 | 4 / 4 | 2 / 2 |
+| D vs S3, gap | 10% | 8.3 / 9 | 0.7 / 0 | 7.0, 9.0, 4.5 | 3 / 3 | 1 / 1 |
+| D vs S3, gap | 20% | 5.7 / 6 | 0.3 / 0 | 13.0, 20.5, 12.0 | 3 / 3 | 1 / 2 |
+
+- **C uses less LLM than S3 for the same referral detection on the gap.** C reaches the missed-scam
+  count of S3 at 10% with 5 to 8%, and that of S3 at 20% with 10 to 12.5%. D needs more (4.5 to 9%
+  and 12 to 20.5%).
+- **The pages differ, not only the counts.** At 10%, C recovers 5 distinct scam pages that S3
+  misses and newly misses 3 that S3 catches.
+
+### Routed operating point (validation thresholds)
+
+| Model | October LLM per 1,000 | October missed (of 39) | October false blocks | Gap LLM per 1,000 | Gap missed (of 47) | Gap missed phishing + lookalike (of 14) | Gap false blocks |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| D1 | 89.7 | 5 | 0 | 92.7 | 9 | 5 | 0 |
+| D2 | 194.1 | 4 | 0 | 196.3 | 6 | 4 | 1 |
+| D3 | 290.6 | 3 | 2 | 284.6 | 4 | 4 | 0 |
+| C (mean) | 181 | 2.7 | 1.0 | 206 | 5.0 | 4.0 | 0.3 |
+| S3 (production thresholds) | – | – | – | 205.4 | 5 | 4 | 1 |
+
+D − C routed LLM calls per 1,000: +10.5 on October (0.3 to 19.7), −14.5 on the gap (−25.5 to −1.2).
+So the routed LLM share does not move in one direction.
+
+### Paired recoveries and new errors (distinct pages next to page-seed observations)
+
+Standalone. The cell is page-seed observations / distinct pages / distinct campaigns.
+
+| Pair | Set | Phishing + lookalike recovered | Phishing + lookalike newly missed | Other scams recovered | Other scams newly missed | False scam on legit only x | Only y |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| C vs A | Gap | 11 / 5 / 5 | 0 | 19 / 13 / 13 | 5 / 5 / 5 | 26 / 22 / 22 | 18 / 16 / 16 |
+| D vs A | Gap | 10 / 6 / 6 | 0 | 24 / 15 / 15 | 14 / 12 / 12 | 33 / 30 / 30 | 19 / 16 / 16 |
+| D vs C | October | 1 / 1 / 1 | 1 / 1 / 1 | 7 / 6 / 6 | 12 / 11 / 11 | 14 / 12 / 12 | 11 / 9 / 9 |
+| D vs C | Gap | 2 / 2 / 2 | 3 / 3 / 3 | 12 / 7 / 7 | 16 / 11 / 11 | 27 / 27 / 27 | 21 / 19 / 19 |
+| C vs S3 | Gap | 0 | 5 / 3 / 3 | 5 / 2 / 2 | 28 / 13 / 13 | 26 / 20 / 20 | 17 / 7 / 7 |
+| D vs S3 | Gap | 0 | 6 / 4 / 4 | 6 / 2 / 2 | 33 / 17 / 17 | 38 / 32 / 32 | 23 / 8 / 8 |
+
+The run 11 claim "11 unseen phishing or lookalike pages recovered against A" is 11 page-seed
+observations of **5 distinct pages in 5 campaigns**. D vs C has more new misses than recoveries in
+every column.
+
+### Mean difference over the seeds (group bootstrap, 95% interval)
+
+| Difference | Set | Scam AP | Standalone missed scams | Standalone false scam on legit | Routed LLM per 1,000 |
+| --- | --- | --- | --- | --- | --- |
+| D − C | October | **−0.077 (−0.124 to −0.027)** | +1.7 (−1.0 to 4.3) | +1.0 (−1.7 to 4.0) | +10.5 (0.3 to 19.7) |
+| D − C | Gap | +0.003 (−0.065 to 0.075) | +1.7 (−3.3 to 6.3) | +2.0 (−2.7 to 6.7) | −14.5 (−25.5 to −1.2) |
+| D − B | October | −0.011 (−0.074 to 0.058) | −0.7 (−3.3 to 1.7) | +1.7 (−2.0 to 5.7) | −2.1 (−13.1 to 7.6) |
+| D − B | Gap | 0.000 (−0.060 to 0.065) | +0.3 (−4.0 to 4.3) | +4.7 (0.0 to 9.7) | −15.2 (−23.1 to −6.6) |
+| D − A | Gap | +0.134 (0.044 to 0.225) | −6.7 (−12.7 to −1.7) | +4.7 (−0.3 to 10.0) | +22.1 (9.4 to 34.1) |
+
+The interval keeps the seeds fixed, so it does not include the seed variation.
+
+### Brand-search diagnostic (Step B pages)
+
+| Model | 38 legit pages: false scam / false casino | Login or payment pages (19) | Official controls (7) | Brand-search scams (1 phishing, 2 lookalike): standalone / routed |
+| --- | --- | --- | --- | --- |
+| C1, C2, C3 (run 11) | 2/1, 2/1, 2/1 | 0, 0, 0 | 1, 1, 0 | 2/3, 3/3 (each) |
+| D1, D2, D3 | 1/1, 2/1, 0/1 | 0, 0, 0 | 0, 0, 0 | 2/3, 3/3 (each) |
+| S3 | 2/0 | 0 | 0 | 3/3, 3/3 |
+
+D has slightly fewer false scam decisions here (0 to 2), and no false alarm on the official
+controls. The sample is small (38 pages), so this is not a clear D effect.
+
+### Lookalike definition review and sensitivity
+
+`lookalike_review.py` puts the 85 lookalike pages in three tiers. The rules use stored fields only:
+
+- **L1 (strong, 28 pages):** a layer or a human said phishing, or the page has a password, card or
+  other-host form, or its campaign has a phishing page, or the confidence is high.
+- **L2 (medium, 34 pages):** none of the L1 signs and none of the L3 signs. 5 of them have a conflict.
+- **L3 (weak, 23 pages):** a layer or a human said benign or parked, or under 20 words of text, or a
+  near copy of a benign or parked page, or low confidence with mirror reasons.
+
+The gap has 2 L1, 2 L2 and 3 L3 lookalikes. October has 1 L1 and 1 L3. The labels stay as they are.
+The four ambiguous pages keep their original labels. The tiers are a sensitivity grouping only.
+
+| Gap scam AP (mean of the seeds) | Scams | A | B | C | D | S3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Original labels (primary) | 47 | 0.505 | 0.639 | 0.635 | 0.639 | 0.752 |
+| Without L3 | 44 | 0.530 | 0.675 | 0.669 | 0.677 | 0.795 |
+| Without L2 and L3 | 42 | 0.553 | 0.701 | 0.693 | 0.696 | 0.829 |
+| L3 as legit | 44 | 0.530 | 0.675 | 0.669 | 0.677 | 0.795 |
+
+On October, the AP of each arm changes by 0.002 to 0.015. **No conclusion changes.** All models gain
+about the same. The lookalike pages are hard for every model, S3 included. The weak tier makes the
+numbers lower, but it does not change the order.
+
+### Should the international subset grow to 50,000–100,000 rows?
+
+**No.** There are two reasons.
+
+1. **It is not available under the current rules.** D read almost all of the PhreshPhish train
+   split. After the checks, the split gives about 9,800 distinct phish pages. The near-copy and kit
+   cap removed 13,107 phish rows, and these are copies of pages already in the subset. 50,000 phish
+   rows would need copies (no new information), the test split (which must stay a test set), or
+   another source.
+2. **The curve is flat.** 4,396 → 19,630 rows gave no gap gain and an October loss, with less seed
+   stability. Nothing suggests that 5 times more would help.
+
+Better uses of the effort: Hungarian phishing campaigns (they gave the run 11 gain), lookalike
+examples, and the S3 experiments of run 13.
+
+### The 5–10% LLM objective
+
+- **No single BERT model reaches production S3 detection at 5–10% LLM use.** Production S3 misses 5
+  gap scams at 205 LLM calls per 1,000. At a 10% budget, C misses 7.0 and D 8.3. At 5%, both miss
+  about 10.5.
+- **At equal budgets, C is better than S3 with referral.** C at 5 to 8% equals S3 at 10%, and C at
+  10 to 12.5% equals S3 at 20%. So C would cut the LLM share by about one half against S3 referral,
+  not against the production funnel.
+- These counts take the LLM decision as correct on every referred page, because the reference
+  labels are LLM decisions. The gap has no human verdicts.
+
+### Interpretation and recommendation
+
+- **The international stage helps once.** The run 10 stage (4,396 rows) gave the gap gain over A.
+  A 4.5 times larger stage gave nothing more. The Hungarian rows gave the October gain. So the
+  missing knowledge is Hungarian and local, not more of the same international phishing.
+- **D gets more confident.** It has fewer false casino decisions and fewer referred errors at low
+  budgets, but it is less stable and loses October scams. Its validation AP looks best, so the
+  validation fold is a weak guide for this choice.
+- **Recommendation:**
+  1. Keep C as the single-model candidate. Keep the D checkpoints for the error-overlap analysis
+     of run 13, then they can go.
+  2. Do not grow the international subset.
+  3. Continue with S3 knowledge transfer (run 13).
+
 ## Phase 2, run 11: Hungarian PhreshPhish rows on top of B (experiment C), standalone and referral evaluation (14 to 15 December 2026)
 
 The user asked for three things:
