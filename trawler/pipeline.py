@@ -210,6 +210,7 @@ class Pipeline:
                 out["llm"] = LLMStage(db, self.ctx, cfg.llm.daily_budget_usd, cfg.llm.monthly_budget_usd).run(
                     since, cfg.llm.max_pages_per_cycle)
         out["screenshots"] = self.fetch_screenshots()
+        store.normalize_brands(db, {b.id: b.name for b in self.filter.matcher.wl.brands})
         out["campaigns"] = campaigns.rebuild(db)
         return out
 

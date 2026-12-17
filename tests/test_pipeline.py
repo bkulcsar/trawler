@@ -313,3 +313,13 @@ def test_command_line_init_and_status(tmp_path, monkeypatch, capsys):
     assert (tmp_path / "b.db").stat().st_size > 0
     with pytest.raises(SystemExit):
         cli.main(["--config", "missing.yaml", "status"])
+
+
+def test_normalize_brands_maps_pack_ids_to_names(tmp_path):
+    db = store.connect(tmp_path / "s.db")
+    for host, brand in (("a.example", "mybank"), ("b.example", "MYBANK"), ("c.example", "Other Org"), ("d.example", None)):
+        db.execute("INSERT INTO sites (hostname, brand) VALUES (?, ?)", (host, brand))
+    assert store.normalize_brands(db, {"mybank": "My Bank", "x": "x"}) == 2
+    got = dict(db.execute("SELECT hostname, brand FROM sites").fetchall())
+    assert got == {"a.example": "My Bank", "b.example": "My Bank", "c.example": "Other Org", "d.example": None}
+    assert store.normalize_brands(db, {"mybank": "My Bank"}) == 0

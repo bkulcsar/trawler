@@ -475,6 +475,18 @@ def finish_site(db: sqlite3.Connection, host: str, final_class: str, source: str
                (final_class, source, category, brand, confidence, now(), host))
 
 
+def normalize_brands(db: sqlite3.Connection, names: dict[str, str]) -> int:
+    """The LLM gives a pack brand as its id (for example 'mybank'); the web app shows the brand name.
+    Replace the ids with the names of the pack. Idempotent; a free-text brand stays as it is."""
+    n = 0
+    for bid, name in names.items():
+        if bid and name and bid != name:
+            n += db.execute("UPDATE sites SET brand = ? WHERE brand = ? COLLATE NOCASE AND brand != ?",
+                            (name, bid, name)).rowcount
+    db.commit()
+    return n
+
+
 def review(db: sqlite3.Connection, host: str, category: str, note: str = "") -> dict:
     """A person's correction. `category` is one of CATEGORIES, or 'revert' (the machine verdict is final
     again). The earlier final verdict goes into the reviews table: nothing is lost."""

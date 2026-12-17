@@ -37,7 +37,8 @@ const nf = new Intl.NumberFormat("en-US");
 const fmt = (n) => (n === null || n === undefined ? "–" : nf.format(n));
 const pct = (x, d = 1) => (x === null || x === undefined || isNaN(x) ? "–" : (100 * x).toFixed(d) + "%");
 const usd = (x) => (x === null || x === undefined ? "–" : "$" + Number(x).toFixed(x < 1 ? 4 : 2));
-const prob = (x) => (x === null || x === undefined ? "–" : (100 * x).toFixed(x > 0.999 || x < 0.001 ? 3 : 1) + "%");
+// A probability: 2 decimals near the referral cutoff (99.41%), 3 for very small values, else 1.
+const prob = (x) => (x === null || x === undefined ? "–" : (100 * x).toFixed(x >= 0.99 ? 2 : x < 0.001 ? 3 : 1) + "%");
 const short = (t) => (t ? String(t).replace("T", " ").replace(/\.\d+Z$|Z$/, "").slice(0, 16) : "–");
 const day = (t) => (t ? String(t).slice(0, 10) : "–");
 const CLASS_LABEL = { scam: "Scam", gambling: "Gambling", legit: "Legit", unsure: "Unsure" };
@@ -164,10 +165,15 @@ function hideTip() { $tip.hidden = true; }
 
 // ---------------------------------------------------------------- charts
 
-function niceMax(v) {
-  if (v <= 0) return 1;
+// The step between the 4 grid lines: 1, 2, 2.5 or 5 times a power of 10 (whole numbers for counts).
+function niceStep(v, whole) {
+  if (!(v > 0)) return whole ? 1 : 0.25;
   const p = Math.pow(10, Math.floor(Math.log10(v)));
-  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  for (const m of [1, 2, 2.5, 5, 10]) {
+    const st = m * p;
+    if (whole && (st < 1 || st % 1)) continue;
+    if (st >= v) return st;
+  }
   return 10 * p;
 }
 
@@ -175,7 +181,7 @@ function niceMax(v) {
 function stackedColumns(rows, series, opts = {}) {
   const W = 720, H = opts.height || 220, L = 44, R = 8, T = 10, B = 26;
   const totals = rows.map((r) => series.reduce((a, se) => a + (r[se.key] || 0), 0));
-  const max = niceMax(Math.max(1, ...totals));
+  const max = 4 * niceStep(Math.max(0, ...totals) / 4, !opts.money);
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label || "chart" });
   const y = (v) => T + (H - T - B) * (1 - v / max);
   for (let i = 0; i <= 4; i++) {
@@ -445,7 +451,7 @@ async function viewSites(q) {
     h("td", { class: "muted", text: r.brand || "" }),
     h("td", { class: "num", text: confidence(r) }),
     h("td", {}, r.final_source ? h("span", { class: "tag" + (r.final_source === "human" ? " human" : ""), text: SOURCE_LABEL[r.final_source] || r.final_source }) : ""),
-    h("td", {}, r.error ? status("error", STATE_LABEL[r.state] || r.state) : h("span", { class: "muted", text: STATE_LABEL[r.state] || r.state })),
+    h("td", {}, r.error ? status("error", STATE_LABEL[r.state] || r.state) : h("span", { class: "muted nw", text: STATE_LABEL[r.state] || r.state })),
     h("td", { class: "muted small", text: r.source || "" }),
     h("td", {}, r.campaign_id ? h("a", { href: "#/campaign/" + r.campaign_id, onclick: (e) => e.stopPropagation(), text: `#${r.campaign_id} (${r.campaign_sites})` }) : ""))));
   const pages = Math.max(1, Math.ceil(d.total / d.size));
@@ -494,9 +500,9 @@ async function viewSite(host) {
       "Category", h("span", { text: st.category || "–" }),
       "Brand", h("span", { text: st.brand || st.brand_hint || "–" }),
       "Decided by", h("span", { text: SOURCE_LABEL[st.final_source] || st.final_source || "–" }),
-      "Confidence", h("span", { text: st.confidence || "–" }),
+      "Confidence", h("span", { text: st.final_source === "human" ? "human verdict" : (st.confidence || "–") }),
       "Machine verdict", h("span", { text: st.machine_class ? `${CLASS_LABEL[st.machine_class] || st.machine_class}${st.machine_category ? " / " + st.machine_category : ""} (${SOURCE_LABEL[st.machine_source] || st.machine_source})` : "–" }),
-      "Decided at", h("span", { class: "num", text: short(st.verified_at) }),
+      "Decided at", h("span", { class: "num", text: short(st.final_source === "human" && d.reviews && d.reviews.length ? d.reviews[0].at : st.verified_at) }),
       st.error ? "Error" : null, st.error ? h("span", { class: "status st-error" }, h("i", { text: "×" }), st.error) : null),
     d.campaign ? h("div", { style: { marginTop: "10px" } }, "Campaign ", h("a", { href: "#/campaign/" + d.campaign.id, text: `#${d.campaign.id}` }),
       ` · ${d.campaign.sites} sites`, d.campaign.members.length ? h("div", { class: "chips", style: { marginTop: "6px" } },
@@ -555,7 +561,7 @@ async function viewSite(host) {
         "First URL", h("code", { class: "mono", text: sc.first_url || "–" }),
         "Redirect", h("span", { text: sc.redirected || "–" }),
         "Registered domain", h("span", { class: "mono", text: st.registered_domain || "–" }),
-        "Domain age", h("span", { text: st.apex_age_days !== null && st.apex_age_days !== undefined ? fmt(Math.round(st.apex_age_days)) + " days" : "–" }),
+        "Domain age", h("span", { text: st.apex_age_days !== null && st.apex_age_days !== undefined ? fmt(Math.round(st.apex_age_days)) + (Math.round(st.apex_age_days) === 1 ? " day" : " days") : "–" }),
         "TLS issuer", h("span", { text: sc.tls_issuer || st.tls_issuer || "–" }),
         "TLS valid from", h("span", { class: "num", text: sc.tls_valid_from || st.tls_valid_from || "–" }),
         "Server", h("span", { text: [sc.server, sc.status, sc.mime].filter(Boolean).join(" · ") || "–" }),
@@ -694,13 +700,13 @@ async function viewSystem() {
     try { const x = await post("/api/control", { action }); toast(x.detail); setTimeout(viewSystem, 800); } catch (e) { toast(e.message); } } });
   const worker = h("div", { class: "card" }, h("div", { class: "head" }, h("h2", { text: "Collector and worker" })),
     h("div", { class: "health" },
-      "State", status(w.paused ? "off" : w.running ? "ok" : comps.worker.status, w.paused ? "paused" : w.running ? "cycle running" : (comps.worker.detail || comps.worker.status)),
+      "State", w.mode ? status("off", w.mode) : status(w.paused ? "off" : w.running ? "ok" : comps.worker.status, w.paused ? "paused" : w.running ? "cycle running" : (comps.worker.detail || comps.worker.status)),
       "Cycle started", h("span", { class: "num", text: w.running ? short(w.cycle_started) : "–" }),
       "Last finished", h("span", { class: "num", text: short(w.last_finished) }),
       "Next cycle", h("span", { class: "num", text: w.paused ? "paused" : short(w.next_at) }),
-      "Model", status(w.model_loaded ? "ok" : (w.loading_model ? "degraded" : "error"), w.model_loaded ? "loaded" : (w.loading_model ? "loading" : (w.model_error || "not loaded"))),
+      "Model", w.mode ? status("off", "not loaded in this process") : status(w.model_loaded ? "ok" : (w.loading_model ? "degraded" : "error"), w.model_loaded ? "loaded" : (w.loading_model ? "loading" : (w.model_error || "not loaded"))),
       w.last_error ? "Last error" : null, w.last_error ? h("pre", { class: "untrusted", text: w.last_error }) : null,
-      ...["collector", "filter", "classifier", "llm"].flatMap((k) => [k[0].toUpperCase() + k.slice(1), h("div", {}, status(comps[k].status),
+      ...["collector", "filter", "classifier", "llm"].flatMap((k) => [k === "llm" ? "LLM" : k[0].toUpperCase() + k.slice(1), h("div", {}, status(comps[k].status),
         h("div", { class: "d", text: (comps[k].detail || "") + (comps[k].until ? " · until " + short(comps[k].until) : "") }))])),
     h("div", { class: "legend", style: { marginTop: "14px" } },
       w.paused ? act("resume", "Resume", "primary") : act("pause", "Pause"), act("run_now", "Run a cycle now"),
@@ -774,7 +780,9 @@ function settingsForm(st) {
     else if (spec.kind === "choice") input = h("select", {}, [["", "config file"]].concat(spec.allowed.map((a) => [a, a])).map(([v, l]) => h("option", { value: v, selected: (cur ?? "") === v, text: l })));
     else input = h("input", { type: "number", step: "any", min: spec.allowed[0], max: spec.allowed[1], value: cur ?? "", placeholder: "config file" });
     inputs[k] = [spec, input];
-    return [h("label", { class: "small", text: SETTING_LABEL[k] || k }), input];
+    const id = "set-" + k.replace(/[^a-z0-9]/gi, "-");
+    input.id = id;
+    return [h("label", { class: "small", for: id, text: SETTING_LABEL[k] || k }), input];
   });
   const save = h("button", { class: "btn primary", text: "Save settings", onclick: async () => {
     const changes = {};

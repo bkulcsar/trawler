@@ -68,8 +68,11 @@ def rebuild(db: sqlite3.Connection) -> dict:
         key = members[0]["hostname"]
         doms = Counter(m["registered_domain"] for m in members if m["registered_domain"] and not m["shared_host"])
         titles = Counter(t for t in (kit_title(m["title"]) for m in members) if len(t) >= TITLE_MIN)
+        shown = {}   # the normalized title -> the real title of the first member (for the web app)
+        for m in members:
+            shown.setdefault(kit_title(m["title"]), " ".join((m["title"] or "").split()))
         links = ([f"same domain ({d})" for d, n in doms.items() if n > 1][:3]
-                 + [f"same title ({t[:60]})" for t, n in titles.items() if n > 1][:3]
+                 + [f"same title ({shown[t][:60]})" for t, n in titles.items() if n > 1][:3]
                  + (["kit copy"] if any(m["kit_ref"] for m in members) else []))
         classes = Counter(m["final_class"] for m in members)
         cats = Counter(m["category"] for m in members if m["category"])

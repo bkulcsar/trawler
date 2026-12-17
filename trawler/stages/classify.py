@@ -123,35 +123,41 @@ class Classifier:
         f = features.extract(row, fields, snap, self.flt)
         text = features.text_of(row, fields)
         prints = kits.fingerprints(snap, fields, host)
-        save_row(db, uuid, host, f, text, prints)
         hint = self.brand_hint(host, f)
-        db.execute("UPDATE sites SET brand_hint = ? WHERE hostname = ?", (hint, host))
-
+        # All computation (kit match, models) comes before the first write: the write transaction
+        # stays short, so the web app can save a review between two pages.
+        m = None
         if self.memory is not None and len(self.memory):
             m = self.memory.match(prints, brand_sign=features.brand_rule(f))
-            if m:
-                cls, category, brand = self.refs.get(m.uuid, (m.label, "", ""))
-                category = category or CATEGORY_OF_LOCAL[cls]
-                db.execute("INSERT OR REPLACE INTO decisions (uuid, hostname, stage, decision, mode, audit, kit_ref, at) "
-                           "VALUES (?, ?, 'kits', ?, 'active', 0, ?, ?)",
-                           (uuid, host, {"legit": "drop", "casino": "casino", "scam": "scam"}[cls], m.uuid, now()))
-                finish_site(db, host, FINAL_OF_LOCAL[cls], "kit", category, brand or (hint if cls == "scam" else ""))
-                event(db, host, uuid, "kit", "ok", f"copy of the confirmed page {m.hostname} ({cls}; matched: "
-                                                   f"{', '.join(sorted(m.kinds))})")
-                return "kit"
+        r = err = None
+        if not m and self.hybrid is not None:
+            try:
+                r = self.hybrid.classify(f, text, plain_text(row, fields, f, self.flt, self.brands))
+            except Exception as e:   # one bad page must not stop the stage
+                log.exception("hybrid failed on %s", host)
+                err = e
+        save_row(db, uuid, host, f, text, prints)
+        db.execute("UPDATE sites SET brand_hint = ? WHERE hostname = ?", (hint, host))
+
+        if m:
+            cls, category, brand = self.refs.get(m.uuid, (m.label, "", ""))
+            category = category or CATEGORY_OF_LOCAL[cls]
+            db.execute("INSERT OR REPLACE INTO decisions (uuid, hostname, stage, decision, mode, audit, kit_ref, at) "
+                       "VALUES (?, ?, 'kits', ?, 'active', 0, ?, ?)",
+                       (uuid, host, {"legit": "drop", "casino": "casino", "scam": "scam"}[cls], m.uuid, now()))
+            finish_site(db, host, FINAL_OF_LOCAL[cls], "kit", category, brand or (hint if cls == "scam" else ""))
+            event(db, host, uuid, "kit", "ok", f"copy of the confirmed page {m.hostname} ({cls}; matched: "
+                                               f"{', '.join(sorted(m.kinds))})")
+            return "kit"
 
         if self.hybrid is None:
             db.execute("UPDATE sites SET error = ?, updated_at = ? WHERE hostname = ?",
                        (f"classifier unavailable: {self.hybrid_error}"[:300], now(), host))
             return "wait"
-        try:
-            plain = plain_text(row, fields, f, self.flt, self.brands)
-            r = self.hybrid.classify(f, text, plain)
-        except Exception as e:   # one bad page must not stop the stage
-            log.exception("hybrid failed on %s", host)
+        if r is None:
             db.execute("UPDATE sites SET error = ?, updated_at = ? WHERE hostname = ?",
-                       (f"classifier error: {e}"[:300], now(), host))
-            event(db, host, uuid, "hybrid", "error", str(e))
+                       (f"classifier error: {err}"[:300], now(), host))
+            event(db, host, uuid, "hybrid", "error", str(err))
             return "wait"
         audit = r.route == "local" and sampled(uuid, self.cfg.audit.local_sample, "audit")
         db.execute("INSERT OR REPLACE INTO classifications (uuid, hostname, model, variant, s3_legit, s3_casino, s3_scam, "

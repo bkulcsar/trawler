@@ -157,6 +157,7 @@ th.sort { cursor: pointer; user-select: none; }
 th.sort:hover { color: var(--ink); }
 th .arrow { color: var(--accent-ink); }
 td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 13px; }
+.nw { white-space: nowrap; }
 tr.rowlink { cursor: pointer; }
 tr.rowlink:hover td { background: var(--surface-2); }
 td.host { font-family: var(--mono); font-size: 12.5px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
