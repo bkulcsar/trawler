@@ -62,16 +62,16 @@ class OpenAICompatibleLLM:
                  **_ignored) -> None:
         parts = urlsplit(base_url)
         if parts.scheme not in ("http", "https") or not parts.hostname:
-            raise SystemExit(f"base_url must be an http or https address: {base_url}")
+            raise ValueError(f"base_url must be an http or https address: {base_url}")
         self.key = api_key or (os.environ.get(api_key_env, "").strip() if api_key_env else "") or None
         # A key must not go over plain HTTP to another computer. Without a key, nothing secret goes.
         if parts.scheme != "https" and self.key and parts.hostname not in LOCAL_HOSTS:
-            raise SystemExit(f"an API key needs https (plain http only for localhost): {base_url}")
+            raise ValueError(f"an API key needs https (plain http only for localhost): {base_url}")
         if json not in ("schema", "object"):
-            raise SystemExit("llm.json must be 'schema' or 'object'")
+            raise ValueError("llm.json must be 'schema' or 'object'")
         reserved = {"model", "messages", "response_format"} & set(extra or {})
         if reserved:
-            raise SystemExit(f"llm.options.extra cannot change {sorted(reserved)}")
+            raise ValueError(f"llm.options.extra cannot change {sorted(reserved)}")
         self.model, self.base_url, self.json_mode = model, base_url.rstrip("/"), json
         self.max_tokens, self.timeout_s, self.extra = max_tokens, timeout_s, dict(extra or {})
         for m, p in (prices or {}).items():

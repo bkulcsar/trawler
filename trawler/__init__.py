@@ -5,4 +5,4 @@ pages and gives their stored evidence. A funnel of cheap stages decides the page
 sure about, and an LLM reads only the rest.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

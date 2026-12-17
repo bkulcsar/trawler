@@ -1,4 +1,5 @@
-"""The funnel classifier.
+"""The funnel classifier of the first application: research tools only (the run-time
+classifier is trawler.hybrid). The research code in research/bert imports these modules.
 
     python -m trawler.classifier evaluate     cross-validation and a time test; writes data/classifier/report.json
     python -m trawler.classifier train        train on all pages; writes data/classifier/model.joblib
@@ -184,12 +185,9 @@ def cmd_kits(args) -> None:
 
 
 def cmd_train(args) -> None:
-    """The same as `trawler train`: a model file in data/models (skops format, with its card)."""
-    from .. import config as config_mod
-    from ..training import train
-    cfg = config_mod.load(overrides={"pack": args.pack})
-    card = train(cfg, folds=args.folds, seed=args.seed)
-    print(f"model {card['name']} written (sha256 {card['sha256']}); thresholds {card.get('thresholds') or ''}")
+    """The training of the first application was removed with the prototype (docs/architecture.md):
+    the run-time classifier is a frozen artifact (research/bert/package_hybrid.py)."""
+    raise SystemExit("training is not part of the application; see research/bert/package_hybrid.py")
 
 
 def main(argv: list[str] | None = None) -> None:

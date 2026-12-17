@@ -1,27 +1,29 @@
 """The trawler command.
 
-    trawler init [--pack hu] [--profile learning]     write trawler.yaml (it does not overwrite)
-    trawler run [--once]                              the service: one cycle every source.every_minutes
+    trawler init [--pack hu] [--source urlscan|offline]   write trawler.yaml (it does not overwrite)
+    trawler serve                                     the service: the worker and the web app in one process
+    trawler run --once                                one cycle without the web app
     trawler backfill [--days 85] [--windows 800]      the same pipeline on random past windows
-    trawler backfill --start T0 --end T1 --windows 0  all windows of a fixed past period
-    trawler status                                    the store: sites, labels, decisions, cost
-    trawler export [--format csv|json] [--out FILE]   the found sites (Trawler never reports them itself)
-    trawler web [--port 8765]                         the local web app: dashboard, review, settings
+    trawler status                                    the store: pages, states, health, cost
+    trawler import pages|kit-refs|kit-refs-file ...   data of older Trawler stores (read-only)
+    trawler export sites|reviews|kit-refs             harmful sites, human reviews, kit references
+    trawler model check|self-test|benchmark           the hybrid model artifact
+    trawler backup [--out FILE] / restore FILE        a consistent copy of the store
     trawler pack list|new|check                       the country packs (docs/packs.md)
-    trawler review pack|serve|import ...              the human review on another computer (a package)
-    trawler train [--name NAME]                       train a new model from the labels (a candidate)
-    trawler model list|pull|use|promote|compare|info  the model store and the local models
-    trawler classifier evaluate|funnel|kits           measure the classifier
 
 All commands read trawler.yaml (--config to choose). The API keys come from the environment
-variables that the config names (URLSCAN_API_KEY, ANTHROPIC_API_KEY by default).
+variables that the config names (URLSCAN_API_KEY, ANTHROPIC_API_KEY by default), or from the files
+that it names. The web password comes from TRAWLER_WEB_PASSWORD.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import logging
+import logging.handlers
 import sys
+import time
 from pathlib import Path
 
 from . import __version__, config, paths
@@ -29,13 +31,25 @@ from . import __version__, config, paths
 log = logging.getLogger("trawler")
 
 
-def setup_logging() -> None:
+class JsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        d = {"at": self.formatTime(record, "%Y-%m-%dT%H:%M:%S"), "level": record.levelname,
+             "thread": record.threadName, "msg": record.getMessage()}
+        if record.exc_info:
+            d["exc"] = self.formatException(record.exc_info)[-2000:]
+        return json.dumps(d, ensure_ascii=False)
+
+
+def setup_logging(quiet: bool = False) -> None:
+    """A text log on stderr (journald on the Pi) and a JSON-lines log file with rotation (5 x 5 MB)."""
     paths.DATA.mkdir(parents=True, exist_ok=True)
-    fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S")
-    handlers = [logging.FileHandler(paths.data("trawler.log"), encoding="utf-8"), logging.StreamHandler(sys.stderr)]
-    for h in handlers:
-        h.setFormatter(fmt)
-    log.handlers[:] = handlers
+    text = logging.StreamHandler(sys.stderr)
+    text.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S"))
+    text.setLevel(logging.WARNING if quiet else logging.INFO)
+    jsonl = logging.handlers.RotatingFileHandler(paths.data("trawler.log.jsonl"), maxBytes=5 * 2 ** 20,
+                                                 backupCount=4, encoding="utf-8")
+    jsonl.setFormatter(JsonFormatter())
+    log.handlers[:] = [text, jsonl]
     log.setLevel(logging.INFO)
     log.propagate = False
 
@@ -55,76 +69,114 @@ def load_config(args) -> config.Config:
     return cfg
 
 
+def _store(args, must_exist: bool = True):
+    from . import store
+    from .pipeline import STORE_FILE
+    path = paths.data(STORE_FILE)
+    if must_exist and not path.exists():
+        sys.exit(f"no store: {path} (run 'trawler serve' or 'trawler run --once' first)")
+    return store.connect(path)
+
+
 def cmd_init(args) -> None:
     path = Path(args.config)
     if path.exists():
         sys.exit(f"{path} exists; it is not overwritten")
     from .pack import pack_dir
     pack_dir(args.pack)   # stops if the pack does not exist
-    path.write_text(config.template(pack=args.pack, profile=args.profile), encoding="utf-8")
-    print(f"written {path} (pack {args.pack}, profile {args.profile})")
-    print("Set the API keys in the environment, for example:")
-    print("  export URLSCAN_API_KEY=...        (urlscan.io, the free plan is sufficient)")
-    print("  export ANTHROPIC_API_KEY=...      (or the key of your LLM provider)")
-    print("Then: trawler run --once")
+    path.write_text(config.template(pack=args.pack, data_dir=args.data_dir, models_dir=args.models_dir,
+                                    source=args.source), encoding="utf-8")
+    print(f"written {path} (pack {args.pack}, source {args.source})")
+    print("Set the secrets in the environment (on the Pi: ~/.config/trawler/env), for example:")
+    print("  URLSCAN_API_KEY=...        (urlscan.io)")
+    print("  ANTHROPIC_API_KEY=...      (or the key of your LLM provider)")
+    print("  TRAWLER_WEB_PASSWORD=...   (the password of the web app)")
+    print("Then: trawler model check, and trawler serve")
+
+
+def cmd_serve(args) -> None:
+    cfg = load_config(args)
+    setup_logging()
+    from .web.server import serve
+    serve(cfg, args.config, host=args.host, port=args.port, worker=not args.no_worker)
 
 
 def cmd_run(args) -> None:
     cfg = load_config(args)
     setup_logging()
-    from .pipeline import run
-    run(cfg, once=args.once, config_path=args.config)
+    from .pipeline import run_once
+    out = run_once(cfg)
+    print(json.dumps(out, indent=1, default=str) if out is not None else "no cycle (paused or locked; see the log)")
 
 
 def cmd_backfill(args) -> None:
     cfg = load_config(args)
     setup_logging()
-    from .pipeline import run
-    run(cfg, once=args.once, backfill_args={"days": args.days, "minutes": args.minutes, "count": args.windows,
-                                             "seed": args.seed, "target": args.target,
-                                             "start": args.start, "end": args.end})
-
-
-def _store(args):
-    from . import store
-    from .pipeline import STORE_FILE
-    path = paths.data(STORE_FILE)
-    if not path.exists():
-        sys.exit(f"no store: {path} (run trawler run first)")
-    return store.connect(path)
+    from .pipeline import run_once
+    bf = {"days": args.days, "minutes": args.minutes, "count": args.windows, "seed": args.seed,
+          "target": args.target, "start": args.start, "end": args.end}
+    while True:
+        out = run_once(cfg, backfill_args=bf)
+        if args.once or out is None:
+            break
+        time.sleep(30)
 
 
 def cmd_status(args) -> None:
     load_config(args)
+    from . import store
     db = _store(args)
 
     def table(title, sql):
-        rows = db.execute(sql).fetchall()
         print(title)
-        for r in rows:
-            print("  " + "  ".join(f"{v if v is not None else '':<12}" for v in r))
+        for r in db.execute(sql).fetchall():
+            print("  " + "  ".join(f"{v if v is not None else '':<14}" for v in r))
 
-    table("sites (state):", "SELECT state, COUNT(*) FROM sites GROUP BY 1 ORDER BY 2 DESC")
-    table("labels (category, source):", "SELECT category, source, COUNT(*) FROM labels GROUP BY 1, 2 ORDER BY 3 DESC")
-    table("free decisions (stage, mode, decision, audit):",
-          "SELECT stage, mode, decision, audit, COUNT(*) FROM decisions GROUP BY 1, 2, 3, 4 ORDER BY 5 DESC")
-    jobs = db.execute("SELECT SUM(level = 1), SUM(level = 2) FROM jobs WHERE done IS NULL").fetchone()
-    print(f"open batch jobs: first model {jobs[0] or 0}, second model {jobs[1] or 0}")
-    r = db.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0), COALESCE(SUM(searches), 0), MAX(finished) FROM runs").fetchone()
-    print(f"cycles {r[0]}, LLM cost {r[1]:.2f} USD, searches {r[2]}, last finished {r[3]}")
-    w = db.execute("SELECT COUNT(*), SUM(done IS NOT NULL AND COALESCE(note, '') = ''), SUM(note = 'expired') "
-                   "FROM windows").fetchone()
-    if w[0]:
-        print(f"backfill windows {w[0]}: searched {w[1] or 0}, expired {w[2] or 0}, left {w[0] - (w[1] or 0) - (w[2] or 0)}")
-    rows = db.execute("SELECT COUNT(*) FROM rows").fetchone()[0]
-    print(f"training rows {rows}")
+    table("sites (state, final class, decided by):", "SELECT state, final_class, final_source, COUNT(*) FROM sites "
+          "GROUP BY 1, 2, 3 ORDER BY 4 DESC")
+    table("hybrid routes:", "SELECT route, local_class, COUNT(*) FROM classifications GROUP BY 1, 2 ORDER BY 3 DESC")
+    print("health:")
+    for comp, h in store.health(db).items():
+        print(f"  {comp:<11} {h['status']:<9} {h['detail']}" + (f" (until {h['until']})" if h.get("until") else ""))
+    r = db.execute("SELECT COUNT(*), COALESCE(SUM(cost_usd), 0) FROM verdicts").fetchone()
+    print(f"LLM requests {r[0]}, cost {r[1]:.4f} USD")
+    r = db.execute("SELECT COUNT(*), MAX(finished), COALESCE(SUM(searches), 0) FROM runs").fetchone()
+    print(f"cycles {r[0]}, last finished {r[1]}, searches {r[2]}")
+
+
+def cmd_import(args) -> None:
+    cfg = load_config(args)
+    setup_logging(quiet=True)
+    from . import importer
+    db = _store(args, must_exist=False)
+    hs = cfg.research.holdout_start
+    if args.what == "pages":
+        for src in args.files:
+            out = importer.import_pages(db, Path(src), hs, Path(args.replay) if args.replay else None, args.limit)
+            print(f"{src}: {out}")
+    elif args.what == "kit-refs":
+        for src in args.files:
+            print(f"{src}: {importer.import_kit_refs(db, Path(src), hs)}")
+    else:
+        for src in args.files:
+            print(f"{src}: {importer.load_kit_refs_file(db, Path(src))} new references")
 
 
 def cmd_export(args) -> None:
     load_config(args)
-    from .export import HARMFUL, export
-    cats = tuple(args.category) if args.category else HARMFUL
-    text = export(_store(args), args.format, cats)
+    from . import export
+    db = _store(args)
+    if args.what == "sites":
+        deciders = tuple(args.decided_by) if args.decided_by else export.DECIDERS
+        text = export.export(db, args.format, deciders)
+    elif args.what == "reviews":
+        text = export.export_reviews(db, include_holdout=args.include_holdout)
+    else:
+        if not args.out:
+            sys.exit("give --out FILE.jsonl.gz")
+        from .importer import export_kit_refs
+        print(f"written {export_kit_refs(db, Path(args.out))} references to {args.out}")
+        return
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")
         print(f"written {args.out}")
@@ -132,130 +184,77 @@ def cmd_export(args) -> None:
         sys.stdout.write(text)
 
 
-def _review_stores(args) -> list[Path]:
-    from .pipeline import STORE_FILE
-    if args.db:
-        return [Path(p) for p in args.db]
-    return [p for p in (paths.data(STORE_FILE), paths.data("backfill.db"), paths.data("labels.db")) if p.exists()]
-
-
-def cmd_review(args) -> None:
-    cfg = load_config(args)
-    from . import review
-    from .pack import load as load_pack
-    if args.action == "pack":
-        dbs = _review_stores(args)
-        if not dbs:
-            sys.exit("no store found")
-        out = review.build_package(dbs, load_pack(cfg.pack), Path(args.out), args.unsure, args.benign, args.seed)
-        print(f"{out['items']} pages ({out['screenshots']} with a screenshot) written to {out['file']}")
-        for g, n in out["groups"].items():
-            print(f"  {g:13} {n}")
-    elif args.action == "serve":
-        if not args.file:
-            sys.exit("give the package: trawler review serve review.zip")
-        server = review.make_server(Path(args.file), args.port)
-        print(f"Review page: http://127.0.0.1:{server.server_address[1]}/  (stop with Ctrl+C)")
-        print(f"Verdicts file: {review.verdicts_path(Path(args.file))}")
-        try:
-            server.serve_forever()
-        except KeyboardInterrupt:
-            pass
-        finally:
-            server.server_close()
-    else:
-        if not args.file:
-            sys.exit("give the verdicts file: trawler review import review-verdicts.json")
-        out = review.import_verdicts(Path(args.file), _review_stores(args))
-        print(f"{out['written']} verdicts written ({out['verdicts']} in the file); "
-              f"{out['agree']} agree with the label")
-        for host, label, human in out["disagree"]:
-            print(f"  {host}: label {label}, human {human}")
-
-
-def cmd_train(args) -> None:
-    cfg = load_config(args)
-    setup_logging()
-    from . import models
-    from .training import train
-    card = train(cfg, name=args.name, prior=args.prior)
-    if not args.no_candidate:
-        models.set_state(candidate=card["name"], candidate_since=models.now(), last_training=models.now())
-    f = card["cross_validation"]["funnel_random"] or card["cross_validation"]["funnel_all"]
-    print(f"model {card['name']} written: {models.local_path(card['name'])}")
-    print(f"  sha256 {card['sha256']}")
-    print(f"  cross-validation: {f.get('llm_share', 0):.1%} of the pages to the LLM, "
-          f"{f.get('scams_lost', 0)} of {f.get('scams', 0)} scams lost")
-    if not args.no_candidate:
-        print("  it runs in shadow mode now; compare it: trawler model compare; use it: trawler model promote")
-
-
 def cmd_model(args) -> None:
     cfg = load_config(args)
-    from . import models
-    from .classifier.modelfile import ModelFileError, read_card
-    s = models.get_state()
-    if args.action in ("pull", "use") and not args.name:
-        sys.exit(f"give the model name: trawler model {args.action} NAME")
-    try:
-        if args.action == "list":
-            print("model store:")
-            for m in models.index().get("models", []):
-                print(f"  {m['name']:<22} pack {m.get('pack', '?'):<4} {m.get('summary', '')}")
-            print("local models:")
-            for name in models.local_models():
-                mark = " (active)" if name == s.get("active") else " (candidate)" if name == s.get("candidate") else ""
-                print(f"  {name}{mark}")
-            if not s.get("active"):
-                print(f"active: {cfg.classifier.model or 'none'} (from the config)")
-        elif args.action == "pull":
-            print(f"downloaded and checked: {models.pull(args.name)}")
-        elif args.action == "use":
-            models.use(args.name)
-            if models.store_entry(args.name.removeprefix("store:")):
-                models.set_state(prior=args.name.removeprefix("store:"))   # the next trainings build on it
-            print(f"active model: {args.name}")
-        elif args.action == "promote":
-            print(f"active model: {models.promote()}")
-        elif args.action == "compare":
-            if not s.get("candidate"):
-                sys.exit("no candidate model")
-            from .training import better, compare
-            result = compare(_store(args), s["candidate"], s["candidate_since"])
-            for who, r in result.items():
-                print(f"  {who:<10} {r}")
-            ok, why = better(result, cfg.classifier.max_scam_loss)
-            print(("better: " if ok else "not yet: ") + why)
-        else:
-            name = args.name or s.get("active") or cfg.classifier.model
-            if not name:
-                sys.exit("no model")
-            path, _ = models.resolve(name)
-            import json
-            print(json.dumps(read_card(path), indent=1, ensure_ascii=False))
-    except (models.ModelError, ModelFileError) as e:
-        sys.exit(str(e))
+    from . import hybrid
+    folder = cfg.model_folder()
+    if args.action == "check":
+        try:
+            m = hybrid.read_manifest(folder)
+            files = hybrid.check_files(folder, m, args.variant or cfg.hybrid.variant)
+        except hybrid.ArtifactError as e:
+            sys.exit(f"the model artifact is not usable: {e}")
+        print(f"{m['name']} ({args.variant or cfg.hybrid.variant}): {folder}")
+        for k, v in files.items():
+            print(f"  {k}: {Path(v).name}  sha256 ok")
+        print(f"  routing: mean of S3 and BERT; LLM when the top probability <= {m['routing']['cutoff']}")
+        return
+    if args.action == "self-test":
+        t0 = time.monotonic()
+        h = hybrid.load(folder, args.variant or cfg.hybrid.variant, args.threads or cfg.hybrid.threads)
+        out = hybrid.self_test(h)
+        print(json.dumps({"load_seconds": round(time.monotonic() - t0, 1), **out}, indent=1))
+        if not out["ok"]:
+            sys.exit(1)
+        return
+    from .hybrid import bench
+    print(json.dumps(bench.run(cfg, args.pages, args.variant, args.threads, paths.data("trawler.db")), indent=1))
 
 
-def cmd_web(args) -> None:
+def cmd_backup(args) -> None:
     load_config(args)
-    from .pipeline import STORE_FILE
-    from .web import make_server
-    if not paths.data(STORE_FILE).exists():
-        from . import store
-        store.connect(paths.data(STORE_FILE)).close()
-    path = args.config if Path(args.config).exists() else None
-    server, token = make_server(load_config(args), path, args.port)
-    port = server.server_address[1]
-    print(f"Trawler web app: http://127.0.0.1:{port}/#token={token}", flush=True)
-    print("Open this address in a browser on this computer. Do not share it: the token gives access.")
-    print("On a Raspberry Pi, use an SSH tunnel: ssh -L 8765:127.0.0.1:8765 user@pi  (stop with Ctrl+C)", flush=True)
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        server.server_close()
+    import sqlite3
+    from datetime import datetime, timezone
+    src = paths.data("trawler.db")
+    if not src.exists():
+        sys.exit(f"no store: {src}")
+    out = Path(args.out) if args.out else paths.data("backups") / (
+        "trawler-" + datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S") + ".db")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    a, b = sqlite3.connect(src, timeout=60), sqlite3.connect(out)
+    with b:
+        a.backup(b)       # a consistent copy while the service runs
+    a.close()
+    b.close()
+    keep = sorted(out.parent.glob("trawler-*.db"))
+    if not args.out and args.keep > 0:
+        for old in keep[:-args.keep]:
+            old.unlink()
+    print(f"written {out} ({out.stat().st_size / 2 ** 20:.1f} MB)")
+
+
+def cmd_restore(args) -> None:
+    load_config(args)
+    import shutil
+    import sqlite3
+    src = Path(args.file)
+    db = sqlite3.connect(f"file:{src.as_posix()}?mode=ro", uri=True)
+    ok = db.execute("PRAGMA integrity_check").fetchone()[0]
+    db.close()
+    if ok != "ok":
+        sys.exit(f"{src} is damaged: {ok}")
+    dst = paths.data("trawler.db")
+    lock = paths.data("trawler.lock")
+    if lock.exists():
+        sys.exit("a cycle runs (trawler.lock): stop the service first (sudo systemctl stop trawler)")
+    if dst.exists():
+        keep = dst.with_suffix(".db.before-restore")
+        shutil.copy2(dst, keep)
+        print(f"the current store is kept as {keep}")
+    for extra in (dst.with_suffix(".db-wal"), dst.with_suffix(".db-shm")):
+        extra.unlink(missing_ok=True)
+    shutil.copy2(src, dst)
+    print(f"restored {dst} from {src}")
 
 
 def cmd_pack(args) -> None:
@@ -272,7 +271,6 @@ def cmd_pack(args) -> None:
                                    args.language or args.name_or_code, Path(args.out))
         print(f"written {folder.as_posix()}/pack.yaml and {folder.as_posix()}/brands.yaml")
         print(f"Fill the TODO places (guide: docs/packs.md), then: trawler pack check {folder.as_posix()}")
-        print(f"Use it with 'pack: {folder.as_posix()}' in trawler.yaml.")
         return
     r = packtool.check(args.name_or_code or "hu")
     for k, v in r.facts.items():
@@ -289,26 +287,21 @@ def cmd_pack(args) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     argv = sys.argv[1:] if argv is None else argv
-    if argv[:1] == ["classifier"]:   # its own arguments
-        from .classifier.__main__ import main as classifier_main
-        rest = argv[1:]
-        cfg_path = "trawler.yaml"
-        if "--config" in rest:
-            i = rest.index("--config")
-            cfg_path = rest[i + 1]
-            rest = rest[:i] + rest[i + 2:]
-        load_config(argparse.Namespace(config=cfg_path))
-        return classifier_main(rest)
-
-    ap = argparse.ArgumentParser(prog="trawler", description="A localized phishing and scam radar.")
+    ap = argparse.ArgumentParser(prog="trawler", description="A localized scam, phishing and gambling radar.")
     ap.add_argument("--version", action="version", version=f"trawler {__version__}")
     ap.add_argument("--config", default="trawler.yaml", help="the config file (default trawler.yaml)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("init", help="write a config file")
     i.add_argument("--pack", default="hu")
-    i.add_argument("--profile", default="learning", choices=config.PROFILES)
-    r = sub.add_parser("run", help="the service")
-    r.add_argument("--once", action="store_true", help="one cycle, then stop")
+    i.add_argument("--source", default="urlscan", choices=("urlscan", "offline"))
+    i.add_argument("--data-dir", default="data")
+    i.add_argument("--models-dir", default="models")
+    s = sub.add_parser("serve", help="the service: the worker and the web app")
+    s.add_argument("--host", help="default: web.host of the config")
+    s.add_argument("--port", type=int, help="default: web.port of the config")
+    s.add_argument("--no-worker", action="store_true", help="only the web app (no cycles)")
+    r = sub.add_parser("run", help="one cycle without the web app")
+    r.add_argument("--once", action="store_true", help="(always one cycle; kept for old scripts)")
     b = sub.add_parser("backfill", help="the pipeline on random past windows")
     b.add_argument("--days", type=int, default=85)
     b.add_argument("--minutes", type=int, default=60)
@@ -316,41 +309,40 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--start", help="a fixed period in place of --days: first time, UTC (2026-11-23T02:00:00Z)")
     b.add_argument("--end", help="a fixed period: end time, UTC, not included")
     b.add_argument("--seed", type=int, default=1)
-    b.add_argument("--target", type=int, default=3000, help="stop at this many labels")
+    b.add_argument("--target", type=int, default=3000, help="stop at this many pages")
     b.add_argument("--once", action="store_true")
     sub.add_parser("status", help="the store")
+    im = sub.add_parser("import", help="data of older Trawler stores")
+    im.add_argument("what", choices=("pages", "kit-refs", "kit-refs-file"))
+    im.add_argument("files", nargs="+")
+    im.add_argument("--replay", help="pages: also write the recorded LLM verdicts to this JSON-lines file")
+    im.add_argument("--limit", type=int)
+    e = sub.add_parser("export", help="harmful sites, human reviews or kit references")
+    e.add_argument("what", choices=("sites", "reviews", "kit-refs"))
+    e.add_argument("--format", choices=("csv", "json"), default="csv")
+    e.add_argument("--out", help="a file (default: standard output)")
+    e.add_argument("--decided-by", action="append", choices=("human", "llm", "kit", "hybrid"))
+    e.add_argument("--include-holdout", action="store_true", help="reviews: also the research holdout window")
+    m = sub.add_parser("model", help="the hybrid model artifact")
+    m.add_argument("action", choices=("check", "self-test", "benchmark"))
+    m.add_argument("--variant", choices=("fp32", "int8"))
+    m.add_argument("--threads", type=int)
+    m.add_argument("--pages", type=int, default=50, help="benchmark: pages from the store (or synthetic pages)")
+    bk = sub.add_parser("backup", help="a consistent copy of the store")
+    bk.add_argument("--out")
+    bk.add_argument("--keep", type=int, default=14, help="keep this many automatic backups")
+    rs = sub.add_parser("restore", help="replace the store with a backup (stop the service first)")
+    rs.add_argument("file")
     pk = sub.add_parser("pack", help="the country packs")
     pk.add_argument("action", choices=("list", "new", "check"))
     pk.add_argument("name_or_code", nargs="?", help="new: the country code; check: a pack name or folder")
     pk.add_argument("--name", help="new: the country name")
     pk.add_argument("--language", help="new: the ISO 639-1 code of the main language")
     pk.add_argument("--out", default="packs", help="new: the parent folder (default packs)")
-    wb = sub.add_parser("web", help="the local web app: dashboard, review, settings")
-    wb.add_argument("--port", type=int, default=8765)
-    e = sub.add_parser("export", help="the found sites")
-    e.add_argument("--format", choices=("csv", "json"), default="csv")
-    e.add_argument("--out", help="a file (default: standard output)")
-    e.add_argument("--category", action="append", help="only this category (more than once is possible)")
-    rv = sub.add_parser("review", help="the human review")
-    rv.add_argument("action", choices=("pack", "serve", "import"))
-    rv.add_argument("file", nargs="?", help="serve: the package; import: the verdicts file")
-    rv.add_argument("--db", action="append", help="a store (default: the store of the data folder)")
-    rv.add_argument("--out", default=str(paths.data("review.zip")))
-    rv.add_argument("--unsure", type=int, default=30)
-    rv.add_argument("--benign", type=int, default=20)
-    rv.add_argument("--seed", type=int, default=1)
-    rv.add_argument("--port", type=int, default=8765)
-    t = sub.add_parser("train", help="train a new model from the labels")
-    t.add_argument("--name", help="the model name (default: pack and time)")
-    t.add_argument("--prior", help="a store model whose scores are inputs (default: the prior of the state)")
-    t.add_argument("--no-candidate", action="store_true", help="do not start the shadow test")
-    m = sub.add_parser("model", help="the model store and the local models")
-    m.add_argument("action", choices=("list", "pull", "use", "promote", "compare", "info"))
-    m.add_argument("name", nargs="?")
-    sub.add_parser("classifier", help="measure the classifier (trawler classifier --help)")
     args = ap.parse_args(argv)
-    {"init": cmd_init, "run": cmd_run, "backfill": cmd_backfill, "status": cmd_status, "export": cmd_export,
-     "review": cmd_review, "train": cmd_train, "model": cmd_model, "web": cmd_web, "pack": cmd_pack}[args.cmd](args)
+    {"init": cmd_init, "serve": cmd_serve, "run": cmd_run, "backfill": cmd_backfill, "status": cmd_status,
+     "import": cmd_import, "export": cmd_export, "model": cmd_model, "backup": cmd_backup, "restore": cmd_restore,
+     "pack": cmd_pack}[args.cmd](args)
 
 
 if __name__ == "__main__":

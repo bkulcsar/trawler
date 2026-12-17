@@ -94,7 +94,7 @@ def _age(row: dict) -> float | None:
 
 
 def run_filter(db: sqlite3.Connection, pack: Pack, snapshot_of, old_days: int = OLD_DAYS,
-               use_tranco: bool = True, filter_rate: float = 0.0) -> dict:
+               use_tranco: bool = True, filter_rate: float = 0.0, limit: int = 2000) -> dict:
     """Filter the new sites. `snapshot_of(row)` gives the Snapshot of the scan (or None): the
     source adapter downloads it once. The snapshot of each page that passes is saved, and of the
     filter sample (`filter_rate` of the old pages that the filter removes): the LLM reads these."""
@@ -102,7 +102,8 @@ def run_filter(db: sqlite3.Connection, pack: Pack, snapshot_of, old_days: int = 
     from .llm import sampled
     f = Filter(pack)
     stats = {"legitimate": 0, "old_no_risk": 0, "pending": 0, "no_evidence": 0}
-    rows = [dict(r) for r in db.execute("SELECT * FROM sites WHERE state = 'new'")]
+    rows = [dict(r) for r in db.execute("SELECT * FROM sites WHERE state = 'new' ORDER BY first_scan LIMIT ?",
+                                        (limit,))]
     for row in rows:
         host = row["hostname"]
         match = f.matcher.match(host)
@@ -131,6 +132,15 @@ def run_filter(db: sqlite3.Connection, pack: Pack, snapshot_of, old_days: int = 
             "tranco_rank = ?, updated_at = ? WHERE hostname = ?",
             (state, reason, registered, int(match.shared_host), row.get("tranco_rank") or "", now(), host),
         )
-    db.commit()
-    log.info("filter: %s", stats)
+        if state == "filtered":
+            db.execute("UPDATE sites SET final_class = 'legit', final_source = 'filter', category = '', "
+                       "verified_at = ? WHERE hostname = ? AND COALESCE(final_source, '') != 'human'", (now(), host))
+            store.event(db, host, row.get("uuid"), "filter", "ok", f"removed: {reason}")
+        else:
+            store.event(db, host, row.get("uuid"), "filter", "ok",
+                        f"passed: {reason or 'no risk sign, not old'}" + ("" if snap is not None else
+                                                                            "; no saved page"))
+        db.commit()   # each page in its own transaction: a stop loses at most one page of work
+    if rows:
+        log.info("filter: %s", stats)
     return stats

@@ -1,17 +1,24 @@
 [project]
 name = "phish-trawler"
-version = "0.1.0"
-description = "Trawler: a localized phishing and scam radar with a cheap-first funnel and an LLM last"
+version = "0.2.0"
+description = "Trawler: a self-hosted scam, phishing and illegal gambling radar with a local hybrid classifier and an LLM last"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 readme = "README.md"
 requires-python = ">=3.12"
+# The classifier artifact (data/models/hybrid-hu-2026-12) was built and verified with the exact
+# versions of scikit-learn, skops and numpy below: keep them pinned (requirements-pi.txt pins all).
 dependencies = [
     "pyyaml>=6",
     "tldextract>=5.1",
     "rapidfuzz>=3",
-    "dnspython>=2",
     "anthropic>=2",
+    "numpy==2.5.5",
+    "scipy>=1.14",
+    "scikit-learn==1.9.1",
+    "skops==0.16.0",
+    "onnxruntime==1.32.0",
+    "tokenizers==0.23.3",
 ]
 
 [project.scripts]
@@ -25,11 +32,11 @@ build-backend = "setuptools.build_meta"
 include = ["trawler*"]
 
 [tool.setuptools.package-data]
-trawler = ["packs/*/*.yaml", "review.html", "web.html", "model_index.json"]
+trawler = ["packs/*/*.yaml", "web/static/*"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-ml = ["scikit-learn>=1.5", "skops>=0.10"]   # the classifier: training and the model files
+system = ["psutil>=5"]   # resource readings on systems without /proc (the Pi does not need it)
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,122 +1,136 @@
-"""Tests of the web app: the settings overlay, the pause, and the server security and API."""
+"""Tests of the web app: login, sessions, cross-site protection, the API and no secrets in answers."""
 
+import http.client
 import json
 import threading
-import urllib.error
-import urllib.request
+from http.server import ThreadingHTTPServer
 
 import pytest
-import yaml
 
-from trawler import config, paths, pipeline, settings, store, web
+from trawler import config, paths, store
+from trawler.web import server
+
+PASSWORD = "correct horse battery"
+SECRET = "sk-test-not-a-real-key-123"
 
 
-@pytest.fixture
-def data_dir(tmp_path):
+@pytest.fixture()
+def web(tmp_path, monkeypatch):
     before = paths.DATA
     paths.set_data(tmp_path / "data")
-    yield tmp_path / "data"
+    monkeypatch.setenv("TRAWLER_WEB_PASSWORD", PASSWORD)
+    monkeypatch.setenv("URLSCAN_API_KEY", SECRET)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", SECRET)
+    cfg = config.load(overrides={"data_dir": str(tmp_path / "data"), "source": {"type": "offline"}})
+    db = store.connect(paths.data("trawler.db"))
+    db.execute("INSERT INTO sites (hostname, uuid, state, final_class, final_source, category, first_scan, title) "
+               "VALUES ('bad.example', 'u1', 'done', 'scam', 'hybrid', '', '2026-11-30T10:00:00Z', '<script>x</script>')")
+    db.execute("INSERT INTO classifications (uuid, hostname, model, variant, p_legit, p_casino, p_scam, top, "
+               "local_class, route, reason, at) VALUES ('u1', 'bad.example', 'm', 'fp32', 0.001, 0.001, 0.998, 0.998, "
+               "'scam', 'local', 'confident', '2026-11-30T10:00:01Z')")
+    db.commit()
+    db.close()
+    app = server.App(cfg, None, worker=None)
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(app))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield httpd.server_address[1], app
+    httpd.shutdown()
+    httpd.server_close()
     paths.set_data(before)
 
 
-def test_settings_overlay_checks_and_logs(data_dir, tmp_path):
-    cfg_file = tmp_path / "trawler.yaml"
-    cfg_file.write_text(yaml.safe_dump({"profile": "learning", "classifier": {"mode": "shadow"}}), encoding="utf-8")
-    assert settings.effective(cfg_file).classifier.mode == "shadow"
-    settings.change(cfg_file, {"classifier.mode": "active", "audit.dropped": 0.1, "paused": True})
-    c = settings.effective(cfg_file)
-    assert c.classifier.mode == "active" and c.audit.dropped == 0.1 and settings.paused()
-    assert c.kits.mode == "active"                                # the rest of the file and profile stays
-    for bad, msg in (({"llm.layers": []}, "cannot be changed"), ({"kits.mode": "on"}, "not one of"),
-                     ({"audit.casino": 5}, "between"), ({"paused": "yes"}, "true or false"),
-                     ({"profile": "production", "training.mode": "candidate"}, "needs store.snapshots")):   # production + candidate training
-        with pytest.raises(settings.SettingsError, match=msg):
-            settings.change(cfg_file, bad)
-    settings.change(cfg_file, {"classifier.mode": None})            # reset: the value of the file again
-    assert settings.effective(cfg_file).classifier.mode == "shadow"
-    log = settings.history()
-    assert log[0]["setting"] == "classifier.mode" and log[0]["new"] is None and len(log) == 4
+def call(port, method, path, body=None, cookie=None, headers=None):
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    h = {"Content-Type": "application/json", **(headers or {})}
+    if cookie:
+        h["Cookie"] = cookie
+    c.request(method, path, body=json.dumps(body) if body is not None else None, headers=h)
+    r = c.getresponse()
+    data = r.read()
+    c.close()
+    return r.status, dict(r.getheaders()), data
 
 
-def test_a_paused_service_runs_no_cycle(data_dir, monkeypatch):
-    settings.change(None, {"paused": True})
-    monkeypatch.setattr(pipeline, "Pipeline", lambda cfg: pytest.fail("no cycle while paused"))
-    pipeline.run(config.load(overrides={"data_dir": str(data_dir)}), once=True, config_path=None)
+def login(port):
+    st, h, _ = call(port, "POST", "/api/login", {"password": PASSWORD}, headers={"X-Trawler": "1"})
+    assert st == 200
+    cookie = h["Set-Cookie"].split(";")[0]
+    assert "HttpOnly" in h["Set-Cookie"] and "SameSite=Strict" in h["Set-Cookie"]
+    return cookie
 
 
-def demo_store(data_dir):
-    db = store.connect(data_dir / "trawler.db")
-    db.execute("INSERT INTO runs (started, finished, found, new_sites, cost_usd) VALUES "
-               "(strftime('%Y-%m-%dT%H:%M:%SZ','now'), strftime('%Y-%m-%dT%H:%M:%SZ','now'), 20, 18, 0.05)")
-    for i, (host, cat) in enumerate((("posta-csomag.example", "phishing"), ("gumi.example", "benign"))):
-        db.execute("INSERT INTO sites (hostname, uuid, state, discovered_at, language, url, title) VALUES "
-                   "(?, ?, ?, strftime('%Y-%m-%dT%H:%M:%SZ','now'), 'hu', ?, ?)",
-                   (host, f"demo-uuid-{i}", "scam" if cat == "phishing" else "benign", f"https://{host}/", "<b>x</b>"))
-        db.execute("INSERT INTO labels (uuid, hostname, category, confidence, source, depth, total, labelled_at) "
-                   "VALUES (?, ?, ?, 'high', 'sonnet', 2, 2, strftime('%Y-%m-%dT%H:%M:%SZ','now'))", (f"demo-uuid-{i}", host, cat))
-        db.execute("INSERT INTO verdicts (hostname, level, cost_usd, at) VALUES (?, 1, 0.01, strftime('%Y-%m-%dT%H:%M:%SZ','now'))", (host,))
-        db.execute("INSERT INTO snapshots (uuid, hostname, screenshot) VALUES (?, ?, ?)",
-                   (f"demo-uuid-{i}", host, "data/shots/demo-uuid-0.png" if i == 0 else "../../outside.png"))
-    db.commit()
-    (data_dir / "shots").mkdir()
-    (data_dir / "shots" / "demo-uuid-0.png").write_bytes(b"\x89PNG-demo")
-    (data_dir.parent / "outside.png").write_bytes(b"secret")
-    db.close()
+def test_static_files_have_a_strict_policy(web):
+    port, _ = web
+    st, h, body = call(port, "GET", "/")
+    assert st == 200 and b"app.js" in body
+    csp = h["Content-Security-Policy"]
+    assert "script-src 'self'" in csp and "default-src 'none'" in csp and "frame-ancestors 'none'" in csp
+    assert h["X-Content-Type-Options"] == "nosniff"
+    st, _, _ = call(port, "GET", "/../trawler.db")
+    assert st == 404
 
 
-def call(base, path, token=None, body=None, headers=None):
-    h = dict(headers or {})
-    if token:
-        h["X-Trawler-Token"] = token
-    if body is not None:
-        h["Content-Type"] = "application/json"
-    req = urllib.request.Request(base + path, data=json.dumps(body).encode() if body is not None else None, headers=h)
-    try:
-        with urllib.request.urlopen(req, timeout=10) as r:
-            return r.status, r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.read()
+def test_the_api_needs_a_login(web):
+    port, _ = web
+    assert call(port, "GET", "/api/overview")[0] == 401
+    assert json.loads(call(port, "GET", "/api/session")[2])["authenticated"] is False
+    assert call(port, "POST", "/api/login", {"password": "wrong"}, headers={"X-Trawler": "1"})[0] == 401
+    cookie = login(port)
+    assert call(port, "GET", "/api/overview?days=30", cookie=cookie)[0] == 200
+    assert call(port, "GET", "/api/overview", cookie="trawler_session=forged")[0] == 401
+    call(port, "POST", "/api/logout", {}, cookie=cookie, headers={"X-Trawler": "1"})
+    assert call(port, "GET", "/api/overview", cookie=cookie)[0] == 401
 
 
-def test_web_server_security_and_api(data_dir):
-    data_dir.mkdir(parents=True)
-    demo_store(data_dir)
-    cfg = config.load(overrides={"data_dir": str(data_dir)})
-    server, token = web.make_server(cfg, None, port=0)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = f"http://127.0.0.1:{server.server_address[1]}"
-    try:
-        code, page = call(base, "/")
-        assert code == 200 and b"textContent" in page                       # the page needs no token
-        assert call(base, "/api/overview")[0] == 401                          # the data needs the token
-        assert call(base, "/api/overview", "wrong")[0] == 401
-        assert call(base, "/api/overview", token, headers={"Host": "evil.example"})[0] == 403
-        code, body = call(base, "/api/overview", token)
-        o = json.loads(body)
-        assert code == 200 and o["today"]["found"] == 20 and o["data"]["labels"]["scam"] == 1
-        assert [x["hostname"] for x in o["recent"]] == ["posta-csomag.example"]
-        assert any("human review" in w for w in o["warnings"])
-        # Screenshots: with the token as a parameter, and never a file outside the data folder.
-        assert call(base, f"/shot/demo-uuid-0.png?t={token}") == (200, b"\x89PNG-demo")
-        assert call(base, "/shot/demo-uuid-0.png")[0] == 401
-        assert call(base, f"/shot/demo-uuid-1.png?t={token}")[0] == 404
-        # Review and verdicts
-        code, body = call(base, "/api/review", token)
-        assert code == 200 and "verdicts" in json.loads(body)
-        assert call(base, "/api/verdict", token, {"uuid": "demo-uuid-0", "verdict": "lookalike", "note": "copy"})[0] == 200
-        assert call(base, "/api/verdict", token, {"uuid": "demo-uuid-0", "verdict": "drop table"})[0] == 400
-        assert call(base, "/api/verdict", token, {"uuid": "nope", "verdict": "benign"})[0] == 404
-        assert call(base, "/api/verdict", token, {"uuid": "demo-uuid-0", "verdict": "benign"},
-                    headers={"Origin": "https://evil.example"})[0] == 403
-        db = store.connect(data_dir / "trawler.db")
-        assert tuple(db.execute("SELECT human_verdict, human_note FROM labels WHERE uuid = 'demo-uuid-0'").fetchone()) == ("lookalike", "copy")
-        db.close()
-        # Settings and models
-        assert call(base, "/api/settings", token, {"changes": {"kits.mode": "shadow"}})[0] == 200
-        assert settings.load() == {"kits.mode": "shadow"}
-        assert call(base, "/api/settings", token, {"changes": {"llm.layers": []}})[0] == 400
-        assert call(base, "/api/model/promote", token, {})[0] == 400       # no candidate
-        assert call(base, "/api/settings", None, {"changes": {"paused": True}})[0] == 403
-    finally:
-        server.shutdown()
-        server.server_close()
+def test_wrong_passwords_are_limited(web):
+    port, _ = web
+    for _ in range(server.LOGIN_MAX):
+        call(port, "POST", "/api/login", {"password": "x"}, headers={"X-Trawler": "1"})
+    st, _, _ = call(port, "POST", "/api/login", {"password": PASSWORD}, headers={"X-Trawler": "1"})
+    assert st == 429
+
+
+def test_cross_site_posts_are_refused(web):
+    port, _ = web
+    cookie = login(port)
+    body = {"hostname": "bad.example", "category": "benign"}
+    assert call(port, "POST", "/api/review", body, cookie=cookie)[0] == 403                     # no X-Trawler header
+    assert call(port, "POST", "/api/review", body, cookie=cookie,
+                headers={"X-Trawler": "1", "Origin": "http://evil.example"})[0] == 403
+    st, _, data = call(port, "POST", "/api/review", body, cookie=cookie,
+                       headers={"X-Trawler": "1", "Origin": f"http://127.0.0.1:{port}"})
+    assert st == 200 and json.loads(data)["final_class"] == "legit"
+
+
+def test_site_detail_review_and_no_secrets(web):
+    port, _ = web
+    cookie = login(port)
+    st, _, data = call(port, "GET", "/api/site/bad.example", cookie=cookie)
+    d = json.loads(data)
+    assert st == 200 and d["classification"]["route"] == "local"
+    assert d["site"]["title"] == "<script>x</script>"          # data only: the browser sets it as text
+    assert call(port, "GET", "/api/site/..%2F..%2Fetc", cookie=cookie)[0] in (400, 404)
+    assert call(port, "GET", "/api/site/bad.example/screenshot", cookie=cookie)[0] == 404
+    st, _, _ = call(port, "POST", "/api/review", {"hostname": "bad.example", "category": "nonsense"}, cookie=cookie,
+                    headers={"X-Trawler": "1"})
+    assert st == 400
+    for path in ("/api/system", "/api/overview", "/api/sites", "/api/reviews", "/api/campaigns"):
+        st, _, data = call(port, "GET", path, cookie=cookie)
+        assert st == 200, path
+        assert SECRET.encode() not in data and PASSWORD.encode() not in data, path
+
+
+def test_settings_and_controls(web):
+    port, _ = web
+    cookie = login(port)
+    hdr = {"X-Trawler": "1"}
+    st, _, data = call(port, "POST", "/api/settings", {"changes": {"llm.daily_budget_usd": 0.25}}, cookie=cookie, headers=hdr)
+    assert st == 200 and json.loads(data)["overlay"]["llm.daily_budget_usd"] == 0.25
+    st, _, data = call(port, "POST", "/api/settings", {"changes": {"source.api_key_env": "X"}}, cookie=cookie, headers=hdr)
+    assert st == 400
+    st, _, data = call(port, "POST", "/api/control", {"action": "pause"}, cookie=cookie, headers=hdr)
+    assert st == 200 and json.loads(data)["ok"]
+    sysinfo = json.loads(call(port, "GET", "/api/system", cookie=cookie)[2])
+    assert sysinfo["health"]["worker"]["mode"].startswith("web only") and sysinfo["settings"]["overlay"]["paused"] is True
+    st, _, data = call(port, "POST", "/api/control", {"action": "retry_failed"}, cookie=cookie, headers=hdr)
+    assert st == 200 and json.loads(data)["ok"]

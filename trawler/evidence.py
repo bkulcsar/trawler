@@ -288,9 +288,12 @@ def parse_page(html: str, own_host: str, timeout: float = PARSE_TIMEOUT_S) -> tu
     """The page fields (text, inputs, form_hosts, description, link_hosts), or None if the
     parse needs more than `timeout` seconds. The time limit needs fork (Linux, the Pi): on
     Windows the parse runs in this process, with no limit."""
-    if "fork" not in multiprocessing.get_all_start_methods():
+    methods = multiprocessing.get_all_start_methods()
+    if "fork" not in methods:
         return _page_fields(html, own_host)
-    return call_with_limit(_page_fields, (html, own_host), timeout, "fork")
+    # forkserver: the children come from a small clean process, not from the service with its
+    # threads and its loaded models (a fork of a process with threads can deadlock).
+    return call_with_limit(_page_fields, (html, own_host), timeout, "forkserver" if "forkserver" in methods else "fork")
 
 
 def proxied_origin(hostname: str) -> str:

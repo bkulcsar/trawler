@@ -1,10 +1,11 @@
 """Settings that the web app can change: an overlay over trawler.yaml, with a change log.
 
-Only safe settings are here: the profile, the modes of the free stages, the training mode, the
-audit rates, the daily LLM budget, and pause. API keys, sources, providers and model files are
-not: a person who gets into the web app must not be able to steal a key or redirect Trawler.
+Only safe settings are here: pause, the collection rate, the LLM switch and its limits, the audit
+sample, the hybrid threads and variant. API keys, sources, providers, prices and model folders are
+not: a person who gets into the web app must not be able to steal a key, redirect Trawler, or
+raise the cost without a limit.
 
-The overlay is data/settings.json. The service reads it at the start of each cycle, so a change
+The overlay is data/settings.json. The worker reads it at the start of each cycle, so a change
 takes effect at the next cycle, never in the middle of one. Each change goes into
 data/settings-log.jsonl: when, which setting, the old and the new value.
 """
@@ -20,14 +21,18 @@ from . import config, paths
 
 # setting -> (kind, allowed values or (low, high))
 SAFE: dict[str, tuple] = {
-    "profile": ("choice", config.PROFILES),
-    "kits.mode": ("choice", config.MODES),
-    "classifier.mode": ("choice", config.MODES),
-    "training.mode": ("choice", ("manual", "candidate", "automatic")),
-    "audit.dropped": ("number", (0.0, 1.0)),
-    "audit.casino": ("number", (0.0, 1.0)),
-    "llm.daily_budget_usd": ("number", (0.0, 1000.0)),
     "paused": ("bool", None),
+    "source.searches_per_day": ("number", (1, 1000)),
+    "source.every_minutes": ("number", (5, 1440)),
+    "kits.enabled": ("bool", None),
+    "hybrid.variant": ("choice", ("fp32", "int8")),
+    "hybrid.threads": ("number", (1, 4)),
+    "audit.local_sample": ("number", (0.0, 1.0)),
+    "filter.llm_sample": ("number", (0.0, 1.0)),
+    "llm.enabled": ("bool", None),
+    "llm.daily_budget_usd": ("number", (0.0, 100.0)),
+    "llm.monthly_budget_usd": ("number", (0.0, 1000.0)),
+    "llm.max_pages_per_cycle": ("number", (1, 1000)),
 }
 
 
@@ -95,6 +100,10 @@ def _check(key: str, value):
     low, high = allowed
     if not low <= float(value) <= high:
         raise SettingsError(f"{key}: must be between {low} and {high}")
+    if isinstance(low, int) and isinstance(high, int):
+        if float(value) != int(value):
+            raise SettingsError(f"{key}: must be a whole number")
+        return int(value)
     return float(value)
 
 

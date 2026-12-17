@@ -10,6 +10,7 @@ from .verdict import CATEGORIES, HARMFUL, SCHEMA, Result, Verdict
 BUILT_IN = {
     "anthropic": "trawler.llm.anthropic_llm:AnthropicLLM",
     "openai-compatible": "trawler.llm.openai_compat:OpenAICompatibleLLM",
+    "replay": "trawler.llm.replay:ReplayLLM",
 }
 
 

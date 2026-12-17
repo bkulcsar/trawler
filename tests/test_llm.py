@@ -63,7 +63,7 @@ def answer(content=GOOD, finish="stop", refusal=None, cached=0):
 
 
 def test_openai_compatible_adapter(monkeypatch):
-    with pytest.raises(SystemExit):        # a key must not go over plain HTTP to another computer
+    with pytest.raises(ValueError):        # a key must not go over plain HTTP to another computer
         OpenAICompatibleLLM("m", base_url="http://llm.example/v1", api_key="k")
     lan = OpenAICompatibleLLM("m", base_url="http://192.168.1.20:8080/v1", api_key_env="")   # no key: permitted
     assert lan.key is None
@@ -107,7 +107,7 @@ def test_a_local_model_server(monkeypatch):
                                timeout_s=600, extra={"temperature": 0, "chat_template_kwargs": {"enable_thinking": False}})
     b = qwen.body(req())
     assert b["temperature"] == 0 and b["chat_template_kwargs"] == {"enable_thinking": False} and b["model"] == "qwen-27b-q4"
-    with pytest.raises(SystemExit):
+    with pytest.raises(ValueError):
         OpenAICompatibleLLM("m", base_url="http://localhost:1/v1", extra={"model": "other"})
     # A thinking model writes its reasoning first: it is removed before the JSON.
     monkeypatch.setattr(qwen, "_post", lambda body: (200, answer(content="<think>the domain is new</think>\n" + GOOD), ""))

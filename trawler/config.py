@@ -1,15 +1,11 @@
-"""The config file (trawler.yaml): the settings of each stage of the funnel.
+"""The config file (trawler.yaml): the settings of each part of the application.
 
-Order: the defaults below, then the defaults of the profile, then your file. A key that the file
-does not know stops the program, so that a typing error does not change nothing without a sign.
+Order: the defaults below, then your file, then the safe settings of the web app
+(data/settings.json, see trawler.settings). A key that the file does not know stops the program,
+so that a typing error is never ignored without a sign.
 
-Profiles:
-  bootstrap   no model yet: the LLM reads every page after the filter; the kit memory and the
-              classifier only watch (shadow). All evidence is saved for the first training.
-  production  a good model, only the scam list: kits and classifier decide, no audit, no
-              training. The cheapest; the quality is not measured.
-  learning    a good model that improves: kits and classifier decide, the LLM checks a sample of
-              their decisions (audit), all evidence is saved, a new model is trained each month.
+API keys and the web password are never in this file. They come from environment variables
+(on the Pi: ~/.config/trawler/env, mode 600).
 """
 
 from __future__ import annotations
@@ -20,101 +16,112 @@ from pathlib import Path
 
 import yaml
 
-PROFILES = ("bootstrap", "production", "learning")
-MODES = ("off", "shadow", "active")
-
 
 @dataclass
 class SourceConfig:
-    type: str = "urlscan"               # a built-in source, or "module.path:ClassName"
+    type: str = "urlscan"               # urlscan | offline (no discovery) | "module.path:ClassName"
     api_key_env: str = "URLSCAN_API_KEY"
     searches_per_day: int = 900         # urlscan.io free plan: 1,000
-    every_minutes: int = 15             # the time between two cycles of the service
-    options: dict = field(default_factory=dict)   # more arguments for the source adapter
+    every_minutes: int = 15             # the time between two cycles
+    options: dict = field(default_factory=dict)
 
 
 @dataclass
-class FilterConfig:                     # S1, free
+class FilterConfig:                     # S1: free rules
     old_days: int = 730                 # an older domain with no risk sign is removed
     use_tranco: bool = True             # a domain in the Tranco top list counts as old
+    llm_sample: float = 0.0             # share of the filtered old pages that the LLM reads (measures S1)
 
 
 @dataclass
-class KitsConfig:                       # S2, free
-    mode: str = "active"                # off | shadow | active
-    references: str = "confirmed"       # confirmed (human + LLM high confidence) | human
+class KitsConfig:                       # S2: copies of confirmed pages
+    enabled: bool = True
+    references: str = "confirmed"       # confirmed (human + deep LLM high confidence) | human
 
 
 @dataclass
-class ClassifierConfig:                 # S3, free
-    mode: str = "active"                # off | shadow | active
-    model: str = ""                     # a model file; "" = no model (the stage cannot decide)
-    max_scam_loss: float = 0.02         # used when the thresholds are chosen in a training
+class HybridConfig:                     # the local classifier of run 14
+    model: str = "hybrid-hu-2026-12"    # a folder in models_dir, or a path
+    variant: str = "fp32"               # fp32 (the frozen model) | int8 (smaller, faster, checked)
+    threads: int = 2                    # ONNX Runtime threads: keep CPU for the other services
+    pages_per_cycle: int = 300          # bounded work in one cycle
 
 
 @dataclass
-class AuditConfig:                      # the LLM checks a sample of the free decisions
-    dropped: float = 0.05               # share of the pages that S2/S3 dropped as legit
-    casino: float = 0.05                # share of the pages that S2/S3 listed as casino
+class AuditConfig:
+    local_sample: float = 0.0           # share of the local decisions that the LLM checks anyway
 
 
 @dataclass
 class LayerConfig:
     """One LLM layer. The layer knows only its provider and the settings of that provider."""
     name: str = ""
-    provider: str = "anthropic"         # anthropic | openai-compatible | "module.path:ClassName"
+    provider: str = "anthropic"         # anthropic | openai-compatible | replay | "module.path:ClassName"
     model: str = ""
     api_key_env: str = "ANTHROPIC_API_KEY"   # "" = no key (for example a local server)
-    batch: bool = True                  # if the provider has batch: half price, results in 1 to 24 hours
-    workers: int = 4                    # parallel requests without batch
+    batch: bool = False                 # Anthropic batch: half price, results in 1 to 24 hours
+    workers: int = 2                    # parallel requests without batch
     sample: float = 0.0                 # share of the pages that the layer before stopped, read anyway
-    options: dict = field(default_factory=dict)   # provider settings: base_url, json, prices, effort, extra
+    options: dict = field(default_factory=dict)   # provider settings: base_url, json, effort, extra, path
 
 
 def _default_layers() -> list[LayerConfig]:
     return [LayerConfig(name="haiku", model="claude-haiku-5-5"),
-            LayerConfig(name="sonnet", model="claude-sonnet-5-5", sample=0.10)]
+            LayerConfig(name="sonnet", model="claude-sonnet-5-5")]
 
 
 @dataclass
 class LLMConfig:
-    """The LLM layers. Layer 1 reads each page that the free stages send. A page goes to the next
-    layer only if the verdict of this layer is in pass_on. The final label is the verdict of the
-    deepest layer that read the page."""
+    """The LLM reads only the pages that the hybrid refers (and the optional samples). Layer 1 reads
+    each referred page; the next layer reads a page only if the verdict is in pass_on."""
+    enabled: bool = True
     layers: list[LayerConfig] = field(default_factory=_default_layers)
     pass_on: list[str] = field(default_factory=lambda: ["harmful", "unsure"])   # harmful | unsure
-    stop_on_sure_casino: bool = True    # a casino verdict with high confidence goes no deeper...
-    casino_sample: float = 0.10         # ... except this share (measures the casino verdicts)
-    daily_budget_usd: float = 1.0
-    filter_sample: float = 0.05         # share of the filtered pages that the LLM reads (measures S1)
-    screenshots: bool = True
+    stop_on_sure_casino: bool = True    # a sure casino verdict of layer 1 goes no deeper
+    casino_sample: float = 0.0          # ... except this share
+    daily_budget_usd: float = 1.0       # the LLM step stops for the day at this cost
+    monthly_budget_usd: float = 15.0    # and for the month at this cost
+    max_pages_per_cycle: int = 100      # new pages sent to the LLM in one cycle
+    max_attempts: int = 5               # after this many failed requests a page waits for a person
+    credit_pause_minutes: int = 60      # after a credit or authentication error: no request for this time
+    screenshots: bool = True            # save the screenshot of each page that the LLM reads
+    prices: dict = field(default_factory=dict)   # model -> [input, output, cache read, cache write] USD / 1M tokens
 
 
 @dataclass
 class StoreConfig:
-    snapshots: str = "all"              # all | scams | none: whose evidence is saved
-    keep_raw_days: int = 365            # saved pages and screenshots; training rows stay forever
+    snapshots: str = "all"              # all | harmful | none: whose saved page stays after the verdict
+    keep_raw_days: int = 180            # saved pages and screenshots of legitimate pages
+    keep_events_days: int = 90          # the processing history
 
 
 @dataclass
-class TrainingConfig:
-    mode: str = "candidate"             # manual | candidate | automatic
-    every_days: int = 30
+class WebConfig:
+    host: str = "0.0.0.0"               # 0.0.0.0 = the local network; 127.0.0.1 = this computer only
+    port: int = 8765
+    password_env: str = "TRAWLER_WEB_PASSWORD"
+    session_hours: int = 12
+
+
+@dataclass
+class ResearchConfig:
+    holdout_start: str = "2026-12-08T00:00:00Z"   # pages scanned at or after this time are in the holdout window
 
 
 @dataclass
 class Config:
     pack: str = "hu"                    # a built-in pack, or a folder with pack.yaml
     data_dir: str = "data"
-    profile: str = "learning"
+    models_dir: str = "models"          # artifact folders; a relative path is under data_dir
     source: SourceConfig = field(default_factory=SourceConfig)
     filter: FilterConfig = field(default_factory=FilterConfig)
     kits: KitsConfig = field(default_factory=KitsConfig)
-    classifier: ClassifierConfig = field(default_factory=ClassifierConfig)
+    hybrid: HybridConfig = field(default_factory=HybridConfig)
     audit: AuditConfig = field(default_factory=AuditConfig)
     llm: LLMConfig = field(default_factory=LLMConfig)
     store: StoreConfig = field(default_factory=StoreConfig)
-    training: TrainingConfig = field(default_factory=TrainingConfig)
+    web: WebConfig = field(default_factory=WebConfig)
+    research: ResearchConfig = field(default_factory=ResearchConfig)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -124,18 +131,23 @@ class Config:
         env = (getattr(self, section) if isinstance(section, str) else section).api_key_env
         return (os.environ.get(env, "").strip() or None) if env else None
 
+    def model_folder(self) -> Path:
+        m = Path(self.hybrid.model)
+        if m.is_absolute() or len(m.parts) > 1:
+            return m
+        base = Path(self.models_dir)
+        if not base.is_absolute():
+            base = Path(self.data_dir) / base
+        return base / m
 
-PROFILE_DEFAULTS = {
-    "bootstrap": {"kits": {"mode": "shadow"}, "classifier": {"mode": "shadow"},
-                  "audit": {"dropped": 0.0, "casino": 0.0}, "store": {"snapshots": "all"},
-                  "training": {"mode": "candidate"}},
-    "production": {"kits": {"mode": "active"}, "classifier": {"mode": "active"},
-                   "audit": {"dropped": 0.0, "casino": 0.0}, "store": {"snapshots": "scams"},
-                   "training": {"mode": "manual"}},
-    "learning": {"kits": {"mode": "active"}, "classifier": {"mode": "active"},
-                 "audit": {"dropped": 0.05, "casino": 0.05}, "store": {"snapshots": "all"},
-                 "training": {"mode": "candidate"}},
-}
+    def public(self) -> dict:
+        """The config without secrets, for the web app: the names of the environment variables
+        are shown, never their values."""
+        d = self.to_dict()
+        for layer in d["llm"]["layers"]:
+            layer["options"] = {k: v for k, v in layer["options"].items() if "key" not in k.lower()}
+        d["source"]["options"] = {k: v for k, v in d["source"]["options"].items() if "key" not in k.lower()}
+        return d
 
 
 class ConfigError(ValueError):
@@ -186,12 +198,9 @@ def _check(c: Config) -> None:
         if value not in allowed:
             raise ConfigError(f"{where}: {value!r} is not one of {', '.join(allowed)}")
 
-    one_of(c.profile, PROFILES, "profile")
-    one_of(c.kits.mode, MODES, "kits.mode")
-    one_of(c.classifier.mode, MODES, "classifier.mode")
     one_of(c.kits.references, ("confirmed", "human"), "kits.references")
-    one_of(c.store.snapshots, ("all", "scams", "none"), "store.snapshots")
-    one_of(c.training.mode, ("manual", "candidate", "automatic"), "training.mode")
+    one_of(c.store.snapshots, ("all", "harmful", "none"), "store.snapshots")
+    one_of(c.hybrid.variant, ("fp32", "int8"), "hybrid.variant")
     names = [layer.name for layer in c.llm.layers]
     if len(set(names)) != len(names) or not all(names):
         raise ConfigError("llm.layers: each layer needs a name, and the names must be different")
@@ -204,21 +213,25 @@ def _check(c: Config) -> None:
             raise ConfigError(f"llm.layers[{i}] ({layer.name}).workers: must be 1 or more")
     for v in c.llm.pass_on:
         one_of(v, ("harmful", "unsure"), "llm.pass_on")
-    for where, v in (("audit.dropped", c.audit.dropped), ("audit.casino", c.audit.casino),
-                     ("llm.casino_sample", c.llm.casino_sample),
-                     ("llm.filter_sample", c.llm.filter_sample), ("classifier.max_scam_loss", c.classifier.max_scam_loss)):
+    for where, v in (("audit.local_sample", c.audit.local_sample), ("llm.casino_sample", c.llm.casino_sample),
+                     ("filter.llm_sample", c.filter.llm_sample)):
         if not 0 <= v <= 1:
             raise ConfigError(f"{where}: must be between 0 and 1")
     for where, v in (("source.searches_per_day", c.source.searches_per_day), ("source.every_minutes", c.source.every_minutes),
                      ("filter.old_days", c.filter.old_days), ("store.keep_raw_days", c.store.keep_raw_days),
-                     ("training.every_days", c.training.every_days)):
+                     ("store.keep_events_days", c.store.keep_events_days), ("hybrid.threads", c.hybrid.threads),
+                     ("hybrid.pages_per_cycle", c.hybrid.pages_per_cycle), ("llm.max_attempts", c.llm.max_attempts),
+                     ("llm.max_pages_per_cycle", c.llm.max_pages_per_cycle), ("web.port", c.web.port),
+                     ("web.session_hours", c.web.session_hours)):
         if v < 1:
             raise ConfigError(f"{where}: must be 1 or more")
-    if c.llm.daily_budget_usd < 0:
-        raise ConfigError("llm.daily_budget_usd: must be 0 or more")
-    # Training needs the evidence of the pages that the LLM labels.
-    if c.store.snapshots != "all" and c.training.mode != "manual":
-        raise ConfigError("training.mode needs store.snapshots: all (a training learns from the saved evidence)")
+    for where, v in (("llm.daily_budget_usd", c.llm.daily_budget_usd), ("llm.monthly_budget_usd", c.llm.monthly_budget_usd),
+                     ("llm.credit_pause_minutes", c.llm.credit_pause_minutes)):
+        if v < 0:
+            raise ConfigError(f"{where}: must be 0 or more")
+    for model, p in c.llm.prices.items():
+        if not (isinstance(p, list) and len(p) == 4 and all(isinstance(x, (int, float)) for x in p)):
+            raise ConfigError(f"llm.prices.{model}: must be a list of 4 numbers (input, output, cache read, cache write)")
 
 
 def _merge(base: dict, extra: dict) -> dict:
@@ -230,7 +243,7 @@ def _merge(base: dict, extra: dict) -> dict:
 
 
 def load(path: str | Path | None = None, overrides: dict | None = None) -> Config:
-    """The config of a file (or the defaults), with the profile defaults applied first."""
+    """The config of a file (or the defaults), with overrides on top."""
     raw = {}
     if path:
         p = Path(path)
@@ -241,10 +254,6 @@ def load(path: str | Path | None = None, overrides: dict | None = None) -> Confi
             raise ConfigError(f"{p}: the file must be a mapping")
     raw = _merge(raw, overrides or {})
     c = Config()
-    profile = raw.get("profile", c.profile)
-    if profile not in PROFILES:
-        raise ConfigError(f"profile: {profile!r} is not one of {', '.join(PROFILES)}")
-    _apply(c, PROFILE_DEFAULTS[profile], "profile")
     _apply(c, raw, "config")
     _check(c)
     return c
@@ -252,65 +261,47 @@ def load(path: str | Path | None = None, overrides: dict | None = None) -> Confi
 
 TEMPLATE = """\
 # Trawler config. Each setting has a default; write only what you change.
-# The API keys are never in this file: they come from environment variables.
+# The API keys and the web password are never in this file: they come from environment
+# variables (on the Pi: ~/.config/trawler/env).
 
-pack: {pack}                # a built-in pack, or a folder with pack.yaml
-data_dir: data          # the store, the saved pages, the models
-profile: {profile}      # bootstrap | production | learning
+pack: {pack}                  # the country pack
+data_dir: {data_dir}           # the store, the screenshots, the backups
+models_dir: {models_dir}       # the classifier artifact folders (a relative path is under data_dir)
 
 source:
-  type: urlscan
+  type: {source}              # urlscan | offline
   api_key_env: URLSCAN_API_KEY
-  searches_per_day: 900     # urlscan.io free plan: 1,000
+  searches_per_day: 900       # urlscan.io free plan: 1,000
+  every_minutes: 15
 
-kits:                       # S2: copies of confirmed pages
-  mode: {kits_mode}         # off | shadow | active
-
-classifier:                 # S3: the model that clears sure pages before the LLM
-  mode: {classifier_mode}   # off | shadow | active
-  model: {model}
-
-audit:                      # the LLM checks a sample of the free decisions
-  dropped: {audit_dropped}
-  casino: {audit_casino}
+hybrid:                       # S3-B4k + BERT C (run 14), loaded one time
+  model: hybrid-hu-2026-12
+  variant: fp32               # fp32 = the frozen model
+  threads: 2                  # ONNX Runtime threads
 
 llm:
+  enabled: true
   daily_budget_usd: 1.0
-  pass_on: [harmful, unsure]  # the verdicts that send a page to the next layer
-  layers:                     # layer 1 reads each page; the next layer only what pass_on sends
+  monthly_budget_usd: 15.0
+  layers:                     # layer 1 reads each referred page; layer 2 only harmful or unsure verdicts
     - name: haiku
       provider: anthropic
       model: claude-haiku-5-5
       api_key_env: ANTHROPIC_API_KEY
-      batch: true
     - name: sonnet
       provider: anthropic
       model: claude-sonnet-5-5
       api_key_env: ANTHROPIC_API_KEY
-      batch: true
-      sample: 0.10            # also reads 10% of the pages that the layer before stopped
-  # A local model as the first layer (llama.cpp, Ollama, vLLM, LM Studio):
-  #   - name: local
-  #     provider: openai-compatible
-  #     model: qwen-27b-q4    # the model name that the server knows
-  #     api_key_env: ""       # no key: plain http is permitted
-  #     batch: false
-  #     workers: 2
-  #     options: {{base_url: "http://192.168.1.20:8080/v1", timeout_s: 600,
-  #                extra: {{temperature: 0, chat_template_kwargs: {{enable_thinking: false}}}}}}
 
 store:
-  snapshots: {snapshots}    # all | scams | none
-  keep_raw_days: 365
+  snapshots: all              # all | harmful | none
+  keep_raw_days: 180
 
-training:
-  mode: {training_mode}     # manual | candidate | automatic
-  every_days: 30
+web:
+  host: 0.0.0.0               # the local network
+  port: 8765
 """
 
 
-def template(pack: str = "hu", profile: str = "learning", model: str = '""') -> str:
-    c = load(overrides={"profile": profile})
-    return TEMPLATE.format(pack=pack, profile=profile, kits_mode=c.kits.mode, classifier_mode=c.classifier.mode,
-                           model=model, audit_dropped=c.audit.dropped, audit_casino=c.audit.casino,
-                           snapshots=c.store.snapshots, training_mode=c.training.mode)
+def template(pack: str = "hu", data_dir: str = "data", models_dir: str = "models", source: str = "urlscan") -> str:
+    return TEMPLATE.format(pack=pack, data_dir=data_dir, models_dir=models_dir, source=source)

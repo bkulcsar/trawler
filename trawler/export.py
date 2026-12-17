@@ -1,16 +1,15 @@
-"""Export the found sites: CSV or JSON. Trawler does not report or publish anything itself.
+"""Export: the harmful sites (CSV or JSON), and the human reviews (JSON lines, for future datasets).
+Trawler does not report or publish anything itself.
 
-A site is in the export when one of these decided it:
-  human       a person in the review (the strongest)
-  llm         a verdict with high confidence of a page that went through all LLM layers; for
-              casino pages also an earlier layer with high confidence (the casino rule)
-  kits        a copy of a confirmed scam page (S2, active mode)
-  classifier  a sure casino page (S3, active mode)
-A person's "benign" or "parked" verdict removes a site.
-
+Sites: a site is in the export when its final class is scam or gambling. The column decided_by
+says who decided it: human, llm, kit or hybrid. The export can require some deciders only.
 Guards: an IP address (one address can serve many sites) and a domain in the Tranco top 100,000
 are never exported. The export has hostnames only, never paths or queries: a link from an SMS
 can contain personal data.
+
+Reviews: each correction with the earlier verdict, the machine verdict, the model probabilities
+and the time. The reviews of pages in the research holdout window are left out by default, so
+that they cannot go into a training set by mistake.
 """
 
 from __future__ import annotations
@@ -21,11 +20,11 @@ import ipaddress
 import json
 import sqlite3
 
-from .store import reached_bottom
-
-HARMFUL = ("phishing", "lookalike", "gambling", "other_scam")
+HARMFUL_CLASSES = ("scam", "gambling")
+DECIDERS = ("human", "llm", "kit", "hybrid")
 TRANCO_GUARD = 100_000
-FIELDS = ["hostname", "category", "brand", "decided_by", "confidence", "first_scan", "registered_domain", "source_ref"]
+FIELDS = ["hostname", "final_class", "category", "brand", "decided_by", "confidence", "first_scan",
+          "registered_domain", "campaign_id", "source_ref"]
 
 
 def guard(row: dict) -> str:
@@ -42,41 +41,24 @@ def guard(row: dict) -> str:
     return ""
 
 
-def decided_by(row: dict) -> str:
-    """Who decided that the site is a scam, or '' if nobody did with enough confidence."""
-    human = row.get("human_verdict") or ""
-    if human:
-        return "human" if human in HARMFUL else ""
-    if row.get("state") != "scam" or (row.get("category") or "") not in HARMFUL:
-        return ""
-    if row.get("stage") == "kits" and row.get("mode") == "active":
-        return "kits"
-    if row.get("stage") == "classifier" and row.get("mode") == "active" and row["category"] == "gambling":
-        return "classifier"
-    deep = reached_bottom(row.get("source"), row.get("depth"), row.get("total"))
-    if row.get("confidence") == "high" and (deep or row["category"] == "gambling"):
-        return "llm"
-    return ""
-
-
-def rows(db: sqlite3.Connection) -> list[dict]:
+def rows(db: sqlite3.Connection, deciders: tuple[str, ...] = DECIDERS,
+         classes: tuple[str, ...] = HARMFUL_CLASSES) -> list[dict]:
     out = []
+    marks_c, marks_d = ",".join("?" * len(classes)), ",".join("?" * len(deciders))
     for r in db.execute(
-            "SELECT s.hostname, s.state, s.registered_domain, s.first_scan, s.tranco_rank, s.uuid, "
-            "COALESCE(l.human_verdict, '') AS human_verdict, COALESCE(l.human_verdict, l.category, s.category) AS category, "
-            "COALESCE(l.brand, s.brand) AS brand, COALESCE(l.confidence, s.confidence) AS confidence, l.source, "
-            "l.depth, l.total, "
-            "d.stage, d.mode FROM sites s LEFT JOIN labels l ON l.uuid = s.uuid "
-            "LEFT JOIN decisions d ON d.uuid = s.uuid AND d.audit = 0 ORDER BY s.first_scan"):
+            "SELECT hostname, final_class, COALESCE(category, '') AS category, COALESCE(brand, brand_hint, '') AS brand, "
+            f"final_source AS decided_by, confidence, first_scan, registered_domain, campaign_id, uuid AS source_ref, "
+            f"tranco_rank FROM sites WHERE final_class IN ({marks_c}) AND final_source IN ({marks_d}) "
+            "ORDER BY first_scan", (*classes, *deciders)):
         r = dict(r)
-        who = decided_by(r)
-        if who and not guard(r):
-            out.append({**r, "decided_by": who, "source_ref": r.get("uuid") or ""})
+        if not guard(r):
+            out.append(r)
     return out
 
 
-def export(db: sqlite3.Connection, fmt: str = "csv", categories: tuple[str, ...] = HARMFUL) -> str:
-    items = [{k: r.get(k) or "" for k in FIELDS} for r in rows(db) if r["category"] in categories]
+def export(db: sqlite3.Connection, fmt: str = "csv", deciders: tuple[str, ...] = DECIDERS,
+           classes: tuple[str, ...] = HARMFUL_CLASSES) -> str:
+    items = [{k: ("" if r.get(k) is None else r.get(k)) for k in FIELDS} for r in rows(db, deciders, classes)]
     if fmt == "json":
         return json.dumps(items, ensure_ascii=False, indent=1)
     buf = io.StringIO()
@@ -84,3 +66,17 @@ def export(db: sqlite3.Connection, fmt: str = "csv", categories: tuple[str, ...]
     w.writeheader()
     w.writerows(items)
     return buf.getvalue()
+
+
+def export_reviews(db: sqlite3.Connection, include_holdout: bool = False) -> str:
+    out = []
+    for r in db.execute(
+            "SELECT r.*, s.machine_class, s.machine_source, s.machine_category, s.first_scan, "
+            "c.model, c.variant, c.p_legit, c.p_casino, c.p_scam, c.route FROM reviews r "
+            "LEFT JOIN sites s ON s.hostname = r.hostname LEFT JOIN classifications c ON c.uuid = r.uuid "
+            "ORDER BY r.id"):
+        r = dict(r)
+        if r["holdout_window"] and not include_holdout:
+            continue
+        out.append(json.dumps(r, ensure_ascii=False))
+    return "\n".join(out) + ("\n" if out else "")

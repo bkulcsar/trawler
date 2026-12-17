@@ -66,10 +66,11 @@ The brand list drives the hostname matcher, the filter and the LLM prompt.
 ## Test the pack
 
 1. `trawler pack check packs/de` until no error and no important warning is left.
-2. Start with the profile `bootstrap`: the LLM reads every page that passes the filter, so you
-   see what the pack finds.
-3. After some days, run the review (`trawler web`, tab Review). Each LLM error that a local
-   fact explains becomes a `verify_hints` line.
+2. A new country has no classifier of its own yet. The Hungarian hybrid model sends most
+   foreign-language pages to the LLM (low confidence), so start with a low LLM budget and watch
+   the referral share on the dashboard.
+3. After some days, review a sample in the web app (Review). Each LLM error that a local fact
+   explains becomes a `verify_hints` line.
 4. Look at the dashboard: the share of pages that pass the filter, and the brand scams that the
    matcher found.
 

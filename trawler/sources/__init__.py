@@ -6,7 +6,7 @@ import importlib
 
 from .base import Discovery, Source
 
-BUILT_IN = {"urlscan": "trawler.sources.urlscan:UrlscanSource"}
+BUILT_IN = {"urlscan": "trawler.sources.urlscan:UrlscanSource", "offline": "trawler.sources.offline:OfflineSource"}
 
 
 def get(name: str, **options) -> Source:

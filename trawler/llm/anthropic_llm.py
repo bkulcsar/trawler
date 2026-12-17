@@ -57,7 +57,7 @@ class AnthropicLLM:
         if client is None:
             key = api_key or os.environ.get(api_key_env, "").strip()
             if not key:
-                raise SystemExit(f"No Anthropic API key: set {api_key_env}.")
+                raise LLMUnavailable(f"no Anthropic API key: set {api_key_env}")
             client = anthropic.Anthropic(api_key=key, max_retries=4)
         self.client = client
 

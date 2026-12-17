@@ -9,8 +9,8 @@ from trawler.llm import LLMRequest
 from trawler.llm.anthropic_llm import AnthropicLLM, entry_result
 from trawler.llm.verdict import Result, Verdict
 from trawler.sources.urlscan import prune_result
-from trawler.stages.llm import (Layer, LLMContext, LLMStage, go_deeper, result_from_json, result_to_json, retry,
-                                sampled, state_of)
+from trawler.stages.llm import (Layer, LLMContext, LLMStage, blocking, final_class_of, go_deeper, result_from_json,
+                                result_to_json, retry, sampled)
 
 
 def res(category: str, confidence: str = "high", error: str = "") -> Result:
@@ -33,10 +33,13 @@ def test_sample_is_fixed_and_near_the_rate():
     assert len({u for u in ids if sampled(u, 0.10, "filter")} & set(chosen)) < 400
 
 
-def test_state_retry_and_json():
-    assert state_of(res("gambling")) == "scam" and state_of(res("parked")) == "benign"
-    assert state_of(res("unsure", "low")) == "unsure" and state_of(res("x", error="refusal")) == "unsure"
+def test_final_class_retry_and_json():
+    assert final_class_of(res("gambling")) == "gambling" and final_class_of(res("parked")) == "legit"
+    assert final_class_of(res("lookalike")) == "scam" and final_class_of(res("x", error="refusal")) == "unsure"
+    assert final_class_of(res("unsure", "low")) == "unsure"
     assert retry(res("x", error="api 500")) and not retry(res("x", error="refusal"))
+    assert blocking("api 400: Your credit balance is too low") and blocking("api 401: authentication_error")
+    assert not blocking("api 529: overloaded") and not blocking("")
     r = res("phishing", "medium")
     r.cache_read_tokens = 50
     back = result_from_json(json.loads(json.dumps(result_to_json(r))))
@@ -46,7 +49,7 @@ def test_state_retry_and_json():
 def ctx_of(n: int, sample: float = 0.10, pass_on=("harmful", "unsure")) -> LLMContext:
     layers = [Layer(name=f"l{i}", verifier=SimpleNamespace(model="m"), sample=sample if i > 1 else 0.0)
               for i in range(1, n + 1)]
-    return LLMContext(layers=layers, pass_on=pass_on)
+    return LLMContext(layers=layers, pass_on=pass_on, casino_sample=0.10)
 
 
 def test_go_deeper_rules():
@@ -147,7 +150,7 @@ class BatchVerifier:
 def test_three_layers_only_positive_pages_go_to_the_bottom(tmp_path):
     db = store.connect(tmp_path / "t.db")
     for host in ("a.example", "b.example", "c.example", "d.example"):
-        db.execute("INSERT INTO sites (hostname, uuid, state, first_scan) VALUES (?, ?, 'pending', '2026-11-01')",
+        db.execute("INSERT INTO sites (hostname, uuid, state, first_scan) VALUES (?, ?, 'llm_wait', '2026-11-01')",
                    (host, f"uuid-{host}"))
     db.commit()
     local = FakeDirect("local-27b", {"a.example": ("phishing", "high"), "b.example": ("benign", "high"),
@@ -158,18 +161,25 @@ def test_three_layers_only_positive_pages_go_to_the_bottom(tmp_path):
                              Layer("haiku", haiku, batch=False),
                              Layer("sonnet", BatchVerifier("claude-sonnet-5-5", batches), batch=True)],
                      filter_sample=0.0)
-    s1 = LLMStage(db, ctx, budget_usd=10).run(since="2026-01-01")
+    s1 = LLMStage(db, ctx, 10, 100).run(since="2026-01-01")
     # Layer 1 reads all; only a (phishing) and c (unsure) go to layer 2; only a goes on to the batch layer.
     assert sorted(local.calls) == ["a.example", "b.example", "c.example", "d.example"]
     assert sorted(haiku.calls) == ["a.example", "c.example"]
     assert [h for _, h in batches.sent["b1"]] == ["a.example"]
-    assert s1["sent"] == 1 and s1["labelled"] == 2 and s1["retry"] == 1
+    assert s1["sent"] == 7 and s1["labelled"] == 2 and s1["retry"] == 1      # 4 + 2 direct requests, 1 in a batch
     labels = {r[0]: tuple(r[1:]) for r in db.execute("SELECT hostname, category, source, depth, total FROM labels")}
     assert labels == {"b.example": ("benign", "local", 1, 3), "c.example": ("benign", "haiku", 2, 3)}
-    assert db.execute("SELECT state FROM sites WHERE hostname = 'd.example'").fetchone()[0] == "pending"  # API error: again
-    # The next cycle: the batch has ended.
+    states = {r[0]: tuple(r[1:]) for r in db.execute("SELECT hostname, state, final_class, final_source, llm_attempts "
+                                                       "FROM sites")}
+    assert states["b.example"][:3] == ("done", "legit", "llm") and states["c.example"][:3] == ("done", "legit", "llm")
+    assert states["d.example"][0] == "llm_wait" and states["d.example"][3] == 1       # API error: again later
+    assert states["a.example"][0] == "llm_running"                                    # in the batch
+    # The next cycle: the batch has ended. Layer 1 is not asked again for a.
     batches.ended.add("b1")
-    LLMStage(db, ctx, budget_usd=10).run(since="2026-01-01")
+    LLMStage(db, ctx, 10, 100).run(since="2026-01-01")
+    assert local.calls.count("a.example") == 1 and local.calls.count("d.example") == 2
+    assert db.execute("SELECT state, final_class, category FROM sites WHERE hostname = 'a.example'").fetchone()[:] == \
+        ("done", "scam", "lookalike")
     row = db.execute("SELECT category, source, depth, total, layers, haiku_category, sonnet_category FROM labels "
                      "WHERE hostname = 'a.example'").fetchone()
     assert tuple(row[:4]) == ("lookalike", "sonnet", 3, 3)
@@ -193,3 +203,77 @@ def test_batch_error_entries():
     err = SimpleNamespace(type="error", error=SimpleNamespace(type="invalid_request_error"))
     bad = entry_result(SimpleNamespace(result=SimpleNamespace(type="errored", error=err)))
     assert bad.error == "bad request" and not retry(bad)
+
+
+# --- Cost and failure controls ---
+
+def stage_db(tmp_path, hosts):
+    db = store.connect(tmp_path / "t.db")
+    for host in hosts:
+        db.execute("INSERT INTO sites (hostname, uuid, state, first_scan) VALUES (?, ?, 'llm_wait', '2026-11-01')",
+                   (host, f"uuid-{host}"))
+    db.commit()
+    return db
+
+
+def one_layer(answers, workers=1):
+    llm = FakeDirect("claude-haiku-5-5", answers)
+    return llm, LLMContext(layers=[Layer("haiku", llm, workers=workers)], max_attempts=2, credit_pause_minutes=30)
+
+
+def test_budget_stops_requests_and_pages_wait(tmp_path):
+    db = stage_db(tmp_path, [f"h{i}.example" for i in range(6)])
+    llm, ctx = one_layer({})
+    # One request costs (1000 * 0.10 + 100 * 0.50) / 1e6 = 0.00015 USD. A budget of 0.0002 allows one group.
+    LLMStage(db, ctx, 0.0002, 100).run(since="2026-01-01")
+    assert len(llm.calls) == 2                                    # one group of workers * 2 requests
+    waiting = db.execute("SELECT COUNT(*) FROM sites WHERE state IN ('llm_wait', 'llm_running')").fetchone()[0]
+    assert waiting == 4
+    LLMStage(db, ctx, 0.0002, 100).run(since="2026-01-01")       # still over the budget: no new request
+    assert len(llm.calls) == 2
+    assert store.health(db)["llm"]["status"] == "degraded"
+
+
+def test_credit_error_pauses_and_keeps_paid_answers(tmp_path):
+    db = stage_db(tmp_path, ["a.example", "b.example", "c.example"])
+    llm, ctx = one_layer({})
+    answers = iter([res("phishing"), Result(None, error="api 400: Your credit balance is too low"), res("benign")])
+    llm.verify = lambda req: (llm.calls.append(host_of(req.text)), next(answers))[1]
+    LLMStage(db, ctx, 10, 100).run(since="2026-01-01")
+    h = store.health(db)["llm"]
+    assert h["status"] == "error" and h["until"] and "credit" in h["detail"]
+    got = {r[0]: r[1] for r in db.execute("SELECT hostname, state FROM sites")}
+    assert got["a.example"] == "done"                             # the answer before the error is stored
+    assert got["b.example"] == "llm_wait"                         # waits for the end of the pause
+    assert db.execute("SELECT COUNT(*) FROM verdicts").fetchone()[0] == 2
+
+
+def test_attempt_limit_and_no_second_request_for_a_label(tmp_path):
+    db = stage_db(tmp_path, ["x.example", "y.example"])
+    llm, ctx = one_layer({"x.example": ("error", "")})
+    for _ in range(4):
+        LLMStage(db, ctx, 10, 100).run(since="2026-01-01")
+    assert llm.calls.count("x.example") == 2                      # max_attempts = 2, then a person decides
+    assert db.execute("SELECT llm_attempts FROM sites WHERE hostname = 'x.example'").fetchone()[0] == 2
+    # A page with a label already (the process stopped after the answer) is finished without a request.
+    db.execute("UPDATE sites SET state = 'llm_wait' WHERE hostname = 'y.example'")
+    db.commit()
+    before = llm.calls.count("y.example")
+    LLMStage(db, ctx, 10, 100).run(since="2026-01-01")
+    assert llm.calls.count("y.example") == before
+    assert db.execute("SELECT state FROM sites WHERE hostname = 'y.example'").fetchone()[0] == "done"
+
+
+def test_human_verdict_stays_final(tmp_path):
+    db = stage_db(tmp_path, ["z.example"])
+    store.review(db, "z.example", "phishing", "seen it")
+    llm, ctx = one_layer({"z.example": ("benign", "high")})
+    db.execute("UPDATE sites SET state = 'llm_wait' WHERE hostname = 'z.example'")
+    db.commit()
+    LLMStage(db, ctx, 10, 100).run(since="2026-01-01")
+    row = db.execute("SELECT final_class, final_source, machine_class, machine_source FROM sites").fetchone()
+    assert tuple(row) == ("scam", "human", "legit", "llm")
+    store.review(db, "z.example", "revert")
+    row = db.execute("SELECT final_class, final_source FROM sites").fetchone()
+    assert tuple(row) == ("legit", "llm")
+    assert db.execute("SELECT COUNT(*) FROM reviews").fetchone()[0] == 2

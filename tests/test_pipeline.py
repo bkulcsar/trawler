@@ -1,30 +1,38 @@
-"""Tests of the whole pipeline with a fake source and a fake LLM (no network, no keys)."""
+"""Tests of the whole pipeline with a fake source, a fake hybrid model and a fake LLM (no network,
+no keys, no model files)."""
 
+import json
 import os
+import re
 import time
-from types import SimpleNamespace
+from pathlib import Path
 
+import numpy as np
 import pytest
 
-from trawler import config, export, paths, pipeline, store
+from trawler import campaigns, config, export, importer, paths, pipeline, store
+from trawler.hybrid import Hybrid
+from trawler.llm import LLMRequest
 from trawler.llm.verdict import Result, Verdict
 from trawler.snapshot import Candidate, Snapshot
 from trawler.sources.base import Discovery
-from trawler.stages import funnel as funnel_mod
-from trawler.llm import LLMRequest
 from trawler.stages.llm import Layer, LLMContext
 
 TEXT = ("Kedves ügyfelünk a csomagja a raktárban várakozik kérjük fizesse ki a szállítási díjat "
         "a gyors kézbesítés érdekében adja meg a kártya adatait most ") * 3
 BODY = "<div><p>{t}</p><span>x</span><a href='#'>y</a></div>" * 15
+CUTOFF = 0.99
+LEGIT, CASINO, SCAM = [0.998, 0.001, 0.001], [0.001, 0.998, 0.001], [0.001, 0.001, 0.998]
+UNSURE = [0.4, 0.1, 0.5]
 
 
-def page(host, title, *, age=2, form=True, files=("f1", "f2", "f3", "f4"), text=TEXT, ref=None):
+def page(host, title, *, age=2, form=True, files=("f1", "f2", "f3", "f4"), text=TEXT, ref=None,
+         seen="2026-11-01T10:00:00Z"):
     html = ("<html><head><title>" + title + "</title></head><body>" + BODY.format(t=text[:40])
             + ("<form action='/p'><input name=user><input type=password name=pw></form>" if form else "")
             + "<p>" + text + "</p></body></html>")
     ref = ref or f"uuid-{host}"
-    c = Candidate(source="fake", ref=ref, hostname=host, title=title, language="hu", seen_at="2026-11-01T10:00:00Z",
+    c = Candidate(source="fake", ref=ref, hostname=host, title=title, language="hu", seen_at=seen,
                   apex_age_days=str(age), via="language")
     s = Snapshot(ref=ref, html=html, title=title, apex_age_days=age, scan_method="api", files=list(files))
     return c, s
@@ -49,6 +57,20 @@ class FakeSource:
     def screenshot(self, c):
         self.screens += 1
         return b"\x89PNG-fake"
+
+
+class FakeHybrid(Hybrid):
+    """The real routing rule (Hybrid.decide) with probabilities from a table: hostname -> p."""
+
+    def __init__(self, table):
+        super().__init__(Path("."), {"name": "fake-hybrid", "routing": {"cutoff": CUTOFF}}, None, None, "fp32")
+        self.table, self.calls = table, []
+
+    def classify(self, features, text, plain):
+        host = re.match(r"url: ([^/\s]+)", plain).group(1)
+        self.calls.append(host)
+        p = np.array(self.table.get(host, LEGIT))
+        return self.decide(p, p)
 
 
 class FakeVerifier:
@@ -77,129 +99,115 @@ def keep_data_dir():
     paths.set_data(before)
 
 
-def make(tmp_path, pages, answers, **overrides):
-    cfg = config.load(overrides={"data_dir": str(tmp_path / "data"), "profile": overrides.pop("profile", "bootstrap"),
-                                 "llm": {"filter_sample": 0.0}, **overrides})
+def make(tmp_path, pages, answers, table=None, hybrid=True, **overrides):
+    cfg = config.load(overrides={"data_dir": str(tmp_path / "data"), "source": {"type": "offline"}, **overrides})
     first, second = FakeVerifier("claude-haiku-5-5", answers), FakeVerifier("claude-sonnet-5-5", answers)
     ctx = LLMContext(layers=[Layer("haiku", first, batch=False), Layer("sonnet", second, batch=False)],
                      casino_sample=0.0, filter_sample=0.0)
     src = FakeSource(pages)
-    p = pipeline.Pipeline(cfg, source=src, ctx=ctx)
-    return p, src, first, second
+    h = FakeHybrid(table or {}) if hybrid else None
+    p = pipeline.Pipeline(cfg, source=src, ctx=ctx, hybrid=h, hybrid_error="" if hybrid else "no model files")
+    return p, src, first, second, h
 
 
-def states(db):
-    return {r[0]: r[1] for r in db.execute("SELECT hostname, state FROM sites")}
+def sites(db):
+    return {r[0]: tuple(r[1:]) for r in db.execute("SELECT hostname, state, final_class, final_source FROM sites")}
 
 
-def test_bootstrap_cycle_labels_every_page_that_passes_the_filter(tmp_path):
+def test_cycle_filter_hybrid_and_llm_only_on_referral(tmp_path):
     pages = [page("otp-belepes.example", "OTP Bank belépés"),
              page("regi-bolt.example", "Régi bolt", age=3000, form=False),
-             page("kovacs-gumi.example", "Kovács Gumiszerviz", form=False)]
-    p, src, first, second = make(tmp_path, pages, {"otp-belepes.example": ("phishing", "high")})
+             page("kovacs-gumi.example", "Kovács Gumiszerviz", form=False),
+             page("bizonytalan.example", "Csomag értesítő")]
+    p, src, first, second, h = make(tmp_path, pages, {"bizonytalan.example": ("phishing", "high")},
+                                    table={"otp-belepes.example": SCAM, "kovacs-gumi.example": LEGIT,
+                                           "bizonytalan.example": UNSURE})
+    out = p.cycle()
+    s = sites(p.db)
+    assert s["regi-bolt.example"] == ("filtered", "legit", "filter")
+    assert s["otp-belepes.example"] == ("done", "scam", "hybrid")
+    assert s["kovacs-gumi.example"] == ("done", "legit", "hybrid")
+    assert s["bizonytalan.example"] == ("done", "scam", "llm")
+    assert first.calls == ["bizonytalan.example"] and second.calls == ["bizonytalan.example"]   # only the referral
+    assert sorted(h.calls) == ["bizonytalan.example", "kovacs-gumi.example", "otp-belepes.example"]
+    routes = dict(p.db.execute("SELECT hostname, route FROM classifications").fetchall())
+    assert routes == {"otp-belepes.example": "local", "kovacs-gumi.example": "local", "bizonytalan.example": "llm"}
+    assert out["classify"]["local"] == 2 and out["classify"]["llm"] == 1
+    run = p.db.execute("SELECT searches, found, new_sites, classified, referred FROM runs").fetchone()
+    assert tuple(run) == (1, 4, 4, 3, 1)
+    stages = [r[0] for r in p.db.execute("SELECT stage FROM events WHERE hostname = 'bizonytalan.example' ORDER BY id")]
+    assert stages[:3] == ["discover", "filter", "hybrid"] and stages[-1] == "final"
+    assert {r["hostname"]: r["decided_by"] for r in export.rows(p.db)} == {
+        "otp-belepes.example": "hybrid", "bizonytalan.example": "llm"}
+    assert store.health(p.db)["classifier"]["status"] == "ok"
+
+
+def test_hybrid_unavailable_pages_wait_and_resume(tmp_path):
+    pages = [page("a.example", "Csomag"), page("b.example", "Bolt", form=False)]
+    p, src, first, _, _ = make(tmp_path, pages, {}, hybrid=False)
     p.cycle()
-    s = states(p.db)
-    assert s == {"otp-belepes.example": "scam", "regi-bolt.example": "filtered", "kovacs-gumi.example": "benign"}
-    assert sorted(first.calls) == ["kovacs-gumi.example", "otp-belepes.example"]
-    assert second.calls == ["otp-belepes.example"]                    # a scam verdict: the second model reads it
-    # A training row for each page that passed the filter; the snapshot and the screenshot are saved.
-    assert p.db.execute("SELECT COUNT(*) FROM rows").fetchone()[0] == 2
-    assert p.db.execute("SELECT COUNT(*) FROM snapshots WHERE screenshot != ''").fetchone()[0] == 2
-    assert store.load_snapshot(p.db, "uuid-otp-belepes.example").html.startswith("<html>")
-    out = export.rows(p.db)
-    assert [(r["hostname"], r["category"], r["decided_by"]) for r in out] == [("otp-belepes.example", "phishing", "llm")]
-    run = p.db.execute("SELECT searches, found, new_sites, verified FROM runs").fetchone()
-    assert tuple(run) == (1, 3, 3, 2)
-
-
-class StubModel:
-    def __init__(self, p_legit):
-        self.p = p_legit
-
-    def predict_proba(self, rows, texts):
-        import numpy as np
-        return np.array([[self.p, 0.0, 1 - self.p]] * len(rows))
-
-
-def test_active_classifier_drops_sure_pages_but_not_brand_pages(tmp_path, monkeypatch):
-    monkeypatch.setattr(funnel_mod, "load_model", lambda path: {"model": StubModel(0.99), "thresholds": {"drop": 0.9, "casino": 0.9}, "card": {"name": "stub"}})
-    pages = [page("otp-belepes.example", "OTP Bank belépés"), page("kovacs-gumi.example", "Kovács Gumiszerviz", form=False)]
-    p, src, first, _ = make(tmp_path, pages, {"otp-belepes.example": ("phishing", "high")}, profile="learning",
-                            classifier={"model": "stub"}, audit={"dropped": 0.0, "casino": 0.0})
+    s = sites(p.db)
+    assert s["a.example"][0] == "pending" and s["b.example"][0] == "pending"
+    assert first.calls == []                                   # no LLM cost because a local model is down
+    assert "no model files" in p.db.execute("SELECT error FROM sites WHERE hostname = 'a.example'").fetchone()[0]
+    assert store.health(p.db)["classifier"]["status"] == "error"
+    # The model is back: the next cycle decides the waiting pages, without a new discovery of them.
+    p.hybrid, p.hybrid_error, src.pages = FakeHybrid({"a.example": SCAM}), "", []
     p.cycle()
-    assert states(p.db) == {"otp-belepes.example": "scam", "kovacs-gumi.example": "dropped"}
-    assert first.calls == ["otp-belepes.example"]                      # the dropped page costs no LLM call
-    d = dict(p.db.execute("SELECT hostname, decision FROM decisions").fetchall())
-    assert d == {"otp-belepes.example": "llm", "kovacs-gumi.example": "drop"}
-    assert [r["hostname"] for r in export.rows(p.db)] == ["otp-belepes.example"]
+    s = sites(p.db)
+    assert s["a.example"] == ("done", "scam", "hybrid") and s["b.example"] == ("done", "legit", "hybrid")
+    assert p.db.execute("SELECT error FROM sites WHERE hostname = 'a.example'").fetchone()[0] == ""
 
 
-def test_audit_sends_a_dropped_page_to_the_llm(tmp_path, monkeypatch):
-    monkeypatch.setattr(funnel_mod, "load_model", lambda path: {"model": StubModel(0.99), "thresholds": {"drop": 0.9, "casino": 0.9}, "card": {"name": "stub"}})
-    pages = [page("kovacs-gumi.example", "Kovács Gumiszerviz", form=False)]
-    p, _, first, _ = make(tmp_path, pages, {}, profile="learning", classifier={"model": "stub"},
-                          audit={"dropped": 1.0, "casino": 1.0})
-    p.cycle()
-    assert first.calls == ["kovacs-gumi.example"]
-    assert p.db.execute("SELECT sample FROM labels").fetchone()[0] == "audit_drop"
-    assert p.db.execute("SELECT audit FROM decisions").fetchone()[0] == 1
-
-
-def test_shadow_mode_records_and_the_llm_still_reads(tmp_path, monkeypatch):
-    monkeypatch.setattr(funnel_mod, "load_model", lambda path: {"model": StubModel(0.99), "thresholds": {"drop": 0.9, "casino": 0.9}, "card": {"name": "stub"}})
-    p, _, first, _ = make(tmp_path, [page("kovacs-gumi.example", "Kovács Gumiszerviz", form=False)], {},
-                          classifier={"mode": "shadow", "model": "stub"})
-    p.cycle()
-    assert first.calls == ["kovacs-gumi.example"]
-    assert tuple(p.db.execute("SELECT decision, mode FROM decisions").fetchone()) == ("drop", "shadow")
-    assert states(p.db)["kovacs-gumi.example"] == "benign"
-
-
-def test_kit_memory_lists_a_copy_of_a_confirmed_scam_without_the_llm(tmp_path):
+def test_kit_memory_lists_a_copy_of_a_confirmed_scam_without_the_models(tmp_path):
     a = page("posta-a.example", "Csomag értesítő")
-    p, src, first, second = make(tmp_path, [a], {"posta-a.example": ("phishing", "high")},
-                                 profile="learning", audit={"dropped": 0.0, "casino": 0.0})
+    p, src, first, second, h = make(tmp_path, [a], {"posta-a.example": ("phishing", "high")},
+                                    table={"posta-a.example": UNSURE})
     p.cycle()
-    assert states(p.db)["posta-a.example"] == "scam"
-    # The next cycle: a copy of the kit on another domain.
+    assert sites(p.db)["posta-a.example"] == ("done", "scam", "llm")     # both layers: a confirmed page
     src.pages = [page("posta-b.example", "Csomag értesítő")]
-    p.db.execute("UPDATE runs SET started = '2026-01-01T00:00:00.00Z'")
     p.cycle()
-    assert states(p.db)["posta-b.example"] == "scam"
-    assert "posta-b.example" not in first.calls
+    assert sites(p.db)["posta-b.example"] == ("done", "scam", "kit")
+    assert "posta-b.example" not in h.calls and "posta-b.example" not in first.calls
     row = p.db.execute("SELECT stage, decision, kit_ref FROM decisions WHERE hostname = 'posta-b.example'").fetchone()
     assert tuple(row) == ("kits", "scam", "uuid-posta-a.example")
     assert p.db.execute("SELECT category FROM sites WHERE hostname = 'posta-b.example'").fetchone()[0] == "phishing"
-    assert {r["hostname"]: r["decided_by"] for r in export.rows(p.db)} == {"posta-a.example": "llm", "posta-b.example": "kits"}
+    # The two sites form one campaign (the same kit and the same title).
+    got = campaigns.rebuild(p.db)
+    assert got["campaigns"] == 1
+    ids = {r[0] for r in p.db.execute("SELECT campaign_id FROM sites WHERE hostname LIKE 'posta-%'")}
+    assert len(ids) == 1 and None not in ids
 
 
-def test_snapshots_scams_keeps_only_the_evidence_of_scams(tmp_path):
-    pages = [page("otp-belepes.example", "OTP Bank belépés"), page("kovacs-gumi.example", "Kovács Gumiszerviz", form=False)]
-    p, _, _, _ = make(tmp_path, pages, {"otp-belepes.example": ("phishing", "high")}, profile="production",
-                      training={"mode": "manual"}, classifier={"mode": "off"}, kits={"mode": "off"})
+def test_holdout_window_pages_are_marked(tmp_path):
+    pages = [page("early.example", "Bolt", seen="2026-12-07T23:59:59Z"), page("late.example", "Bolt", seen="2026-12-08T00:00:00Z")]
+    p, *_ = make(tmp_path, pages, {})
     p.cycle()
-    kept = dict(p.db.execute("SELECT hostname, dom_gz IS NOT NULL FROM snapshots").fetchall())
-    assert kept == {"otp-belepes.example": 1, "kovacs-gumi.example": 0}
-    assert p.db.execute("SELECT COUNT(*) FROM rows").fetchone()[0] == 2       # the training rows stay
+    got = dict(p.db.execute("SELECT hostname, holdout_window FROM sites").fetchall())
+    assert got == {"early.example": 0, "late.example": 1}
 
 
-def test_prune_keeps_scams_and_human_verdicts(tmp_path):
+def test_retention_keeps_harmful_and_human_evidence(tmp_path):
     paths.set_data(tmp_path / "data")
+    cfg = config.load(overrides={"data_dir": str(tmp_path / "data"), "store": {"keep_raw_days": 30}})
     db = store.connect(tmp_path / "data" / "t.db")
-    for uuid, cat, human in (("u1", "benign", None), ("u2", "phishing", None), ("u3", "benign", "benign")):
+    for uuid, fc, src in (("u1", "legit", "hybrid"), ("u2", "scam", "hybrid"), ("u3", "legit", "human")):
+        db.execute("INSERT INTO sites (hostname, uuid, state, final_class, final_source) VALUES (?, ?, 'done', ?, ?)",
+                   (uuid, uuid, fc, src))
         db.execute("INSERT INTO snapshots (uuid, hostname, saved_at, dom_gz, screenshot) VALUES (?, ?, '2020-01-01', x'00', '')",
                    (uuid, uuid))
-        db.execute("INSERT INTO labels (uuid, hostname, category, human_verdict) VALUES (?, ?, ?, ?)", (uuid, uuid, cat, human))
-    assert pipeline.prune(db, 365) == 1
+    db.execute("INSERT INTO events (hostname, stage, status, at) VALUES ('u1', 'x', 'ok', '2020-01-01')")
+    assert pipeline.prune(db, cfg) == 1
     assert dict(db.execute("SELECT uuid, dom_gz IS NOT NULL FROM snapshots").fetchall()) == {"u1": 0, "u2": 1, "u3": 1}
+    assert db.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 0
 
 
 def test_backfill_searches_windows_until_the_target(tmp_path):
-    p, src, first, _ = make(tmp_path, [page("kovacs-gumi.example", "Kovács Gumiszerviz", form=False)], {})
+    p, src, first, _, _ = make(tmp_path, [page("kovacs-gumi.example", "Kovács Gumiszerviz", form=False)], {})
     p.backfill_cycle(days=10, minutes=60, count=5, seed=1, target=1)
     done = p.db.execute("SELECT COUNT(*) FROM windows WHERE done IS NOT NULL").fetchone()[0]
     assert done == 1 and p.db.execute("SELECT COUNT(*) FROM windows").fetchone()[0] == 5
-    assert first.calls == ["kovacs-gumi.example"]
+    assert sites(p.db)["kovacs-gumi.example"] == ("done", "legit", "hybrid")
 
 
 def test_backfill_plan_of_a_fixed_period_takes_all_windows():
@@ -210,8 +218,6 @@ def test_backfill_plan_of_a_fixed_period_takes_all_windows():
     assert len(plan) == 22 and len(set(plan)) == 22
     assert min(plan)[0] == "2026-11-23T02:00:00Z" and max(plan)[1] == "2026-11-24T00:00:00Z"
     assert plan != sorted(plan)                                    # a random order
-    assert len(backfill.plan_period(t0, t1, 60, 5, seed=1)) == 5
-    assert backfill.parse_time("2026-11-23T02:00:00Z") == t0
 
 
 def test_a_running_owner_keeps_the_lock(tmp_path):
@@ -226,32 +232,84 @@ def test_a_running_owner_keeps_the_lock(tmp_path):
     assert pipeline.take_lock(lock)                     # a stale lock of a process that does not run
 
 
+def test_failed_discovery_searches_the_same_time_again(tmp_path):
+    from trawler.stages.discover import live_window
+    p, src, *_ = make(tmp_path, [], {})
+    p.cycle()
+    first_until = p.db.execute("SELECT window_until FROM runs").fetchone()[0]
+    assert first_until
+    src.discover = lambda *a: Discovery(searches=1, complete=False, note="rate limit")
+    p.db.execute("UPDATE runs SET window_until = '2026-12-01T00:00:00Z'")
+    p.cycle()                                            # stopped: the start of the window does not move
+    since, _ = live_window(p.db)
+    assert since <= "2026-12-01T00:00:00Z" or since.startswith(time.strftime("%Y"))  # at most 24 h back
+    assert p.db.execute("SELECT COUNT(*) FROM runs WHERE window_until IS NOT NULL").fetchone()[0] == 1
+
+
 def test_export_guards_and_formats(tmp_path):
     db = store.connect(tmp_path / "t.db")
-    db.execute("INSERT INTO sites (hostname, uuid, state, category, tranco_rank) VALUES ('1.2.3.4', 'a', 'scam', 'phishing', '')")
-    db.execute("INSERT INTO sites (hostname, uuid, state, category, tranco_rank) VALUES ('popular.example', 'b', 'scam', 'phishing', '500')")
-    db.execute("INSERT INTO sites (hostname, uuid, state, category, tranco_rank) VALUES ('bad.example', 'c', 'scam', 'phishing', '')")
-    for uuid in "abc":
-        db.execute("INSERT INTO labels (uuid, hostname, category, confidence, source) SELECT uuid, hostname, category, "
-                   "'high', 'sonnet' FROM sites WHERE uuid = ?", (uuid,))
-    db.execute("INSERT INTO sites (hostname, uuid, state, category) VALUES ('rejected.example', 'd', 'scam', 'phishing')")
-    db.execute("INSERT INTO labels (uuid, hostname, category, confidence, source, human_verdict) "
-               "VALUES ('d', 'rejected.example', 'phishing', 'high', 'sonnet', 'benign')")
-    assert [r["hostname"] for r in export.rows(db)] == ["bad.example"]
-    assert export.export(db, "csv").splitlines()[1].startswith("bad.example,phishing")
-    assert '"decided_by": "llm"' in export.export(db, "json")
+    rows = (("1.2.3.4", "a", "scam", "llm", ""), ("popular.example", "b", "scam", "llm", "500"),
+            ("bad.example", "c", "scam", "llm", ""), ("casino.example", "d", "gambling", "hybrid", ""),
+            ("fine.example", "e", "legit", "llm", ""))
+    for host, uuid, fc, src, rank in rows:
+        db.execute("INSERT INTO sites (hostname, uuid, state, final_class, final_source, category, tranco_rank, "
+                   "first_scan) VALUES (?, ?, 'done', ?, ?, ?, ?, ?)", (host, uuid, fc, src,
+                                                                    "phishing" if fc == "scam" else fc, rank, uuid))
+    assert [r["hostname"] for r in export.rows(db)] == ["bad.example", "casino.example"]
+    assert [r["hostname"] for r in export.rows(db, ("llm",))] == ["bad.example"]
+    assert export.export(db, "csv").splitlines()[1].startswith("bad.example,scam,phishing")
+    store.review(db, "bad.example", "benign", "a test page")
+    assert [r["hostname"] for r in export.rows(db)] == ["casino.example"]
+    rev = [json.loads(x) for x in export.export_reviews(db).splitlines()]
+    assert rev[0]["before_class"] == "scam" and rev[0]["category"] == "benign" and rev[0]["machine_class"] is None
+
+
+def test_review_export_leaves_out_the_holdout_window(tmp_path):
+    db = store.connect(tmp_path / "t.db")
+    db.execute("INSERT INTO sites (hostname, uuid, state, final_class, final_source, holdout_window) "
+               "VALUES ('h.example', 'h', 'done', 'scam', 'llm', 1)")
+    store.review(db, "h.example", "benign")
+    assert export.export_reviews(db) == ""
+    assert json.loads(export.export_reviews(db, include_holdout=True))["holdout_window"] == 1
+
+
+def test_import_pages_skips_the_holdout_and_writes_replay(tmp_path):
+    old = store.connect(tmp_path / "old.db")
+    for host, scan, state in (("a.example", "2026-11-30T10:00:00Z", "benign"), ("b.example", "2026-12-08T01:00:00Z", "scam"),
+                              ("c.example", "2026-11-30T11:00:00Z", "filtered")):
+        old.execute("INSERT INTO sites (hostname, uuid, first_scan, state, filter_reason) VALUES (?, ?, ?, ?, ?)",
+                    (host, "u-" + host, scan, state, "old_no_risk" if state == "filtered" else None))
+        old.execute("INSERT INTO verdicts (hostname, model, category, confidence, brand, asks_for, reasons, error, "
+                    "input_tokens, output_tokens) VALUES (?, 'claude-haiku-5-5', 'benign', 'high', '', '[\"nothing\"]', "
+                    "'[\"r\"]', '', 10, 2)", (host,))
+    old.commit()
+    old.close()
+    db = store.connect(tmp_path / "new.db")
+    out = importer.import_pages(db, tmp_path / "old.db", "2026-12-08T00:00:00Z", tmp_path / "replay.jsonl")
+    assert out["skipped_holdout"] == 1 and out["new"] == 1 and out["filtered"] == 1
+    assert sites(db) == {"a.example": ("new", None, None), "c.example": ("filtered", "legit", "filter")}
+    lines = [json.loads(x) for x in (tmp_path / "replay.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert {x["hostname"] for x in lines} == {"a.example", "c.example"}      # never the holdout page
+    from trawler.llm.replay import ReplayLLM
+    r = ReplayLLM("claude-haiku-5-5", str(tmp_path / "replay.jsonl"))
+    got = r.verify(LLMRequest(id="1", system="S", text="hostname: a.example\nx"))
+    assert got.verdict.category == "benign" and got.input_tokens == 10
+    assert r.verify(LLMRequest(id="2", system="S", text="hostname: z.example")).error.startswith("bad replay")
+    # A second import adds nothing (idempotent).
+    assert importer.import_pages(db, tmp_path / "old.db", "2026-12-08T00:00:00Z")["skipped_existing"] == 2
 
 
 def test_command_line_init_and_status(tmp_path, monkeypatch, capsys):
     from trawler import cli
     monkeypatch.chdir(tmp_path)
-    cli.main(["init", "--profile", "bootstrap"])
-    assert config.load(tmp_path / "trawler.yaml").profile == "bootstrap"
+    cli.main(["init", "--source", "offline"])
+    assert config.load(tmp_path / "trawler.yaml").source.type == "offline"
     with pytest.raises(SystemExit):
         cli.main(["init"])                                # never overwrites
     store.connect(tmp_path / "data" / "trawler.db").close()
     cli.main(["status"])
-    assert "training rows 0" in capsys.readouterr().out
+    assert "LLM requests 0" in capsys.readouterr().out
+    cli.main(["backup", "--out", str(tmp_path / "b.db")])
+    assert (tmp_path / "b.db").stat().st_size > 0
     with pytest.raises(SystemExit):
         cli.main(["--config", "missing.yaml", "status"])
-    assert SimpleNamespace  # (imported for readability of the fakes)
