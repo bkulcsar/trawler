@@ -33,7 +33,7 @@ from typing import Callable
 from .. import evidence as evidence_mod
 from .. import store
 from ..llm import LLMUnavailable
-from ..llm.verdict import HARMFUL, Result, Verdict
+from ..llm.verdict import Result, Verdict
 from ..store import FINAL_CLASS, event, finish_site, now
 
 log = logging.getLogger("trawler")
