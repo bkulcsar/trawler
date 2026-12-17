@@ -9,6 +9,13 @@ The research is not part of the Trawler package. It runs in its own environment
 and results are in `data/research/bert/` (not published). Background:
 [docs/proposals/hu-encoder.md](../../docs/proposals/hu-encoder.md).
 
+**Since the prototype (December 2026):** the application no longer has the old funnel, LLM stage
+API and model store. `collect.py` and `test_collect.py` (the holdout collection and its labeling)
+need the old API: run them from the baseline commit `541977d`, for example
+`git worktree add ../trawler-baseline 541977d`. The offline scripts (S1 filter, features) work
+with both. `package_hybrid.py` makes the application artifact; `verify_app.py` checks that the
+application reproduces the frozen run 14 predictions and routes.
+
 ## Decisions
 
 - **Labels.** All 8,093 labelled pages are training data: human (131), Haiku + Sonnet (2,355),

@@ -19,5 +19,74 @@
   "seconds": 25.4,
   "file_mb": 308.5,
   "method": "onnxruntime.quantization.quantize_dynamic, QInt8 weights, per tensor"
+ },
+ "verify": {
+  "pages": {
+   "validation": 1120,
+   "gap": 3204
+  },
+  "tokenizer_texts_differ": 0,
+  "fp32": {
+   "seconds_per_page_dev_box": 0.404,
+   "threads": 4,
+   "max_abs_diff_validation": 3.891475768680319e-06,
+   "max_abs_diff_gap": 2.2268381360546208e-06,
+   "mean_abs_diff": 2.29546513945286e-08,
+   "argmax_changes_bert_alone": 0,
+   "gap_pair_route_changes": 0,
+   "gap_pair_llm_share": [
+    0.0774,
+    0.0774
+   ],
+   "gap_pair_missed_scams": [
+    5,
+    5
+   ]
+  },
+  "int8": {
+   "seconds_per_page_dev_box": 0.281,
+   "threads": 4,
+   "max_abs_diff_validation": 0.5252354507703952,
+   "max_abs_diff_gap": 0.735223097032239,
+   "mean_abs_diff": 0.0028434293222128755,
+   "argmax_changes_bert_alone": 6,
+   "gap_pair_route_changes": 76,
+   "gap_pair_llm_share": [
+    0.0774,
+    0.0986
+   ],
+   "gap_pair_missed_scams": [
+    5,
+    5
+   ]
+  }
+ },
+ "manifest": {
+  "name": "hybrid-hu-2026-12",
+  "classes": [
+   "legit",
+   "casino",
+   "scam"
+  ],
+  "routing": {
+   "rule": "refer to the LLM if max(p_hybrid) <= cutoff, else argmax(p_hybrid) is final",
+   "cutoff": 0.994080880114897,
+   "chosen_on": "10% of the 1,120 BERT C validation pages (S3-B4k out-of-fold scores)",
+   "source": "research/bert/summary/holdout-freeze.json",
+   "frozen_at_commit": "1d2f0d9c80490e23379fd11cc43b0d5916333160"
+  },
+  "runtime": {
+   "scikit-learn": "1.9.1",
+   "skops": "0.16.0",
+   "numpy": "2.5.5",
+   "onnxruntime": "1.32.0",
+   "tokenizers": "0.23.3"
+  },
+  "sha256": {
+   "s3": "ef01616a649202c4e5fff0763b71c30182fb14046698141127521ec50c123063",
+   "bert_fp32": "df7829345ca9b83964031ac28e6d2319cb89340f6dca0111f332f008cdaa49ee",
+   "bert_int8": "ea795481731d1de17d48cb680175361b97540918d9329d9972969e6797b4b80a",
+   "tokenizer": "f34b44a6dc8a0eef651bfa10e8325057530152606a69d9c3b6ae02efb1558f0a"
+  }
  }
 }

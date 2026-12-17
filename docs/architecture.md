@@ -71,6 +71,21 @@ folder and one config line: no code change.
 The BERT model runs with ONNX Runtime (no PyTorch on the Pi). The ONNX export is accepted only if
 it gives the same routing as the PyTorch checkpoint on the development data.
 
+**Verification of the artifact** (`research/bert/package_hybrid.py verify`, 4,324 pages: the
+1,120 BERT C validation pages and the 3,204 development pages):
+
+| Variant | Size | Max abs. diff. to PyTorch | Route changes (3,204 pages) | LLM share | Wrong local scam verdicts | Dev Box s/page |
+| --- | --- | --- | --- | --- | --- | --- |
+| fp32 ONNX (**default**) | 1,231 MB | 0.0000039 | **0** | 7.74% (frozen: 7.74%) | 5 (frozen: 5) | 0.40 |
+| INT8 dynamic | 309 MB | 0.74 | 76 | 9.86% | 5 | 0.28 |
+
+INT8 is 30% faster and 75% smaller, but it changes 76 routes and sends 27% more pages to the LLM.
+It is in the artifact for evaluation only (`hybrid.variant: int8`). The fp32 model is fast enough
+for the expected volume (see the benchmark in `deploy/README.md`).
+
+The S3 model was fitted again from the frozen recipe; its scores on the development pages equal
+the frozen scores exactly (max abs. diff. 0.0).
+
 ## 5. Page states
 
 ```
@@ -100,7 +115,21 @@ continues where the last step stopped. A page that has a verdict is not sent to 
 - A human correction of a page with `first_scan` at or after the holdout start is marked, and
   the training export leaves it out by default.
 
-## 8. Deployment
+## 8. Migration of the old data
+
+The prototype has its own store. `trawler import pages <old store>` copies the pages of an older
+Trawler store (read-only) with `first_scan` before the holdout start. Filtered pages stay final
+(legit, filter). All other pages start again as `new`: the new pipeline decides them. Their old
+LLM verdicts can be written to a replay file (`--replay`), so a development instance gets the
+same LLM step without cost. `trawler import kit-refs` takes only the fingerprints and classes of
+confirmed pages for the kit memory. The store migrations are numbered and run at start; a new
+column never needs a manual step.
+
+The research collector (`research/bert/collect.py`) and the labeling of the holdout use the API of
+the old application. They run from the baseline commit `541977d` (for example in a `git worktree`),
+not from the prototype.
+
+## 9. Deployment
 
 A release bundle (source, pinned requirements, model artifacts) goes to the Pi. The install script
 makes a virtual environment, checks the artifact hashes, runs the store migrations and installs

@@ -1,0 +1,23 @@
+{
+ "pages": 3204,
+ "not_in_store": 0,
+ "bert_text_equal": 3204,
+ "bert_text_differs": 0,
+ "s3_feature_dicts_differ": 72,
+ "s3_max_abs_diff": 5.347209323691704e-05,
+ "s3_pages_diff_over_1e-6": 2,
+ "bert_max_abs_diff_vs_pytorch": 2.2268381360546208e-06,
+ "hybrid_max_abs_diff": 2.6743528129480332e-05,
+ "route_or_class_changes": 0,
+ "llm_share": {
+  "frozen": 0.0774,
+  "app": 0.0774
+ },
+ "missed_scams": {
+  "frozen": 5,
+  "app": 5
+ },
+ "cutoff": 0.994080880114897,
+ "seconds": 63,
+ "s3_feature_dicts_differ_note": "69 of the 72 differ only by NaN in tls_age_days/tls_valid_days (NaN != NaN, same value). Real differences: text_len on 4 pages, and inputs/email_field/link_hosts on 1 page (the saved HTML of the dev store). Effect: S3 max abs diff 5.3e-05, 0 route or class changes."
+}
