@@ -1,7 +1,8 @@
-"""Paired error overlap: the chosen S3 variant, the S3 reference and BERT D. Existing predictions only.
+"""Paired error overlap: the chosen S3 variant, the S3 reference and one BERT arm. Existing predictions only.
 
 Models per evaluation set:
-  gap      the chosen S3 variant (3 seeds), production S3 (hu-2026-11), BERT D (3 seeds)
+  gap      the chosen S3 variant (3 seeds), production S3 (hu-2026-11), BERT arm (3 seeds; D in run 13,
+           C in run 14)
   october  the chosen S3 variant (3 seeds), the time-split S3 (S3-0 = s3-v2, trained on the
            time-train pages only; production S3 trained on these pages, so it is not used), BERT D
 A model with seeds catches a page if 2 or more of its 3 seeds catch it (majority). The "any seed"
@@ -9,13 +10,18 @@ and "all seeds" counts are given next to it.
 
 Decisions:
   standalone   argmax scam, no LLM
-  referral     at 10% and 20%: caught if referred (lowest top probability) or argmax scam
+  referral     at each budget: caught if referred (lowest top probability) or argmax scam
   routed       not dropped at the model's own production-style thresholds
 For each decision: the distinct scams caught by each combination of models (only by one, by two,
 by all, by none), by scam type, with distinct campaigns; the same for false scams on legit pages;
 the error correlation (phi) of each pair; the union and the intersection recall.
 
+Against the reference (production S3 on the gap, the time-split S3 on October), each model also gets
+its recovered pages, newly missed pages, shared misses and false alarms (run 14).
+
     PYTHONPATH=. research/.venv/Scripts/python research/bert/overlap.py --s3 S3-C20k
+    PYTHONPATH=. research/.venv/Scripts/python research/bert/overlap.py --s3 S3-B4k-l0.25 --bert C \
+        --budgets 5,10,12.5,15,20 --out research/bert/summary/error-overlap-c.json
 """
 
 from __future__ import annotations
@@ -68,7 +74,7 @@ def vote(masks: list[np.ndarray]) -> dict:
     return {"majority": m.sum(0) >= 2 if len(masks) > 1 else m[0], "any": m.any(0), "all": m.all(0)}
 
 
-def models_for(set_name: str, s3v: str, s: dict) -> dict:
+def models_for(set_name: str, s3v: str, s: dict, bert: str = "D") -> dict:
     """name -> list of (probabilities, thresholds) per seed."""
     out = {}
     out[s3v] = [(lambda r: (r["p"], r["thresholds"]))(s3_pp.load_run(s3v, set_name, sd)) for sd in s3_pp.SEEDS]
@@ -82,12 +88,12 @@ def models_for(set_name: str, s3v: str, s: dict) -> dict:
     a = arrays(load())
     rows = []
     for sd in s3_pp.SEEDS:
-        run = pc.run_name("D", sd)
+        run = pc.run_name(bert, sd)
         val = np.load(R / f"ft-{run}-val-index.npy")
         t = pc.choose_thresholds(np.load(R / f"ft-{run}-val.npy"), a["y"][val], a["rule"][val])
         p = np.load(R / f"ft-{run}-test.npy") if set_name == "october" else pp_eval.gap_proba(run, pp_eval.gap_pages(), 4)
         rows.append((p, t))
-    out["BERT D"] = rows
+    out[f"BERT {bert}"] = rows
     return out
 
 
@@ -127,22 +133,44 @@ def analyse(s: dict, M: dict, mode: str) -> dict:
                     "union_caught": int(np.any([C[n] for n in names], 0).sum()),
                     "intersection_caught": int(np.all([C[n] for n in names], 0).sum()),
                     "pairwise_union_caught": {f"{a} + {b}": int((C[a] | C[b]).sum()) for a, b in combinations(names, 2)},
-                    "error_phi": phi}
+                    "error_phi": phi,
+                    "against_reference": against_reference(names, C, F, scam, leg, raw, grp)}
+    return out
+
+
+def against_reference(names: list, C: dict, F: dict, scam, leg, raw, grp) -> dict:
+    """Each model against the reference model (the second name: production S3 or the time-split S3)."""
+    ref = names[1]
+
+    def cell(mask) -> dict:
+        return {"pages": int(mask.sum()), "campaigns": len(set(grp[mask])), **{t: int((mask & (raw == t)).sum()) for t in TYPES}}
+    out = {}
+    for n in names:
+        if n == ref:
+            continue
+        out[f"{n} vs {ref}"] = {
+            "recovered": cell(scam & C[n] & ~C[ref]), "newly_missed": cell(scam & ~C[n] & C[ref]),
+            "shared_misses": cell(scam & ~C[n] & ~C[ref]),
+            "false_scam_only_model": int((F[n] & ~F[ref]).sum()), "false_scam_only_reference": int((F[ref] & ~F[n]).sum()),
+            "false_scam_both": int((F[n] & F[ref]).sum())}
     return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--s3", required=True, help="the S3 variant name, e.g. S3-C20k")
+    ap.add_argument("--bert", default="D", help="the BERT arm (run 13: D, run 14: C)")
+    ap.add_argument("--budgets", default="10,20", help="referral budgets in percent, comma separated")
     ap.add_argument("--out", default=str(OUT))
     args = ap.parse_args()
     sets = pc.eval_sets()
     res = {"note": "Distinct pages; a model with 3 seeds catches a page if 2 or more seeds catch it ('majority'); "
                    "'any' and 'all' given too. Routed: caught = not dropped. Reference labels are the stored LLM-pipeline "
-                   "decisions.", "s3_variant": args.s3}
+                   "decisions.", "s3_variant": args.s3, "bert": args.bert}
+    modes = ["standalone"] + [f"referral {b}%" for b in args.budgets.split(",")] + ["routed"]
     for k in ("october", "gap"):
-        M = models_for(k, args.s3, sets[k])
-        res[k] = {mode: analyse(sets[k], M, mode) for mode in ("standalone", "referral 10%", "referral 20%", "routed")}
+        M = models_for(k, args.s3, sets[k], args.bert)
+        res[k] = {mode: analyse(sets[k], M, mode) for mode in modes}
     Path(args.out).write_text(json.dumps(res, indent=1))
     print(f"wrote {args.out}")
 

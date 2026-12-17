@@ -1,0 +1,335 @@
+{
+ "note": "Run 14 diagnostic: a \"copied site\" signal from the stored pages. No training, no new data.",
+ "pages_without_saved_page_row": 0,
+ "counts": {
+  "october stores": {
+   "links_to_one_other_site": {
+    "benign": [
+     233,
+     4642
+    ],
+    "parked": [
+     155,
+     2037
+    ],
+    "gambling": [
+     190,
+     1072
+    ],
+    "other_scam": [
+     4,
+     186
+    ],
+    "phishing": [
+     10,
+     78
+    ],
+    "lookalike L1": [
+     1,
+     26
+    ],
+    "lookalike L2": [
+     1,
+     32
+    ],
+    "lookalike L3": [
+     2,
+     20
+    ],
+    "share_of_flagged_that_are_scams": 0.03,
+    "flagged_pages_share": 0.0736
+   },
+   "names_that_site": {
+    "benign": [
+     91,
+     4642
+    ],
+    "parked": [
+     131,
+     2037
+    ],
+    "gambling": [
+     6,
+     1072
+    ],
+    "other_scam": [
+     2,
+     186
+    ],
+    "phishing": [
+     3,
+     78
+    ],
+    "lookalike L1": [
+     0,
+     26
+    ],
+    "lookalike L2": [
+     1,
+     32
+    ],
+    "lookalike L3": [
+     2,
+     20
+    ],
+    "share_of_flagged_that_are_scams": 0.034,
+    "flagged_pages_share": 0.0292
+   },
+   "names_that_site_young_domain": {
+    "benign": [
+     51,
+     4642
+    ],
+    "parked": [
+     92,
+     2037
+    ],
+    "gambling": [
+     0,
+     1072
+    ],
+    "other_scam": [
+     2,
+     186
+    ],
+    "phishing": [
+     2,
+     78
+    ],
+    "lookalike L1": [
+     0,
+     26
+    ],
+    "lookalike L2": [
+     1,
+     32
+    ],
+    "lookalike L3": [
+     2,
+     20
+    ],
+    "share_of_flagged_that_are_scams": 0.047,
+    "flagged_pages_share": 0.0185
+   }
+  },
+  "gap": {
+   "links_to_one_other_site": {
+    "benign": [
+     93,
+     2207
+    ],
+    "parked": [
+     32,
+     589
+    ],
+    "gambling": [
+     45,
+     361
+    ],
+    "other_scam": [
+     1,
+     33
+    ],
+    "phishing": [
+     1,
+     7
+    ],
+    "lookalike L1": [
+     1,
+     2
+    ],
+    "lookalike L2": [
+     0,
+     2
+    ],
+    "lookalike L3": [
+     0,
+     3
+    ],
+    "share_of_flagged_that_are_scams": 0.017,
+    "flagged_pages_share": 0.054
+   },
+   "names_that_site": {
+    "benign": [
+     21,
+     2207
+    ],
+    "parked": [
+     25,
+     589
+    ],
+    "gambling": [
+     2,
+     361
+    ],
+    "other_scam": [
+     0,
+     33
+    ],
+    "phishing": [
+     1,
+     7
+    ],
+    "lookalike L1": [
+     1,
+     2
+    ],
+    "lookalike L2": [
+     0,
+     2
+    ],
+    "lookalike L3": [
+     0,
+     3
+    ],
+    "share_of_flagged_that_are_scams": 0.04,
+    "flagged_pages_share": 0.0156
+   },
+   "names_that_site_young_domain": {
+    "benign": [
+     12,
+     2207
+    ],
+    "parked": [
+     19,
+     589
+    ],
+    "gambling": [
+     0,
+     361
+    ],
+    "other_scam": [
+     0,
+     33
+    ],
+    "phishing": [
+     1,
+     7
+    ],
+    "lookalike L1": [
+     1,
+     2
+    ],
+    "lookalike L2": [
+     0,
+     2
+    ],
+    "lookalike L3": [
+     0,
+     3
+    ],
+    "share_of_flagged_that_are_scams": 0.061,
+    "flagged_pages_share": 0.0103
+   }
+  }
+ },
+ "gap residual pages": {
+  "G01": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "G02": {
+   "links_to_one_other_site": true,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "G03": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "G04": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "G05": {
+   "links_to_one_other_site": true,
+   "names_that_site": true,
+   "names_that_site_young_domain": true
+  },
+  "G06": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "G07": {
+   "links_to_one_other_site": true,
+   "names_that_site": true,
+   "names_that_site_young_domain": true
+  },
+  "G08": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "G09": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "G10": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "G11": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  }
+ },
+ "october residual pages": {
+  "O01": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O02": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O03": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O04": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O05": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O06": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O07": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O08": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O09": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  },
+  "O10": {
+   "links_to_one_other_site": false,
+   "names_that_site": false,
+   "names_that_site_young_domain": false
+  }
+ }
+}

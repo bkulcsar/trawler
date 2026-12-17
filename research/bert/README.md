@@ -1178,6 +1178,328 @@ The four dropped pages have the status "ambiguous: label kept, not changed".
   legitimate login and payment pages) only if Step B gives ≥ 30 such pages. Else no new training: continue the
   normal Pi collection and collect phishing campaigns again after a candidate is locked.
 
+## Phase 2, run 14: what stops a 10% LLM budget (diagnostics only, 17 December 2026)
+
+The user accepted BERT C and S3-B4k as the research baselines. Before the holdout opens or another
+training starts, the user asked for five things:
+
+1. the error overlap with BERT C;
+2. an exact account of the scams that stop a 10% LLM budget;
+3. the lookalike diagnostic;
+4. a frozen holdout protocol;
+5. one recommended next experiment.
+
+This run uses saved predictions and stored data only. There was no training, no collection and no
+paid label. The holdout stayed sealed, and production did not change.
+
+- **Code:** `overlap.py` (now with `--bert` and `--budgets`), `residual.py`, `clone_signal.py`,
+  `holdout_freeze.py`.
+- **Aggregates:** `summary/error-overlap-c.json`, `summary/residual.json`, `summary/clone-signal.json`,
+  `summary/holdout-freeze.json`. Page and campaign numbers are local labels (G01, K01). The outputs have no
+  hostnames and no page ids.
+- **Protocol:** `HOLDOUT-PROTOCOL.md`.
+
+### Summary
+
+- **With one model, the candidates need 13–18% of the pages for production detection.** Production
+  S3 misses 5 gap scams at 20.5% LLM use. At exactly 10%, S3-B4k misses 6.7 and BERT C 7.0. The
+  routing rule does not change this much.
+- **Two models together reach the target almost at 10%.** With the mean of the S3-B4k and BERT C
+  probabilities, the pair misses 5.7 gap scams at 10% (mean of 3 seed pairs) and 5.0 at 12.5%.
+- **With cutoffs frozen from validation data only, the pair matches production on the gap.** The pair
+  is S3-B4k seed 1 and BERT C seed 3. It sends 7.7% of the gap pages to the LLM and misses 5 scams,
+  as production does at 20.5%. It recovers 3 pages and newly misses 3, with no false block.
+- **Five gap scams remain, in two kinds:**
+  - **3 pages:** copies of Hungarian organizations that are not in the brand pack, with a password
+    form. Production catches them only because its brand-or-form rule sends every page with a
+    password field to the LLM. Both models give them a scam probability of about 0.
+  - **2 pages:** weak-evidence copies (tier L3) with no data request. Production misses them too.
+- **A forced form rule does not help.** Pages with a password or card field are 14–19% of all pages,
+  and most of them are legit login pages.
+- **A "copied site" link signal may help, but it is post hoc.** It flags 1–2% of the pages, and 2 of the
+  3 password-form copies. With it, the pair misses 3 to 4.3 gap scams at 10%. On October it gives
+  nothing. Only the holdout can confirm it.
+- **The lookalike label groups three different things.** The tiers separate them. The S3 brand signals
+  hardly fire on the gap lookalikes, because those copy organizations that are not in the pack.
+- **Recommendation:** run the pre-registered holdout test of the frozen pair. The copy rule is a
+  secondary arm. See the end of this section.
+
+### 1. Error overlap: production S3, S3-B4k and BERT C
+
+`overlap.py --s3 S3-B4k-l0.25 --bert C --budgets 5,10,12.5,15,20`. Gap: 47 scams (7 phishing, 7
+lookalike, 33 other). A 3-seed model catches a page if 2 or more seeds catch it. Cells are distinct
+pages. Every scam page of the gap is its own campaign, so pages = campaigns.
+
+| Gap mode | Caught: S3-B4k / prod S3 / BERT C | All three | Only BERT C | Both S3, not C | None (phish / look / other) | Union | φ S3-B4k–prod / S3-B4k–C / prod–C |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Standalone | 36 / 36 / 28 | 26 | 2 (other) | 10 (1 phish, 9 other) | 9 (1 / 7 / 1) | 38 | 0.89 / 0.53 / 0.50 |
+| Referral 5% | 37 / 37 / 36 | 34 | 2 | 2 | 7 (1 / 6 / 0) | 40 | 0.91 / 0.70 / 0.70 |
+| Referral 10% | 40 / 38 / 40 | 37 | 2 | 1 | 5 (1 / 4 / 0) | 42 | 0.88 / 0.67 / 0.71 |
+| Referral 12.5% | 40 / 38 / 41 | 37 | 3 | 1 | 4 (1 / 3 / 0) | 43 | 0.88 / 0.57 / 0.63 |
+| Referral 15% | 41 / 40 / 42 | 38 | 2 | 1 | 3 (0 / 3 / 0) | 44 | 0.77 / 0.73 / 0.51 |
+| Referral 20% | 42 / 41 / 43 | 39 | 1 | 1 | 3 (0 / 3 / 0) | 44 | 0.73 / 0.67 / 0.61 |
+| Routed | 42 / 42 / 43 | 39 | 1 | 1 | 2 (0 / 2 / 0) | 45 | 0.60 / 0.67 / 0.45 |
+
+Against production S3 at the same budget (distinct pages):
+
+| Gap mode | S3-B4k recovered / newly missed / shared misses | BERT C recovered / newly missed / shared misses | False scam on legit: only model / only prod / both (S3-B4k; C) |
+| --- | --- | --- | --- |
+| Standalone | 0 / 0 / 11 | 2 / 10 / 9 | 1 / 3 / 5; 4 / 6 / 2 |
+| 5% | 1 / 1 / 9 | 2 / 3 / 8 | 0 / 0 / 1; 1 / 1 / 0 |
+| 10% | 2 / 0 / 7 | 3 / 1 / 6 | 0 / 0 / 0; 1 / 0 / 0 |
+| 12.5% | 2 / 0 / 7 | 4 / 1 / 5 | 0; 1 / 0 / 0 |
+| 15% | 2 / 1 / 5 | 4 / 2 / 3 | 0; 0 |
+| 20% | 2 / 1 / 4 | 3 / 1 / 3 | 0; 0 |
+
+October (39 scams; reference: the time-split S3): standalone 18 / 18 / 19, union 23, and BERT C
+alone catches 4 pages (1 phishing, 3 other). At 10%: 33 / 32 / 35, union 37. BERT C recovers 5 pages and newly misses 2.
+φ S3-B4k–C is 0.41 at 10%.
+
+- **BERT C is complementary to S3. S3-B4k is not.** S3-B4k changes production by 0 to 2 pages. BERT
+  C has the lowest error correlation with both S3 models, and on October it is the best single model.
+- **The pages that every model misses are lookalikes.** At 10%: 4 lookalikes and 1 phishing page.
+
+**Routing combinations (gap, mean of 3 seeds, the exact budget unless a share is given):**
+
+| Policy | Missed at 5 / 10 / 12.5 / 15 / 20% | Budget to reach 5 missed, per seed (%) | Notes |
+| --- | --- | --- | --- |
+| Production S3, uncertainty referral | 10 / 9 / 9 / 7 / 6 | 27.5 | its routed mode: 5 at 20.5% |
+| S3-B4k, uncertainty | 9.3 / 6.7 / 6.7 / 6.0 / 5.0 | 18, 17.5, 15 | |
+| BERT C, uncertainty | 10.7 / 7.0 / 6.0 / 5.3 / 4.7 | 15, 13, 15.5 | 1 local false scam at 10% |
+| BERT C, scam-rank referral | 10.7 / 6.7 / 5.7 / 5.3 / 4.7 | 14, 11.5, 16 | |
+| **S3-B4k + BERT C, mean, uncertainty** | **8.0 / 5.7 / 5.0 / 4.7 / 3.7** | **12.5, 12, 7** | no false scam at 10% |
+| Production S3 + BERT C, mean | 8.3 / 6.0 / 5.3 / 5.3 / 4.0 | 17.5, 12, 7.5 | |
+| S3-B4k + BERT C, disagreement first | the same as the mean | | the disagreements are below the budget |
+| S3-B4k + BERT C, either flags, half budget each | 8.0 / 6.3 / 6.0 / 5.3 / 4.7 (real share 4.4 / 8.2 / 10.1 / 12.0 / 15.9%) | 16, 14, 10 | more local false scams |
+| Form rule first (password or card field, and young domain or other-host form; 9.6% of pages) + mean | 10.7 / 8.3 / 5.7 / 4.7 / 2.7 | 15.5, 12.5, 13 | worse at 10% |
+| Copy rule first (1.0% of pages) + mean | 6.0 / **4.3** / 3.7 / 2.7 / 2.0 | 9, 10, 5 | post hoc; on October it costs budget |
+| Upper bound: S3-B4k or BERT C, each at the budget | – / 4.7 / 4.0 / 3.7 / 2.7 | – | up to twice the LLM share |
+
+On October, the target is much harder: the time-split S3 misses 1 scam at 35.9% LLM use. At 10%,
+BERT C alone misses 4.0, the pair 3.7, and the time-split S3 + BERT C pair 2.3. Only the pair reaches 1
+missed scam, at 20%.
+
+### 2. What stops the 10% budget: the gap residual pages
+
+`residual.py`. These are all the gap scams that a candidate misses at 10% (any seed), or that
+production drops. "From x%" is the smallest uncertainty budget that sends the page to the LLM. The
+three numbers are seeds 1, 2 and 3. Status at 10%: L = LLM, S = local scam, M = missed.
+
+| Page | Category, tier | Label chain (all text-only) | Production routed (p_scam) | S3-B4k at 10% (from %) | BERT C at 10% (from %) | Kind |
+| --- | --- | --- | --- | --- | --- | --- |
+| G01 | lookalike L2 | first layer lookalike (medium), second lookalike (low) | drop (0.000) | L L L (5–7) | M M L (5–48) | recovered |
+| G02 | other scam | other (low), other (medium) | drop (0.000) | M L M (7–21) | L S L (1–11) | recovered by C |
+| G03 | other scam | other (low), other (low) | LLM (1.000) | L S S | M M M (13–21) | blocks C alone |
+| G04 | lookalike L1 | phishing (high), lookalike (medium) | LLM by form rule (0.000) | M M M (59–77) | M L M (9–13) | **blocks** |
+| G05 | lookalike L1 | phishing (high), lookalike (medium) | LLM by form rule (0.000) | M M M (50–74) | M M M (44–57) | **blocks** |
+| G06 | lookalike L3 | lookalike (medium), lookalike (low) | drop (0.000) | M M M (55–59) | M M M (29–41) | shared miss |
+| G07 | phishing | phishing (medium), phishing (medium) | LLM by form rule (0.000) | M M M (14–17) | M M M (66–78) | **blocks** |
+| G08 | lookalike L3 | lookalike (medium), lookalike (medium) | LLM (0.007) | L L L | M L L | unstable |
+| G09 | lookalike L3 | lookalike (medium), lookalike (low) | drop (0.000) | M M M (44–72) | M M M (15–44) | shared miss |
+| G10 | other scam | other (low), other (low) | LLM (0.995) | L L S | L L M | unstable |
+| G11 | lookalike L2 | lookalike (medium), lookalike (medium) | drop (0.000) | M M M (18–38) | L L L (4–8) | recovered by C |
+
+All 11 labels come from the two-layer LLM labeler with no human verdict. No final label has high
+confidence.
+
+**Evidence on these pages:**
+
+| Page | Visible text (characters) | BERT input truncated | Password or card field | Form or POST to another host | Domain age (days) | Brand pack signal | Copy signal |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| G01 | 154 | no | no | no | 2 | none | no |
+| G02 | 2,678 | yes | no | no | 144 | none | no |
+| G03 | 315 | no | no | yes | 0 | none | no |
+| G04 | 2,932 | yes | yes | yes | 3,944 | none | no |
+| G05 | 4,000 | yes | yes | yes | 0 | none | **yes** |
+| G06 | 1,927 | yes | no | yes | 240 | none | no |
+| G07 | 580 | no | yes | no | 4 | none | **yes** |
+| G08 | 141 | no | no | no | 385 | brand in title | no |
+| G09 | 806 | no | no | no | 0 | none | no |
+| G10 | 2,024 | yes | no | no | 1 | none | no |
+| G11 | 4,000 | yes | no | yes | 0 | none | no |
+
+**What the label shows about the blocking pages** (anonymized; the store has the details):
+
+- **G04:** a login page on a one-letter misspelling of an international mail service. It asks for a
+  password. Its links go to unrelated Hungarian shops.
+- **G05:** a full copy of a real Hungarian company site, on a domain registered on the scan day. The
+  page has a shop login with a password. Almost all links go to the real company domain.
+- **G07:** a copy of the login page of a Hungarian hosting provider, on a 4-day-old domain. All links
+  go to the real provider.
+- **G06, G09:** copies of Hungarian cultural institutions. One asks for a newsletter e-mail, the
+  other for nothing. Their links go to the real sites. The second labeler layer has low confidence.
+
+**What each model reads and what it does not read:**
+
+- **S3:** hostname, domain and certificate data, brand matcher, form flags, link and request counts,
+  and the first 1,500 characters of text. It reads no URL path, no trust signs, no link hostnames
+  and no screenshot.
+- **BERT C:** URL with path, title, description, brand line, form line and visible text, up to 512
+  tokens. It reads no domain age, no certificate, no network data and no link hostnames. The input
+  is truncated on 6 of the 11 pages.
+- **The labeler** read all of these, plus the link hostnames and up to 4,000 characters of text.
+  The batch requests have no image. **So no gap label needed the screenshot.** The screenshot is
+  stored for all 11 pages, but no model or label used it.
+- **Collected but used by no model:**
+  - The link hostnames. The labeler names the real site from them on G05, G06, G07 and G09.
+  - The URL path, for S3.
+  - The trust signs.
+  - The text beyond 1,500 characters (S3) or 512 tokens (BERT).
+  - The screenshot.
+- **Not available:**
+  - Kit memory had no match for these pages.
+  - The delayed reputation checks table (`checks`) is empty in all stores.
+
+**Practical results at 12.5% and 15% (mean of 3 seeds, the exact budget):**
+
+| Policy | 10% | 12.5% | 15% |
+| --- | --- | --- | --- |
+| S3-B4k | 6.7 | 6.7 | 6.0 |
+| BERT C | 7.0 | 6.0 | 5.3 |
+| S3-B4k + BERT C, mean | 5.7 | **5.0** | 4.7 |
+| Production S3 (routed: 5 at 20.5%) | 9.0 | 9.0 | 7.0 |
+
+**Conclusion for item 2:**
+
+- **For one model, the gap between 10% and production is the 3 password-form copies** (G04, G05,
+  G07). S3-B4k misses all 3 in every seed. It recovers G01 and sometimes G02, which gives 6.7.
+- **The pair catches G03 (which BERT C misses) and G01, G02 and G11 (which production drops), but
+  not the 3 password-form copies.** So it ends equal to production.
+- **No stored model input says "this page copies organization X, and this host is not X's"** for an
+  organization outside the pack. The labeler gets this from the link list and its own knowledge.
+
+### 3. Lookalike diagnostic
+
+`residual.py` (lookalike part) on all 11,297 pages before the holdout. S3 scores: out of fold for
+the October-store pages, production S3 for the gap pages.
+
+**The label groups three cases (run 12 tiers, original labels unchanged):**
+
+| Tier | Pages | Evidence of intent | Evidence of a harmless page |
+| --- | --- | --- | --- |
+| L1, confirmed malicious impersonation | 28 | 16 a layer said phishing; 22 the campaign has a phishing page; 5 password, card or other-host form | none |
+| L2, suspicious copy, intent unclear | 34 | 2 a layer said phishing; 3 the campaign has a phishing page | 3 under 20 words; 2 mirror reasons; 1 near copy of a benign page; 1 benign layer |
+| L3, mirror, parked or benign copy | 23 | none | 17 under 20 words; 8 near copies of benign or parked pages; 2 mirror reasons |
+
+**Do the S3 signals fire?** (share of pages)
+
+| Signal | L1 | L2 | L3 | Phishing | Legit |
+| --- | --- | --- | --- | --- | --- |
+| Brand matcher score > 0 | 0.14 | 0.32 | 0.48 | 0.34 | 0.02 |
+| Matcher "lookalike" flag | 0 | 0 | 0 | 0 | 0.001 |
+| Brand in title | 0.11 | 0.15 | 0.39 | 0.42 | 0.02 |
+| Password or card field | 0.14 | 0 | 0 | 0.33 | 0.18 |
+| Form or POST to another host | 0.11 | 0.09 | 0.13 | 0.22 | 0.20 |
+| Domain younger than 30 days | 0.50 | 0.38 | 0.30 | 0.38 | 0.19 |
+
+- The matcher "lookalike" flag fires on 13 pages, and all of them are legit. It does not help.
+- The brand signals fire most on L3. These are thin pages that name a pack brand.
+- The password field is on 18% of the legit pages (1,722 pages). It cannot separate them alone.
+- **S3 handles the store lookalikes, not the gap lookalikes.**
+  - October-store L1: S3 calls 22 of 28 scam out of fold. These are campaigns with phishing pages.
+  - Gap: S3 catches 0 of 7 standalone. The gap lookalikes copy organizations that are not in the
+    pack. So the trees have no signal to use, rather than a signal they ignore.
+
+**Performance by evidence quality (gap scam AP; the original labels stay primary):**
+
+| Labels | Scams | Production S3 | S3-B4k | BERT C |
+| --- | --- | --- | --- | --- |
+| Original | 47 | 0.752 | 0.771 | 0.636 |
+| Without L3 | 44 | 0.795 | 0.817 | 0.669 |
+| Without L2 and L3 | 42 | 0.829 | 0.849 | 0.693 |
+
+Gap lookalikes caught (majority of seeds):
+
+- **L1 (2 pages):** production routed 2; S3-B4k 0; BERT C 1 routed. Both candidates catch 0 at 10%.
+- **L2 (2 pages):** S3-B4k 1 and BERT C 1 at 10%; BERT C 2 routed; production 0.
+- **L3 (3 pages):** each model 1 at 10% and routed. No model catches any standalone.
+
+**What would separate the cases reliably:**
+
+1. **The real organization and its domain.** L1 and L2 copies outside the pack need a
+   "claimed organization vs host" check. The labeler gets it from world knowledge and from the
+   links to the real site.
+   - The copy signal (`clone_signal.py`) measures the second part: most links go to one other site
+     that the page names, on a young domain.
+   - It flags 1.0% of the gap pages and 1.9% of the October-store pages. Only 4–6% of the flagged
+     pages are scams, so it can route a page but not block one.
+2. **Intent beyond the first page.** Several L2 copies ask for nothing on the saved page. Whether a
+   later step asks for data needs an interaction crawl, which Trawler does not do.
+3. **For L3, a later observation or a human.** Thin mirrors and parked copies look the same to the
+   models and the labeler (low confidence). A second scan or a human verdict could separate them.
+   No gap page has a human verdict, and the delayed reputation checks were never filled.
+4. **The screenshot does not settle it.** The labels were made without it. A logo would confirm the
+   claimed organization, but not the intent.
+
+### 4. The frozen holdout protocol
+
+`HOLDOUT-PROTOCOL.md` and `summary/holdout-freeze.json`. Checkpoints and cutoffs use training and
+validation data only:
+
+- **BERT C:** seed 3. It has the best validation scam AP: 0.587 against 0.516 and 0.512.
+- **S3-B4k:** seed 1, the production seed, as in the gap protocol.
+- **Pair cutoff:** the top-probability level that sends 10% of the 1,120 validation pages to the LLM.
+
+**The frozen cutoffs, applied to the gap (descriptive; the gap chose nothing):**
+
+| Policy (frozen cutoff) | Real LLM share | Missed scams | Recovered / newly missed vs production | False block / false casino on legit |
+| --- | --- | --- | --- | --- |
+| Production S3, routed | 20.5% | 5 | – | 0 / 1 |
+| **Pair, 10% cutoff** | **7.7%** | **5** | 3 / 3 | 0 / 1 |
+| Pair, 12.5% cutoff | 10.5% | 5 | 3 / 3 | 0 / 1 |
+| Pair, 10% cutoff + copy rule | 8.7% | 3 | 3 / 1 | 0 / 1 |
+| S3-B4k, 10% cutoff | 7.9% | 7 | 1 / 3 | 0 / 1 |
+| BERT C, 10% cutoff | 10.6% | 7 | 3 / 5 | 1 / 1 |
+
+- **Primary arm:** the pair at the frozen 10% cutoff.
+- **Minimum sample:** 220 scam pages, for a non-inferiority margin of 0.06 of the scams. This is
+  about 10 weeks at the gap rate, so about mid-February 2027. The deadline is 2027-03-01.
+- **Acceptance:** all of these must pass.
+  - LLM share at most 12%.
+  - Missed scams: the upper bound of the difference is at most 0.06.
+  - Phishing and L1: at most 2 more misses than production.
+  - False blocks: at most 1 per 1,000 legit pages.
+  - False casino decisions: within the limit of section 7 of the protocol.
+- **Label review:** the user reviews the disagreement pages blind.
+
+### 5. Recommendation: the single most valuable next experiment
+
+**Run the pre-registered holdout test of the frozen pair** (S3-B4k seed 1 + BERT C seed 3, mean
+probabilities, frozen 10% cutoff). The copy rule is a secondary arm.
+
+- **Expected benefit:**
+  - On the gap, the frozen pair uses 7.7% LLM calls against 20.5%, with the same 5 missed scams and
+    no false block.
+  - If the holdout confirms it, the LLM calls fall by about 60% (from about 205 to about 80 per
+    1,000 pages).
+  - With the copy rule, the gap result is 3 missed scams at 8.7%.
+- **Rationale:**
+  - It is the only result in runs 10 to 14 that reaches the 5–10% objective at production detection
+    with operating points chosen before the test.
+  - The remaining errors are 3 password-form copies of organizations outside the pack. Neither more
+    training data (run 12) nor S3 variants (run 13) fixed them. A test of the routing decides first
+    whether that error class is the only gap left.
+  - Every other idea depends on this result.
+- **Cost:**
+  - No training, no collection and no paid labeling.
+  - About 1 hour of Dev Box time: an S3 refit and BERT C scoring at 0.26 s per page.
+  - About 1–2 hours of blind review of the disagreement pages by the user.
+  - The calendar time: about 220 holdout scams, about mid-February 2027.
+  - The LLM cost of the labeler that already runs. At the gap rate this is about $1.20 per 1,000 labelled
+    pages, so the money saving at the current volume is small. The objective is the LLM share.
+- **Not before the result:**
+  - no Pi change (the pair needs BERT on the Pi, and a shadow run is a separate approval);
+  - no new training;
+  - no change to the labels or the cutoffs.
+- **While the holdout fills (optional, pre-holdout data only, no BERT training):** develop a
+  "claimed organization vs host" signal for organizations outside the pack, with the copy signal
+  as its first part. It targets the only error class that the pair does not fix. It is ready as a
+  candidate for the next holdout cycle.
+
+**Checkpoints to keep:** BERT C seeds 1 to 3 (seed 3 is the frozen one; 1 and 2 are for the
+sensitivity check), the S3 prep and run files in `s3pp/`, and the gap store. The D checkpoints and
+the PhreshPhish downloads are not needed for the holdout.
+
 ## Phase 2, run 13: PhreshPhish knowledge in S3, URL-path diagnostic, error overlap (16 December 2026)
 
 The user asked for three ways to give S3 the PhreshPhish knowledge, a URL-path diagnostic for the
