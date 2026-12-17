@@ -121,6 +121,21 @@ def main() -> None:
         "llm_share": {"frozen": round(float(ref_llm[sel].mean()), 4), "app": round(float(app_llm[sel].mean()), 4)},
         "missed_scams": {"frozen": missed(ref_llm, ref), "app": missed(app_llm, app)},
         "cutoff": cutoff, "seconds": round(time.time() - t0)}
+    # 5. The classifications that the pipeline itself wrote (`trawler run` on the dev store), if any.
+    rows = {r["uuid"]: r for r in db.execute("SELECT uuid, p_legit, p_casino, p_scam, route, local_class "
+                                              "FROM classifications")}
+    have = [i for i, g in enumerate(gap) if g["uuid"] in rows]
+    if have:
+        pp = np.array([[rows[gap[i]["uuid"]][k] for k in ("p_legit", "p_casino", "p_scam")] for i in have])
+        route_llm = np.array([rows[gap[i]["uuid"]]["route"] == "llm" for i in have])
+        out["pipeline"] = {
+            "gap_pages_classified": len(have),
+            "kit_or_other_decided_first": len(gap) - len(have),
+            "max_abs_diff_vs_frozen": float(np.abs(pp - ref[have]).max()),
+            "route_changes_vs_frozen": int((route_llm != ref_llm[have]).sum()),
+            "local_class_changes": int(sum(1 for j, i in enumerate(have) if not route_llm[j]
+                                           and CLASSES.index(rows[gap[i]["uuid"]]["local_class"]) != ref[i].argmax())),
+            "llm_share": {"frozen": round(float(ref_llm[have].mean()), 4), "pipeline": round(float(route_llm.mean()), 4)}}
     print(json.dumps(out, indent=1))
     (SUMMARY / "app-verify.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 

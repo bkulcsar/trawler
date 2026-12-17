@@ -135,3 +135,25 @@ A release bundle (source, pinned requirements, model artifacts) goes to the Pi. 
 makes a virtual environment, checks the artifact hashes, runs the store migrations and installs
 one systemd service. A new release goes into its own folder, so a rollback is one link change.
 The API keys stay in `~/.config/trawler/env` (mode 600) on the Pi only.
+
+## 10. Known limitations of the prototype
+
+- **Not tested on a Pi yet.** The install script, the systemd units and the benchmark ran only in
+  parts on the Dev Box (Windows). The first Pi install is the real test of `deploy/install.sh`.
+- **Speed.** The fp32 BERT needs about 0.4 s for each page on the Dev Box (4 threads). A Pi 4 is
+  slower (estimate: 2 to 4 s for each page with 2 threads). The expected volume (about 500 pages a
+  day, about 300 after the filter) needs well under one hour of CPU each day. A large backfill
+  takes longer.
+- **INT8 is not equivalent.** It changes 76 of 3,204 routes. Use it only after a new routing
+  check, for example if the Pi is too slow.
+- **No accuracy in the application.** The web app shows operational counts only. The error rates
+  of the hybrid on new data come from the research holdout, not from the application.
+- **One user, LAN only.** One password, no TLS, no user accounts. Do not expose the web app to
+  the internet.
+- **Screenshots** come from the source (urlscan.io). The application never renders a page itself.
+- **Campaigns** are simple groups (same registered domain, same title, kit copy). They can join
+  two unrelated sites with a generic title, and they do not follow a campaign across hosting
+  services.
+- **Resources view on Windows.** Without `/proc` (or the optional `psutil`), the process memory
+  and CPU values are empty. On the Pi they come from `/proc`.
+- **The research collector** needs the old application (`541977d`); the prototype does not run it.

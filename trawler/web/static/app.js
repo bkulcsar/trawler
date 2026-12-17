@@ -572,7 +572,10 @@ async function viewSite(host) {
         "Scan time", h("span", { class: "num", text: short(sc.scan_time || st.first_scan) }),
         "Source", h("span", { text: `${st.source || "–"} ${st.origin ? "· " + st.origin : ""}` })));
   } else {
-    evidence = h("div", { class: "card" }, h("h2", { text: "Page evidence" }), shot, h("div", { class: "muted", text: "No saved page (the filter removed it before it was fetched, or the retention removed it)." }));
+    evidence = h("div", { class: "card" }, h("h2", { text: "Page evidence" }), shot,
+      h("div", { class: "muted", text: "No saved page (the filter removed it before it was fetched, or the retention removed it)." }),
+      st.title ? h("div", { class: "small", style: { marginTop: "10px" }, text: "Title from the scan (shown as plain text)" }) : null,
+      st.title ? h("pre", { class: "untrusted", text: st.title }) : null);
     var scan = h("div", { class: "card" }, h("h2", { text: "Domain and certificate" }), h("div", { class: "kv" },
       "URL", h("code", { class: "mono", text: st.url || "–" }), "Registered domain", h("span", { class: "mono", text: st.registered_domain || "–" }),
       "TLS issuer", h("span", { text: st.tls_issuer || "–" }), "IP / ASN", h("span", { class: "mono", text: [st.ip, st.asn, st.country].filter(Boolean).join(" · ") || "–" }),
