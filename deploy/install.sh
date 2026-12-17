@@ -3,6 +3,10 @@
 #
 #   bash install.sh <folder>      the folder with trawler-app-*.tar.gz (and trawler-model-*.tar, SHA256SUMS)
 #
+# The model: a trawler-model-*.tar in the folder is installed from there (offline). Without one,
+# the script downloads the model release that the app pins (trawler/hybrid/releases.json) from
+# GitHub Releases and checks its SHA-256. An installed model that is correct is not downloaded again.
+#
 # The same command installs the first time and updates later. It keeps the config, the keys, the
 # store and the models. Layout (TRAWLER_HOME, default ~/trawler):
 #
@@ -18,7 +22,8 @@
 # self-test with the new release; switch `current`; restart the service; wait for /healthz.
 # If the new release does not become healthy, the script switches back to the previous one.
 #
-# Settings (environment variables): RUN_TESTS=1, START=1, BACKUP_TIMER=1, TRAWLER_HOME=~/trawler
+# Settings (environment variables): RUN_TESTS=1, START=1, BACKUP_TIMER=1, TRAWLER_HOME=~/trawler,
+# MODEL_DOWNLOAD=1 (0: never download; then the model must be in the folder or installed already)
 set -euo pipefail
 
 SRC="${1:-}"
@@ -28,6 +33,7 @@ HOME_DIR="${TRAWLER_HOME:-$HOME/trawler}"
 RUN_TESTS="${RUN_TESTS:-1}"
 START="${START:-1}"
 BACKUP_TIMER="${BACKUP_TIMER:-1}"
+MODEL_DOWNLOAD="${MODEL_DOWNLOAD:-1}"
 ENV_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/trawler"
 ENV_FILE="$ENV_DIR/env"
 CONFIG="$HOME_DIR/trawler.yaml"
@@ -101,6 +107,13 @@ if [[ -n "$MODEL_TAR" ]]; then
         rm -rf "$tmp"
         echo "model $mname: installed in $DATA/models/$mname"
     fi
+elif [[ "$MODEL_DOWNLOAD" == "1" ]]; then
+    # The pinned model release of this app from GitHub Releases (no account, no key). It is skipped
+    # if the installed model is correct; the working model stays until the new one passes the checks.
+    (cd "$HOME_DIR" && "$TRAWLER" model download --models-dir "$DATA/models") \
+        || die "the model download failed (run the install again to continue the download)"
+else
+    echo "no model archive in $SRC and MODEL_DOWNLOAD=0: the installed model is used"
 fi
 
 say "5. The config and the secrets"

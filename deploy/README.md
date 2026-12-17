@@ -14,30 +14,40 @@ the worker and the web app. The web app is on the local network (LAN), port 8765
 | `~/trawler/data/models/hybrid-hu-2026-12/` | the classifier artifact (1.2 GB) |
 | `~/.config/trawler/env` | the secrets, mode 600. Never copy it through OneDrive. |
 
-## 1. Build the bundle on the Dev Box
+## 1. Install from GitHub (the Pi downloads everything)
 
-Commit first: the app bundle comes from `git archive HEAD`.
+The Pi needs internet access, git and about 4 GB of free disk space. No GitHub account and no key
+are necessary.
+
+```bash
+sudo apt install -y git python3-venv
+git clone https://github.com/bkulcsar/trawler.git ~/trawler-src
+cd ~/trawler-src
+python3 deploy/build_bundle.py --out ~/bundle
+bash deploy/install.sh ~/bundle
+```
+
+`build_bundle.py` makes the app bundle from the checked-out commit. `install.sh` finds no model
+archive in `~/bundle`, so it downloads the model release that this app version pins
+(`trawler/hybrid/releases.json`) from GitHub Releases. It checks the SHA-256 of the archive
+against the value in the repository, and each model file against the manifest. If the download
+stops, run the same command again: it continues from the partial file.
+
+## 2. Or: install offline from a bundle (Dev Box, OneDrive)
+
+On the Dev Box (commit first: the app bundle comes from `git archive HEAD`):
 
 ```powershell
 .venv\Scripts\python deploy\build_bundle.py --model
 ```
 
-This writes to `dist\`:
+This writes to `dist\`: `trawler-app-<version>-<commit>.tar.gz` (about 1 MB),
+`trawler-model-hybrid-hu-2026-12-fp32.tar` (1.2 GB) and `SHA256SUMS`. The bundle has no keys, no
+store and no research data. You can also put the model archive from the GitHub release into the
+folder in place of `--model`.
 
-- `trawler-app-<version>-<commit>.tar.gz` (about 1 MB);
-- `trawler-model-hybrid-hu-2026-12-fp32.tar` (about 1.25 GB);
-- `SHA256SUMS`.
-
-The bundle has no keys, no store and no research data. For a code update, build without
-`--model` and copy only the app bundle and `SHA256SUMS`.
-
-## 2. Copy the bundle to the Pi
-
-Put the three files into one OneDrive folder. On the Pi (Raspberry Pi Connect, shell), copy them
-to a local folder, for example `~/bundle/`. Check the space first: the install needs about 3 GB.
-After the install, delete the bundle from OneDrive.
-
-## 3. Install (the first time)
+Put the files into one OneDrive folder. On the Pi, copy them to a local folder, for example
+`~/bundle/`. After the install, delete the bundle from OneDrive.
 
 ```bash
 cd ~/bundle
@@ -45,13 +55,19 @@ tar -xzf trawler-app-*.tar.gz --wildcards '*/deploy/install.sh' --strip-componen
 bash install.sh ~/bundle
 ```
 
+A model archive in the folder always wins. Set `MODEL_DOWNLOAD=0` to make sure that the script
+never downloads.
+
+## 3. What the install script does
+
 The script:
 
 1. checks the system: 64-bit, Python 3.12 or later, memory, disk, clock;
 2. checks the SHA-256 hashes of the bundle;
 3. unpacks the release and makes its `.venv` from `requirements-pi.txt`. Every package is pinned
    and has a hash, and all are binary wheels;
-4. installs the model in `~/trawler/data/models/`;
+4. installs the model in `~/trawler/data/models/`: from the archive in the folder, or from
+   GitHub Releases. A correct installed model is not downloaded again;
 5. writes `~/.config/trawler/env` (empty keys) and `~/trawler/trawler.yaml`, if they do not
    exist. Then it checks the model hashes;
 6. backs up the store, if one exists;
@@ -112,14 +128,35 @@ end the LLM credit pause, and the safe settings.
 
 ## Update
 
-Build a new app bundle on the Dev Box, copy it, and run the same command:
+From GitHub:
 
 ```bash
-bash ~/trawler/current/deploy/install.sh ~/bundle
+cd ~/trawler-src && git pull
+python3 deploy/build_bundle.py --out ~/bundle
+bash deploy/install.sh ~/bundle
 ```
+
+From a bundle: build a new app bundle on the Dev Box, copy it, and run
+`bash ~/trawler/current/deploy/install.sh ~/bundle`.
+
+The model is downloaded again only if the new app version pins a different model release, or if
+the installed files do not match the hashes. A new model release has a new folder name, so the
+earlier model stays installed for a rollback of the app. If the new app pins a new model, set
+`hybrid.model` in `~/trawler/trawler.yaml` to its folder name (the install prints a note).
 
 The old release stays in `releases/`. The store is backed up before the switch
 (`data/backups/before-<release>.db`).
+
+### The model alone
+
+```bash
+T=~/trawler/current/.venv/bin/trawler
+cd ~/trawler
+$T model list                          # pinned releases, installed models, the configured one
+$T model download                      # the pinned release (skipped if correct)
+$T model download --version model-hu-2026-12 --force   # install again
+$T model rollback                      # back to the model folder that the last install replaced
+```
 
 ## Rollback
 

@@ -6,7 +6,8 @@
 
 Output in dist/ (git ignores it):
     trawler-app-<version>-<commit>.tar.gz     source, pinned requirements, deploy scripts, tests
-    trawler-model-<name>-<variants>.tar       the classifier artifact folder (manifest, hashes inside)
+    trawler-model-<name>-<variants>.tar       the classifier artifact folder (manifest, hashes inside),
+                                              plus deploy/model/ (model card, license, notices)
     SHA256SUMS                                the hashes of the files above
 
 The app bundle comes from `git archive HEAD`: commit first. A model bundle changes only with a new
@@ -26,6 +27,7 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+NOTICES = ROOT / "deploy" / "model"     # files added to every model archive (not in the manifest)
 APP_PATHS = ["trawler", "tests", "deploy", "docs", "pyproject.toml", "requirements-pi.txt", "README.md", "LICENSE",
              "NOTICE", "SECURITY.md", "CONTRIBUTING.md", ".gitattributes"]
 
@@ -74,10 +76,16 @@ def model_bundle(out: Path, folder: Path, variants: list[str]) -> Path:
     for f in files:
         if not (folder / f).is_file():
             sys.exit(f"missing {folder / f}")
+    notices = sorted(p for p in NOTICES.iterdir() if p.is_file())     # model card, license, notices
     path = out / f"trawler-model-{m['name']}-{'-'.join(variants)}.tar"
-    with tarfile.open(path, "w") as tar:
-        for f in files:
-            tar.add(folder / f, arcname=f"{m['name']}/{f}")
+    with tarfile.open(path, "w", format=tarfile.PAX_FORMAT) as tar:
+        for src, arc in [(folder / f, f) for f in files] + [(p, p.name) for p in notices]:
+            ti = tar.gettarinfo(src, arcname=f"{m['name']}/{arc}")
+            ti.uid = ti.gid = 0
+            ti.uname = ti.gname = ""
+            ti.mode = 0o644
+            with open(src, "rb") as fh:
+                tar.addfile(ti, fh)
     return path
 
 

@@ -131,14 +131,16 @@ class Config:
         env = (getattr(self, section) if isinstance(section, str) else section).api_key_env
         return (os.environ.get(env, "").strip() or None) if env else None
 
+    def models_path(self) -> Path:
+        """The folder of the model folders (models_dir; a relative path is under data_dir)."""
+        base = Path(self.models_dir)
+        return base if base.is_absolute() else Path(self.data_dir) / base
+
     def model_folder(self) -> Path:
         m = Path(self.hybrid.model)
         if m.is_absolute() or len(m.parts) > 1:
             return m
-        base = Path(self.models_dir)
-        if not base.is_absolute():
-            base = Path(self.data_dir) / base
-        return base / m
+        return self.models_path() / m
 
     def public(self) -> dict:
         """The config without secrets, for the web app: the names of the environment variables

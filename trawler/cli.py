@@ -7,6 +7,7 @@
     trawler status                                    the store: pages, states, health, cost
     trawler import pages|kit-refs|kit-refs-file ...   data of older Trawler stores (read-only)
     trawler export sites|reviews|kit-refs             harmful sites, human reviews, kit references
+    trawler model download|list|rollback              the model releases (GitHub Releases)
     trawler model check|self-test|benchmark           the hybrid model artifact
     trawler backup [--out FILE] / restore FILE        a consistent copy of the store
     trawler pack list|new|check                       the country packs (docs/packs.md)
@@ -184,10 +185,40 @@ def cmd_export(args) -> None:
         sys.stdout.write(text)
 
 
+def cmd_model_release(args, cfg) -> None:
+    from .hybrid import release
+    models = Path(args.models_dir) if args.models_dir else cfg.models_path()
+    try:
+        if args.action == "download":
+            r = release.install(models, args.version, force=args.force, keep_archive=args.keep_archive,
+                                out=release.stderr, url=args.url)
+            if Path(cfg.hybrid.model).name != r["name"]:
+                release.stderr(f"note: the config uses hybrid.model {cfg.hybrid.model!r}. To use this model, set "
+                               f"hybrid.model: {r['name']} in the config and restart Trawler.")
+            print(json.dumps(r))
+        elif args.action == "rollback":
+            name = release.resolve(args.version).name if args.version else Path(cfg.hybrid.model).name
+            release.rollback(models, name, out=release.stderr)
+        else:
+            rows = release.listing(models, Path(cfg.hybrid.model).name)
+            print(f"models folder: {models}")
+            for r in rows:
+                flags = [k for k in ("default", "configured") if r[k]]
+                state = "present" if r["present"] else "not installed"
+                if r["earlier_copy"]:
+                    state += ", earlier copy kept"
+                print(f"  {r['tag']:<22} {r['name']:<22} {r['size_mb']:>8,.1f} MB  {state}"
+                      + (f"  [{', '.join(flags)}]" if flags else ""))
+    except release.ReleaseError as e:
+        sys.exit(f"model {args.action}: {e}")
+
+
 def cmd_model(args) -> None:
     cfg = load_config(args)
+    if args.action in ("download", "rollback", "list"):
+        return cmd_model_release(args, cfg)
     from . import hybrid
-    folder = cfg.model_folder()
+    folder = Path(args.models_dir) / Path(cfg.hybrid.model).name if args.models_dir else cfg.model_folder()
     if args.action == "check":
         try:
             m = hybrid.read_manifest(folder)
@@ -326,7 +357,12 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--decided-by", action="append", choices=("human", "llm", "kit", "hybrid"))
     e.add_argument("--include-holdout", action="store_true", help="reviews: also the research holdout window")
     m = sub.add_parser("model", help="the hybrid model artifact")
-    m.add_argument("action", choices=("check", "self-test", "benchmark"))
+    m.add_argument("action", choices=("download", "list", "rollback", "check", "self-test", "benchmark"))
+    m.add_argument("--version", help="download/rollback: a model release tag (default: the pinned release)")
+    m.add_argument("--models-dir", help="the folder of the model folders (default: models_dir of the config)")
+    m.add_argument("--force", action="store_true", help="download: install again even if the model is correct")
+    m.add_argument("--keep-archive", action="store_true", help="download: keep the downloaded archive")
+    m.add_argument("--url", help="download: a mirror of the release asset (the recorded SHA-256 must match)")
     m.add_argument("--variant", choices=("fp32", "int8"))
     m.add_argument("--threads", type=int)
     m.add_argument("--pages", type=int, default=50, help="benchmark: pages from the store (or synthetic pages)")

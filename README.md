@@ -37,6 +37,7 @@ To add a country, you write a new pack. You do not change the code.
   tools are done. 147 tests pass.
 - **Verified:** the application gives the same routes as the frozen research model
   (0 changes on 3,146 development pages).
+- **The trained model is public:** GitHub release `model-hu-2026-12` (CC BY-NC 4.0).
 - **Not done yet:** the first install on the Raspberry Pi, and a speed test on the Pi.
 - **Next:** run on the Pi, measure the accuracy on new data (a sealed holdout set), and tune.
 
@@ -52,29 +53,44 @@ There is no production deployment.
 | `research/` | the research code and the result summaries of the classifier |
 | `docs/` | architecture, country packs, extension guides |
 
-The model files and all data are not in the repository.
+The model files and all data are not in the repository. The model is a GitHub release.
 
 ## Quick start (development computer)
 
-Python 3.12 or later.
+Python 3.12 or later. No GitHub account and no API key are necessary.
 
 ```
+git clone https://github.com/bkulcsar/trawler.git
+cd trawler
 python -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-python -m pytest -q
-trawler init --source offline
-trawler serve            # http://127.0.0.1:8765/
+.venv/bin/pip install -e ".[dev]"        # Windows: .venv\Scripts\pip
+.venv/bin/trawler model download         # the pinned model, 1.2 GB, SHA-256 checked
+.venv/bin/trawler model self-test        # the model gives the recorded results
+.venv/bin/python -m pytest -q
 ```
 
-The classifier needs the model folder `data/models/hybrid-hu-2026-12/`.
+`trawler model download` gets the model release that this version of the code pins
+(`trawler/hybrid/releases.json`) from
+[GitHub Releases](https://github.com/bkulcsar/trawler/releases/tag/model-hu-2026-12) into
+`data/models/`. It skips the download if the installed model is correct. On Linux (or Codex
+Cloud), `bash deploy/codex-setup.sh` does all of these steps.
+
+To run the app on stored data without live collection: `trawler init --source offline`, then
+`trawler serve` (http://127.0.0.1:8765/).
 
 ## More information
 
 - Architecture and decisions: [docs/architecture.md](docs/architecture.md)
 - Raspberry Pi deployment: [deploy/README.md](deploy/README.md)
+- Application and model releases (versions): [docs/model-releases.md](docs/model-releases.md)
+- Model card: [deploy/model/MODEL_CARD.md](deploy/model/MODEL_CARD.md)
 - Country packs: [docs/packs.md](docs/packs.md)
 - Security rules: [SECURITY.md](SECURITY.md)
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The source code: Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The trained model (GitHub release `model-hu-2026-12`): CC BY-NC 4.0, non-commercial use only.
+It is based on mmBERT-base (MIT) and was trained partly with PhreshPhish data (CC BY 4.0). See
+[deploy/model/THIRD_PARTY_NOTICES.md](deploy/model/THIRD_PARTY_NOTICES.md).

@@ -1,0 +1,17 @@
+{
+ "default": "model-hu-2026-12",
+ "releases": {
+  "model-hu-2026-12": {
+   "name": "hybrid-hu-2026-12",
+   "asset": "trawler-model-hybrid-hu-2026-12-fp32.tar",
+   "url": "https://github.com/bkulcsar/trawler/releases/download/model-hu-2026-12/trawler-model-hybrid-hu-2026-12-fp32.tar",
+   "size": 1287608320,
+   "sha256": "984fe5ffcd04b9b9f8c8e71cd51c5980023d54cc4b5a43b5004b8facf6e21902",
+   "manifest_sha256": "24a4fddc5c39396ee00573156800ce0f961235355fb70f2f5cc9809265c56867",
+   "variants": [
+    "fp32"
+   ],
+   "license": "CC-BY-NC-4.0"
+  }
+ }
+}
