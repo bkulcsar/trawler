@@ -1,0 +1,5868 @@
+{
+ "note": "Run 14: what stops a 10% LLM budget. Existing predictions only, no training, no new data.",
+ "evidence_read_by_each_model": {
+  "S3": "hostname and registration numbers, brand matcher, title brand and lure words, domain and certificate age, TLS issuer, country, ASN, server, form flags, link and request counts, redirect flags; text head: title, description, the first 1,500 characters of visible text. No URL path, no trust signs, no screenshot.",
+  "BERT C": "the 'plain' input, first 512 tokens: URL with path, title, description, brand line (claimed brand, official domain, relation), form line (fields, destination), visible text. No domain or certificate age, no ASN or country, no link hosts, no screenshot.",
+  "reference label": "the batch LLM labeler (first layer, a second layer for unsure or sampled pages) read the text evidence: hostname, URL path, domain age, certificate, country, network, language, title, description, form fields and destinations, link hosts, up to 4,000 characters of visible text. The batch requests have no image: the gap labels were made without the screenshot."
+ },
+ "s3_variant": "S3-B4k-l0.25",
+ "gap form rule": {
+  "pages_share": 0.0964,
+  "scams": 5
+ },
+ "gap copy rule": {
+  "pages_share": 0.0103,
+  "scams": 2
+ },
+ "gap combos": {
+  "target": "production S3, routed",
+  "target_missed": 5,
+  "production S3 | uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 10.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "budget_to_match_target_per_seed": [
+    27.5
+   ]
+  },
+  "S3-B4k | uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 9.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 6.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 5.0,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 5.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.67,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    18.0,
+    17.5,
+    15.0
+   ]
+  },
+  "BERT C | uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 10.67,
+    "missed_by_type": {
+     "phishing": 1.67,
+     "lookalike": 6.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 11
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.67,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.67,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.33,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.67,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 4,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "budget_to_match_target_per_seed": [
+    15.0,
+    13.0,
+    15.5
+   ]
+  },
+  "production S3 | scam rank": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 10.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 6.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "budget_to_match_target_per_seed": [
+    26.0
+   ]
+  },
+  "S3-B4k | scam rank": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 9.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 6.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 5.0,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    17.5,
+    17.0,
+    14.5
+   ]
+  },
+  "BERT C | scam rank": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 10.67,
+    "missed_by_type": {
+     "phishing": 1.67,
+     "lookalike": 6.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 11
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.67,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.33,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 4,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "budget_to_match_target_per_seed": [
+    14.0,
+    11.5,
+    16.0
+   ]
+  },
+  "production S3 | form rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0964,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 8.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 8.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 2.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "budget_to_match_target_per_seed": [
+    22.5
+   ]
+  },
+  "S3-B4k | form rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0964,
+    "missed_scams": 8.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 5.0,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 6.33,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 8.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 5.0,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 6.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 7.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.0,
+     "other_scam": 2.33
+    },
+    "local_false_scam_on_legit": 1.67,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 3.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 0
+   },
+   "budget_to_match_target_per_seed": [
+    15.5,
+    15.5,
+    15.5
+   ]
+  },
+  "BERT C | form rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0964,
+    "missed_scams": 17.33,
+    "missed_by_type": {
+     "phishing": 1.67,
+     "lookalike": 5.0,
+     "other_scam": 10.67
+    },
+    "local_false_scam_on_legit": 9.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 18
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 15.0,
+    "missed_by_type": {
+     "phishing": 1.67,
+     "lookalike": 5.0,
+     "other_scam": 8.33
+    },
+    "local_false_scam_on_legit": 6.67,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 17
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 9.33,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 4.67,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 1.67,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 9
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 6.33,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 4.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 2.67,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    18.5,
+    17.5,
+    14.5
+   ]
+  },
+  "production S3 | copy rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 6.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 5.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 3.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    17.5
+   ]
+  },
+  "S3-B4k | copy rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 8.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 6.0,
+     "other_scam": 2.33
+    },
+    "local_false_scam_on_legit": 1.33,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 5.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 3.67,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "budget_to_match_target_per_seed": [
+    8.0,
+    8.5,
+    11.0
+   ]
+  },
+  "BERT C | copy rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 10.0,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 5.33,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 1.67,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 10
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 4.0,
+     "other_scam": 1.67
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 3.33,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 2.67,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.67,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 2.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 2.0,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 4,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    11.5,
+    10.5,
+    8.5
+   ]
+  },
+  "production S3 + BERT C | mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 8.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.67,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 4,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    17.5,
+    12.0,
+    7.5
+   ]
+  },
+  "S3-B4k + BERT C | mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.67,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 5.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 4,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    12.5,
+    12.0,
+    7.0
+   ]
+  },
+  "production S3 + BERT C | mean, scam rank": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.33,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 4,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    16.5,
+    11.0,
+    7.0
+   ]
+  },
+  "S3-B4k + BERT C | mean, scam rank": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 7.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.33,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    13.5,
+    11.5,
+    6.5
+   ]
+  },
+  "production S3 + BERT C | disagreement first": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 8.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.67,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 4,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    17.5,
+    12.0,
+    7.5
+   ]
+  },
+  "S3-B4k + BERT C | disagreement first": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.67,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 5.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 4,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    12.5,
+    12.0,
+    7.0
+   ]
+  },
+  "production S3 + BERT C | either flags, half budget each": {
+   "5%": {
+    "referred_share": 0.0442,
+    "missed_scams": 8.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.67,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 2.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.0824,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.33,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 1.33,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "12.5%": {
+    "referred_share": 0.101,
+    "missed_scams": 6.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1205,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.1598,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "budget_to_match_target_per_seed": [
+    24.5,
+    17.0,
+    10.5
+   ]
+  },
+  "S3-B4k + BERT C | either flags, half budget each": {
+   "5%": {
+    "referred_share": 0.0444,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 6.67,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 1.67,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "10%": {
+    "referred_share": 0.0817,
+    "missed_scams": 6.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.67,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "12.5%": {
+    "referred_share": 0.1007,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 5.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1203,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.1594,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 3.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "budget_to_match_target_per_seed": [
+    16.0,
+    14.0,
+    10.0
+   ]
+  },
+  "production S3 + BERT C | form rule + mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0964,
+    "missed_scams": 10.67,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 5.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 4.67,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 9.33,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 5.0,
+     "other_scam": 3.67
+    },
+    "local_false_scam_on_legit": 3.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 7
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.67,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 5.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.33,
+     "other_scam": 0.67
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 3.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 3.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 0
+   },
+   "budget_to_match_target_per_seed": [
+    16.5,
+    13.5,
+    13.0
+   ]
+  },
+  "S3-B4k + BERT C | form rule + mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0964,
+    "missed_scams": 10.67,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 5.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 5.33,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 8.33,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 5.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 3.67,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.67,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.67,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.33,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 2,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 2.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 2.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 0
+   },
+   "budget_to_match_target_per_seed": [
+    15.5,
+    12.5,
+    13.0
+   ]
+  },
+  "production S3 + BERT C | copy rule + mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 6.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.67,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 4.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 3.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 3.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 2.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 0
+   },
+   "budget_to_match_target_per_seed": [
+    9.0,
+    9.5,
+    7.0
+   ]
+  },
+  "S3-B4k + BERT C | copy rule + mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0502,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 5.67,
+     "other_scam": 0.33
+    },
+    "local_false_scam_on_legit": 0.67,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 4.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 4.33,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "12.5%": {
+    "referred_share": 0.1252,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 3.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "15%": {
+    "referred_share": 0.1501,
+    "missed_scams": 2.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 2.67,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "20%": {
+    "referred_share": 0.2001,
+    "missed_scams": 2.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 2.0,
+     "other_scam": 0.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 3,
+    "vs_target_newly_missed_distinct": 0
+   },
+   "budget_to_match_target_per_seed": [
+    9.0,
+    10.0,
+    5.0
+   ]
+  },
+  "upper bound: S3-B4k or BERT C catches (each at the budget, up to twice the LLM use)": {
+   "5%": 6.33,
+   "10%": 4.67,
+   "12.5%": 4.0,
+   "15%": 3.67,
+   "20%": 2.67
+  }
+ },
+ "gap residual pages": [
+  {
+   "page": "G01",
+   "kind": "recovered: target drops, a candidate catches (2 or more seeds)",
+   "category": "lookalike",
+   "lookalike_tier": "L2",
+   "campaign": "K01",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "drop",
+    "p_scam": 0.0002,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 14.3
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.0067,
+     0.0022,
+     0.0025
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     4.7,
+     6.5,
+     6.3
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "missed",
+     "LLM"
+    ],
+    "missed_seeds_10%": 2,
+    "p_scam": [
+     0.0005,
+     0.0001,
+     0.0137
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     14.8,
+     48.2,
+     4.9
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 154,
+    "llm_text_chars": 154,
+    "s3_text_head_reads_chars": 154,
+    "bert_tokens": 96,
+    "bert_truncated": false,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 2.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 154
+   },
+   "label_source": "sonnet",
+   "label_confidence": "low",
+   "label_chain": [
+    "haiku: lookalike (medium)",
+    "sonnet: lookalike (low)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only); the visible text is thin, so the label rests on the hostname, form and metadata"
+  },
+  {
+   "page": "G02",
+   "kind": "recovered: target drops, a candidate catches (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K02",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "drop",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 29.5
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "LLM",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "LLM",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 2,
+    "p_scam": [
+     0.0001,
+     0.0017,
+     0.0003
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     21.2,
+     7.4,
+     14.8
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "local scam",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.9333,
+     0.9977,
+     0.0995
+    ],
+    "argmax": [
+     "scam",
+     "scam",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     1.1,
+     10.5,
+     1.2
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 2678,
+    "llm_text_chars": 2678,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 1054,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 144.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 2678
+   },
+   "label_source": "sonnet",
+   "label_confidence": "medium",
+   "label_chain": [
+    "haiku: other_scam (low)",
+    "sonnet: other_scam (medium)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  },
+  {
+   "page": "G03",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K03",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.9999,
+    "referral_10%": "local scam",
+    "referred_from_budget_%": 18.1
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "LLM",
+     "local scam",
+     "local scam"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "local scam"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.9989,
+     0.9995,
+     0.9996
+    ],
+    "argmax": [
+     "scam",
+     "scam",
+     "scam"
+    ],
+    "referred_from_budget_%": [
+     9.2,
+     10.9,
+     13.0
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "LLM",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0001,
+     0.0015,
+     0.0019
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     20.8,
+     12.7,
+     17.1
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 315,
+    "llm_text_chars": 315,
+    "s3_text_head_reads_chars": 315,
+    "bert_tokens": 155,
+    "bert_truncated": false,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 0.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 315
+   },
+   "label_source": "sonnet",
+   "label_confidence": "low",
+   "label_chain": [
+    "haiku: other_scam (low)",
+    "sonnet: other_scam (low)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  },
+  {
+   "page": "G04",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "lookalike",
+   "lookalike_tier": "L1",
+   "campaign": "K04",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 42.7
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     59.0,
+     76.7,
+     72.7
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "LLM",
+     "missed"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 2,
+    "p_scam": [
+     0.0009,
+     0.0034,
+     0.003
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     12.1,
+     8.5,
+     12.5
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 2932,
+    "llm_text_chars": 2932,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 1101,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 6,
+    "password_or_card_field": true,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": true,
+    "domain_age_days": 3944.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 2932
+   },
+   "label_source": "sonnet",
+   "label_confidence": "medium",
+   "label_chain": [
+    "haiku: phishing (high)",
+    "sonnet: lookalike (medium)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  },
+  {
+   "page": "G05",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "lookalike",
+   "lookalike_tier": "L1",
+   "campaign": "K05",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 53.3
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     50.2,
+     62.0,
+     74.0
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0002
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     43.7,
+     57.3,
+     51.6
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 4000,
+    "llm_text_chars": 4000,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 1835,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 3,
+    "password_or_card_field": true,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": true,
+    "domain_age_days": 0.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 4000
+   },
+   "label_source": "sonnet",
+   "label_confidence": "medium",
+   "label_chain": [
+    "haiku: phishing (high)",
+    "sonnet: lookalike (medium)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  },
+  {
+   "page": "G06",
+   "kind": "shared miss: target drops, both candidates miss",
+   "category": "lookalike",
+   "lookalike_tier": "L3",
+   "campaign": "K06",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "drop",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 27.2
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     56.6,
+     58.5,
+     55.3
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0001,
+     0.0001,
+     0.0003
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     28.8,
+     36.5,
+     40.7
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 1927,
+    "llm_text_chars": 1927,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 780,
+    "bert_truncated": true,
+    "url_has_path": true,
+    "brand_line": false,
+    "form_fields": 1,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 240.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 1927
+   },
+   "label_source": "sonnet",
+   "label_confidence": "low",
+   "label_chain": [
+    "haiku: lookalike (medium)",
+    "sonnet: lookalike (low)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  },
+  {
+   "page": "G07",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "phishing",
+   "lookalike_tier": null,
+   "campaign": "K07",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0004,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 13.0
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "LLM"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0002,
+     0.0001,
+     0.0003
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     15.2,
+     17.2,
+     13.9
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     77.7,
+     65.9,
+     67.6
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 580,
+    "llm_text_chars": 580,
+    "s3_text_head_reads_chars": 580,
+    "bert_tokens": 270,
+    "bert_truncated": false,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 2,
+    "password_or_card_field": true,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": true,
+    "domain_age_days": 4.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 580
+   },
+   "label_source": "sonnet",
+   "label_confidence": "medium",
+   "label_chain": [
+    "haiku: phishing (medium)",
+    "sonnet: phishing (medium)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  },
+  {
+   "page": "G08",
+   "kind": "unstable: target catches, a candidate misses in 1 seed",
+   "category": "lookalike",
+   "lookalike_tier": "L3",
+   "campaign": "K08",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0066,
+    "referral_10%": "LLM",
+    "referred_from_budget_%": 4.7
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.0031,
+     0.0049,
+     0.0051
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     6.3,
+     4.9,
+     5.2
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 1,
+    "p_scam": [
+     0.0011,
+     0.0033,
+     0.1821
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     10.4,
+     9.1,
+     0.7
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 141,
+    "llm_text_chars": 141,
+    "s3_text_head_reads_chars": 141,
+    "bert_tokens": 107,
+    "bert_truncated": false,
+    "url_has_path": false,
+    "brand_line": true,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": true,
+    "intl_brand": false,
+    "brand_or_form_rule": true,
+    "domain_age_days": 385.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 141
+   },
+   "label_source": "sonnet",
+   "label_confidence": "medium",
+   "label_chain": [
+    "haiku: lookalike (medium)",
+    "sonnet: lookalike (medium)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only); the visible text is thin, so the label rests on the hostname, form and metadata"
+  },
+  {
+   "page": "G09",
+   "kind": "shared miss: target drops, both candidates miss",
+   "category": "lookalike",
+   "lookalike_tier": "L3",
+   "campaign": "K09",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "drop",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 51.9
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     44.2,
+     72.4,
+     45.6
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0003,
+     0.0021
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     43.9,
+     23.7,
+     15.3
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 806,
+    "llm_text_chars": 806,
+    "s3_text_head_reads_chars": 806,
+    "bert_tokens": 378,
+    "bert_truncated": false,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 0.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 806
+   },
+   "label_source": "sonnet",
+   "label_confidence": "low",
+   "label_chain": [
+    "haiku: lookalike (medium)",
+    "sonnet: lookalike (low)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  },
+  {
+   "page": "G10",
+   "kind": "unstable: target catches, a candidate misses in 1 seed",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K10",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.9948,
+    "referral_10%": "LLM",
+    "referred_from_budget_%": 5.3
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "local scam"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.9983,
+     0.9983,
+     0.9992
+    ],
+    "argmax": [
+     "scam",
+     "scam",
+     "scam"
+    ],
+    "referred_from_budget_%": [
+     8.0,
+     7.5,
+     10.1
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "missed"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "missed"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "missed"
+    ],
+    "missed_seeds_10%": 1,
+    "p_scam": [
+     0.1923,
+     0.0433,
+     0.0012
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     0.6,
+     2.7,
+     21.9
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 2024,
+    "llm_text_chars": 2024,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 818,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 4,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 1.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 2024
+   },
+   "label_source": "sonnet",
+   "label_confidence": "low",
+   "label_chain": [
+    "haiku: other_scam (low)",
+    "sonnet: other_scam (low)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  },
+  {
+   "page": "G11",
+   "kind": "recovered: target drops, a candidate catches (2 or more seeds)",
+   "category": "lookalike",
+   "lookalike_tier": "L2",
+   "campaign": "K11",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "drop",
+    "p_scam": 0.0002,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 16.4
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0001,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     17.9,
+     27.3,
+     37.5
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.0014,
+     0.0062,
+     0.0256
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     7.9,
+     6.9,
+     3.5
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 4000,
+    "llm_text_chars": 4000,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 1525,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 1,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 0.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 4000
+   },
+   "label_source": "sonnet",
+   "label_confidence": "medium",
+   "label_chain": [
+    "haiku: lookalike (medium)",
+    "sonnet: lookalike (medium)"
+   ],
+   "human_verdict": "",
+   "screenshot_stored": true,
+   "kit_memory_decision": "",
+   "screenshot_assessment": "not needed for the reference label (made from text only)"
+  }
+ ],
+ "gap target": {
+  "model": "production S3",
+  "routed_llm_share": 0.2054,
+  "routed_missed_scams": 5
+ },
+ "october form rule": {
+  "pages_share": 0.0823,
+  "scams": 2
+ },
+ "october copy rule": {
+  "pages_share": 0.0158,
+  "scams": 1
+ },
+ "october combos": {
+  "target": "time-split S3, routed",
+  "target_missed": 1,
+  "time-split S3 | uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 6.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "budget_to_match_target_per_seed": [
+    null
+   ]
+  },
+  "S3-B4k | uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 1.0,
+     "other_scam": 7.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 9
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 4.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 4.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "budget_to_match_target_per_seed": [
+    null,
+    null,
+    null
+   ]
+  },
+  "BERT C | uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 6.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 6.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 11
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 3.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 2.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 2.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "budget_to_match_target_per_seed": [
+    21.0,
+    null,
+    27.5
+   ]
+  },
+  "time-split S3 | scam rank": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 6.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "budget_to_match_target_per_seed": [
+    null
+   ]
+  },
+  "S3-B4k | scam rank": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 1.0,
+     "other_scam": 7.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 9
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 5.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 4.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 4.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "budget_to_match_target_per_seed": [
+    null,
+    null,
+    null
+   ]
+  },
+  "BERT C | scam rank": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 7.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.67,
+     "other_scam": 6.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 11
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 3.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 3.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 2.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "budget_to_match_target_per_seed": [
+    25.5,
+    null,
+    27.5
+   ]
+  },
+  "time-split S3 | form rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0823,
+    "missed_scams": 19.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 16.0
+    },
+    "local_false_scam_on_legit": 6.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 18
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 12.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 9.0
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 11
+   },
+   "12.5%": {
+    "referred_share": 0.1255,
+    "missed_scams": 8.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 7
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "budget_to_match_target_per_seed": [
+    null
+   ]
+  },
+  "S3-B4k | form rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0823,
+    "missed_scams": 18.67,
+    "missed_by_type": {
+     "phishing": 1.67,
+     "lookalike": 2.0,
+     "other_scam": 15.0
+    },
+    "local_false_scam_on_legit": 6.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 20
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 12.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 9.67
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 13
+   },
+   "12.5%": {
+    "referred_share": 0.1255,
+    "missed_scams": 8.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 6.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 1.0,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 3.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "budget_to_match_target_per_seed": [
+    38.5,
+    34.5,
+    29.5
+   ]
+  },
+  "BERT C | form rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0823,
+    "missed_scams": 17.33,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 2.0,
+     "other_scam": 15.0
+    },
+    "local_false_scam_on_legit": 5.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 21
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 9.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.67,
+     "other_scam": 7.67
+    },
+    "local_false_scam_on_legit": 1.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 14
+   },
+   "12.5%": {
+    "referred_share": 0.1255,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 5.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 10
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 4.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 3.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 2.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "budget_to_match_target_per_seed": [
+    20.0,
+    21.0,
+    32.5
+   ]
+  },
+  "time-split S3 | copy rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 10.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 7.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 9
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 5.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "budget_to_match_target_per_seed": [
+    null
+   ]
+  },
+  "S3-B4k | copy rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 10.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 1.0,
+     "other_scam": 8.67
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 11
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 6.33,
+    "missed_by_type": {
+     "phishing": 0.67,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 3.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "budget_to_match_target_per_seed": [
+    null,
+    null,
+    null
+   ]
+  },
+  "BERT C | copy rule + uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 9.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 7.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 12
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 5.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 7
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 3.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 3.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 3.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 2.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "budget_to_match_target_per_seed": [
+    22.5,
+    null,
+    29.0
+   ]
+  },
+  "time-split S3 + BERT C | mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 4.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 1.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    16.5,
+    14.5,
+    28.0
+   ]
+  },
+  "S3-B4k + BERT C | mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 5.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "budget_to_match_target_per_seed": [
+    16.5,
+    15.5,
+    19.5
+   ]
+  },
+  "time-split S3 + BERT C | mean, scam rank": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 7
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 2.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 1.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    17.0,
+    14.5,
+    29.0
+   ]
+  },
+  "S3-B4k + BERT C | mean, scam rank": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 5.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 2.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 2.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "budget_to_match_target_per_seed": [
+    17.0,
+    15.0,
+    19.5
+   ]
+  },
+  "time-split S3 + BERT C | disagreement first": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 4.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 1.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    16.5,
+    14.5,
+    28.0
+   ]
+  },
+  "S3-B4k + BERT C | disagreement first": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 5.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 1
+   },
+   "budget_to_match_target_per_seed": [
+    16.5,
+    15.5,
+    19.5
+   ]
+  },
+  "time-split S3 + BERT C | either flags, half budget each": {
+   "5%": {
+    "referred_share": 0.0422,
+    "missed_scams": 5.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 4.33
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "10%": {
+    "referred_share": 0.0823,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "12.5%": {
+    "referred_share": 0.1014,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1201,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.1561,
+    "missed_scams": 2.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    25.5,
+    23.5,
+    29.5
+   ]
+  },
+  "S3-B4k + BERT C | either flags, half budget each": {
+   "5%": {
+    "referred_share": 0.0427,
+    "missed_scams": 7.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 5.67
+    },
+    "local_false_scam_on_legit": 1.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 8
+   },
+   "10%": {
+    "referred_share": 0.081,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 4.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 7
+   },
+   "12.5%": {
+    "referred_share": 0.1,
+    "missed_scams": 3.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "15%": {
+    "referred_share": 0.1201,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "20%": {
+    "referred_share": 0.1579,
+    "missed_scams": 1.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    25.5,
+    23.5,
+    19.0
+   ]
+  },
+  "time-split S3 + BERT C | form rule + mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0823,
+    "missed_scams": 17.67,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 14.67
+    },
+    "local_false_scam_on_legit": 3.33,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 19
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 11.33,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 2.0,
+     "other_scam": 9.0
+    },
+    "local_false_scam_on_legit": 0.33,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 12
+   },
+   "12.5%": {
+    "referred_share": 0.1255,
+    "missed_scams": 4.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 3.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 1.0,
+     "other_scam": 2.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 4
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 1.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    17.0,
+    15.5,
+    20.5
+   ]
+  },
+  "S3-B4k + BERT C | form rule + mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0823,
+    "missed_scams": 17.0,
+    "missed_by_type": {
+     "phishing": 1.0,
+     "lookalike": 2.0,
+     "other_scam": 14.0
+    },
+    "local_false_scam_on_legit": 2.0,
+    "vs_target_recovered_distinct": 0,
+    "vs_target_newly_missed_distinct": 17
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 12.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 2.0,
+     "other_scam": 9.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 13
+   },
+   "12.5%": {
+    "referred_share": 0.1255,
+    "missed_scams": 6.0,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 4.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 7
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 6
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    18.5,
+    18.5,
+    23.0
+   ]
+  },
+  "time-split S3 + BERT C | copy rule + mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 8.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.67,
+     "other_scam": 6.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 11
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 3.67,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 3.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 2.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    17.5,
+    16.0,
+    29.5
+   ]
+  },
+  "S3-B4k + BERT C | copy rule + mean, uncertain": {
+   "5%": {
+    "referred_share": 0.0501,
+    "missed_scams": 7.67,
+    "missed_by_type": {
+     "phishing": 0.33,
+     "lookalike": 1.0,
+     "other_scam": 6.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 9
+   },
+   "10%": {
+    "referred_share": 0.1002,
+    "missed_scams": 4.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 4.0
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 7
+   },
+   "12.5%": {
+    "referred_share": 0.125,
+    "missed_scams": 3.0,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.33,
+     "other_scam": 2.67
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 5
+   },
+   "15%": {
+    "referred_share": 0.1503,
+    "missed_scams": 2.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 2.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 3
+   },
+   "20%": {
+    "referred_share": 0.2004,
+    "missed_scams": 1.33,
+    "missed_by_type": {
+     "phishing": 0.0,
+     "lookalike": 0.0,
+     "other_scam": 1.33
+    },
+    "local_false_scam_on_legit": 0.0,
+    "vs_target_recovered_distinct": 1,
+    "vs_target_newly_missed_distinct": 2
+   },
+   "budget_to_match_target_per_seed": [
+    18.0,
+    16.5,
+    21.0
+   ]
+  },
+  "upper bound: S3-B4k or BERT C catches (each at the budget, up to twice the LLM use)": {
+   "5%": 4.67,
+   "10%": 1.67,
+   "12.5%": 1.33,
+   "15%": 1.0,
+   "20%": 1.0
+  }
+ },
+ "october residual pages": [
+  {
+   "page": "O01",
+   "kind": "unstable: target catches, a candidate misses in 1 seed",
+   "category": "phishing",
+   "lookalike_tier": null,
+   "campaign": "K01",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0001,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 21.3
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "missed"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 1,
+    "p_scam": [
+     0.0043,
+     0.0008,
+     0.0003
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     5.0,
+     8.6,
+     11.1
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.7516,
+     0.7388,
+     0.0129
+    ],
+    "argmax": [
+     "scam",
+     "scam",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     0.3,
+     0.7,
+     3.7
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 199,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 199,
+    "bert_tokens": 126,
+    "bert_truncated": false,
+    "url_has_path": true,
+    "brand_line": false,
+    "form_fields": 3,
+    "password_or_card_field": true,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": true,
+    "brand_or_form_rule": true,
+    "domain_age_days": 204.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 199
+   }
+  },
+  {
+   "page": "O02",
+   "kind": "unstable: target catches, a candidate misses in 1 seed",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K02",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.03,
+    "referral_10%": "LLM",
+    "referred_from_budget_%": 2.5
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.0016,
+     0.0014,
+     0.0015
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     6.9,
+     7.0,
+     6.7
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "missed",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 1,
+    "p_scam": [
+     0.0525,
+     0.0016,
+     0.1161
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     1.4,
+     10.6,
+     1.2
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 4000,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 1534,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 17,
+    "password_or_card_field": true,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": true,
+    "domain_age_days": 74.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 4000
+   }
+  },
+  {
+   "page": "O03",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K03",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 50.3
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     60.4,
+     70.3,
+     41.3
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0001
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     78.5,
+     77.6,
+     56.1
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 2570,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 878,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 3,
+    "password_or_card_field": true,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": true,
+    "domain_age_days": 2459.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 2570
+   }
+  },
+  {
+   "page": "O04",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "lookalike",
+   "lookalike_tier": "L3",
+   "campaign": "K04",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 38.3
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     51.5,
+     30.0,
+     45.0
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.006,
+     0.0084,
+     0.004
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     4.2,
+     4.7,
+     9.4
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 79,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 79,
+    "bert_tokens": 84,
+    "bert_truncated": false,
+    "url_has_path": false,
+    "brand_line": true,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": true,
+    "intl_brand": false,
+    "brand_or_form_rule": true,
+    "domain_age_days": 1467.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 79
+   }
+  },
+  {
+   "page": "O05",
+   "kind": "recovered: target drops, a candidate catches (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K05",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "drop",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 50.9
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     33.9,
+     45.3,
+     24.5
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.0668,
+     0.0146,
+     0.6965
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "scam"
+    ],
+    "referred_from_budget_%": [
+     1.2,
+     4.0,
+     0.3
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 4000,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 1882,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 19.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 4000
+   }
+  },
+  {
+   "page": "O06",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K06",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0001,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 14.6
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "LLM"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "LLM"
+    ],
+    "missed_seeds_10%": 2,
+    "p_scam": [
+     0.0001,
+     0.0001,
+     0.0011
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     17.8,
+     22.9,
+     7.5
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "LLM",
+     "missed"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0005,
+     0.0014,
+     0.001
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     12.7,
+     11.7,
+     27.5
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 4000,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 1489,
+    "bert_truncated": true,
+    "url_has_path": true,
+    "brand_line": false,
+    "form_fields": 1,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 44.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 4000
+   }
+  },
+  {
+   "page": "O07",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K07",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 32.5
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0001,
+     0.0001
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     34.5,
+     22.8,
+     19.1
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.186,
+     0.0521,
+     0.0406
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     0.4,
+     2.4,
+     2.2
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 390,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 390,
+    "bert_tokens": 199,
+    "bert_truncated": false,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 0.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 390
+   }
+  },
+  {
+   "page": "O08",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K08",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.2334,
+    "referral_10%": "LLM",
+    "referred_from_budget_%": 0.5
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.1907,
+     0.2597,
+     0.6252
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "scam"
+    ],
+    "referred_from_budget_%": [
+     0.8,
+     0.4,
+     0.4
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "missed"
+    ],
+    "missed_seeds_10%": 2,
+    "p_scam": [
+     0.004,
+     0.0007,
+     0.0012
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     4.7,
+     14.7,
+     23.4
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 2914,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 1169,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 11,
+    "password_or_card_field": true,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": true,
+    "domain_age_days": 1061.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 2914
+   }
+  },
+  {
+   "page": "O09",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K09",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0359,
+    "referral_10%": "LLM",
+    "referred_from_budget_%": 2.2
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.0075,
+     0.0035,
+     0.0014
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     3.8,
+     5.3,
+     6.2
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0001,
+     0.0,
+     0.001
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     21.0,
+     46.9,
+     25.9
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 1548,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 1500,
+    "bert_tokens": 576,
+    "bert_truncated": true,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": false,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 0.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 1548
+   }
+  },
+  {
+   "page": "O10",
+   "kind": "blocks the match: target catches, a candidate misses (2 or more seeds)",
+   "category": "other_scam",
+   "lookalike_tier": null,
+   "campaign": "K10",
+   "campaign_scams_in_set": 1,
+   "campaign_seen_in_training": false,
+   "target": {
+    "routed": "llm",
+    "p_scam": 0.0,
+    "referral_10%": "missed",
+    "referred_from_budget_%": 28.4
+   },
+   "S3-B4k": {
+    "status_10%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_12.5%": [
+     "missed",
+     "missed",
+     "missed"
+    ],
+    "status_15%": [
+     "missed",
+     "LLM",
+     "missed"
+    ],
+    "missed_seeds_10%": 3,
+    "p_scam": [
+     0.0,
+     0.0002,
+     0.0001
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     30.6,
+     14.5,
+     16.3
+    ]
+   },
+   "BERT C": {
+    "status_10%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_12.5%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "status_15%": [
+     "LLM",
+     "LLM",
+     "LLM"
+    ],
+    "missed_seeds_10%": 0,
+    "p_scam": [
+     0.0032,
+     0.0108,
+     0.0072
+    ],
+    "argmax": [
+     "legit",
+     "legit",
+     "legit"
+    ],
+    "referred_from_budget_%": [
+     5.1,
+     4.4,
+     6.1
+    ]
+   },
+   "evidence": {
+    "page_saved": true,
+    "visible_text_chars": 356,
+    "llm_text_chars": 0,
+    "s3_text_head_reads_chars": 356,
+    "bert_tokens": 176,
+    "bert_truncated": false,
+    "url_has_path": false,
+    "brand_line": false,
+    "form_fields": 0,
+    "password_or_card_field": false,
+    "form_or_post_to_other_host": true,
+    "matcher_score": 0.0,
+    "matcher_lookalike": false,
+    "brand_in_title": false,
+    "intl_brand": false,
+    "brand_or_form_rule": false,
+    "domain_age_days": 0.0,
+    "redirect_from_other_host": false,
+    "in_tranco": false,
+    "body_chars_in_bert_input": 356
+   }
+  }
+ ],
+ "october target": {
+  "model": "time-split S3",
+  "routed_llm_share": 0.3592,
+  "routed_missed_scams": 1
+ },
+ "lookalike": {
+  "note": "All 11,297 pages before the holdout (October stores and gap). S3 scores: out of fold (production recipe) for October pages, production S3 for gap pages. Routed at the production thresholds.",
+  "signals_share": {
+   "lookalike L1": {
+    "pages": 28,
+    "matcher score > 0": 0.143,
+    "matcher lookalike": 0.0,
+    "matcher queued": 0.143,
+    "brand in title": 0.107,
+    "international brand": 0.071,
+    "password or card field": 0.143,
+    "form or POST to another host": 0.107,
+    "any form field": 0.786,
+    "thin text (< 200 characters)": 0.071,
+    "domain younger than 30 days": 0.5,
+    "redirect from another host": 0.179
+   },
+   "lookalike L2": {
+    "pages": 34,
+    "matcher score > 0": 0.324,
+    "matcher lookalike": 0.0,
+    "matcher queued": 0.265,
+    "brand in title": 0.147,
+    "international brand": 0.0,
+    "password or card field": 0.0,
+    "form or POST to another host": 0.088,
+    "any form field": 0.529,
+    "thin text (< 200 characters)": 0.206,
+    "domain younger than 30 days": 0.382,
+    "redirect from another host": 0.088
+   },
+   "lookalike L3": {
+    "pages": 23,
+    "matcher score > 0": 0.478,
+    "matcher lookalike": 0.0,
+    "matcher queued": 0.478,
+    "brand in title": 0.391,
+    "international brand": 0.0,
+    "password or card field": 0.0,
+    "form or POST to another host": 0.13,
+    "any form field": 0.087,
+    "thin text (< 200 characters)": 0.739,
+    "domain younger than 30 days": 0.304,
+    "redirect from another host": 0.174
+   },
+   "phishing": {
+    "pages": 85,
+    "matcher score > 0": 0.341,
+    "matcher lookalike": 0.0,
+    "matcher queued": 0.294,
+    "brand in title": 0.424,
+    "international brand": 0.071,
+    "password or card field": 0.329,
+    "form or POST to another host": 0.224,
+    "any form field": 0.682,
+    "thin text (< 200 characters)": 0.212,
+    "domain younger than 30 days": 0.376,
+    "redirect from another host": 0.165
+   },
+   "other scams": {
+    "pages": 219,
+    "matcher score > 0": 0.005,
+    "matcher lookalike": 0.0,
+    "matcher queued": 0.0,
+    "brand in title": 0.005,
+    "international brand": 0.014,
+    "password or card field": 0.078,
+    "form or POST to another host": 0.269,
+    "any form field": 0.489,
+    "thin text (< 200 characters)": 0.041,
+    "domain younger than 30 days": 0.274,
+    "redirect from another host": 0.078
+   },
+   "legit (benign and parked)": {
+    "pages": 9475,
+    "matcher score > 0": 0.021,
+    "matcher lookalike": 0.001,
+    "matcher queued": 0.02,
+    "brand in title": 0.018,
+    "international brand": 0.008,
+    "password or card field": 0.182,
+    "form or POST to another host": 0.203,
+    "any form field": 0.447,
+    "thin text (< 200 characters)": 0.329,
+    "domain younger than 30 days": 0.193,
+    "redirect from another host": 0.094
+   }
+  },
+  "s3": {
+   "lookalike L1": {
+    "pages": 28,
+    "mean_p_scam": 0.733,
+    "standalone_scam": 22,
+    "routed_to_llm_or_kept": 28,
+    "brand_or_form_rule": 11
+   },
+   "lookalike L2": {
+    "pages": 34,
+    "mean_p_scam": 0.365,
+    "standalone_scam": 11,
+    "routed_to_llm_or_kept": 31,
+    "brand_or_form_rule": 11
+   },
+   "lookalike L3": {
+    "pages": 23,
+    "mean_p_scam": 0.463,
+    "standalone_scam": 11,
+    "routed_to_llm_or_kept": 21,
+    "brand_or_form_rule": 18
+   },
+   "phishing": {
+    "pages": 85,
+    "mean_p_scam": 0.524,
+    "standalone_scam": 44,
+    "routed_to_llm_or_kept": 85,
+    "brand_or_form_rule": 69
+   },
+   "other scams": {
+    "pages": 219,
+    "mean_p_scam": 0.793,
+    "standalone_scam": 180,
+    "routed_to_llm_or_kept": 213,
+    "brand_or_form_rule": 21
+   },
+   "legit (benign and parked)": {
+    "pages": 9475,
+    "mean_p_scam": 0.009,
+    "standalone_scam": 69,
+    "routed_to_llm_or_kept": 2056,
+    "brand_or_form_rule": 2052
+   }
+  },
+  "signal_specificity": {
+   "matcher score > 0": {
+    "pages_with_signal": 264,
+    "lookalike": 26,
+    "phishing_or_other_scam": 30,
+    "legit": 200,
+    "casino": 8
+   },
+   "matcher lookalike": {
+    "pages_with_signal": 13,
+    "lookalike": 0,
+    "phishing_or_other_scam": 0,
+    "legit": 13,
+    "casino": 0
+   },
+   "matcher queued": {
+    "pages_with_signal": 246,
+    "lookalike": 24,
+    "phishing_or_other_scam": 25,
+    "legit": 193,
+    "casino": 4
+   },
+   "brand in title": {
+    "pages_with_signal": 227,
+    "lookalike": 17,
+    "phishing_or_other_scam": 37,
+    "legit": 167,
+    "casino": 6
+   },
+   "international brand": {
+    "pages_with_signal": 97,
+    "lookalike": 2,
+    "phishing_or_other_scam": 9,
+    "legit": 80,
+    "casino": 6
+   },
+   "password or card field": {
+    "pages_with_signal": 1778,
+    "lookalike": 4,
+    "phishing_or_other_scam": 45,
+    "legit": 1722,
+    "casino": 7
+   },
+   "form or POST to another host": {
+    "pages_with_signal": 2100,
+    "lookalike": 9,
+    "phishing_or_other_scam": 78,
+    "legit": 1923,
+    "casino": 90
+   },
+   "any form field": {
+    "pages_with_signal": 5288,
+    "lookalike": 42,
+    "phishing_or_other_scam": 165,
+    "legit": 4240,
+    "casino": 841
+   },
+   "thin text (< 200 characters)": {
+    "pages_with_signal": 3179,
+    "lookalike": 26,
+    "phishing_or_other_scam": 27,
+    "legit": 3114,
+    "casino": 12
+   },
+   "domain younger than 30 days": {
+    "pages_with_signal": 2303,
+    "lookalike": 34,
+    "phishing_or_other_scam": 92,
+    "legit": 1832,
+    "casino": 345
+   },
+   "redirect from another host": {
+    "pages_with_signal": 1462,
+    "lookalike": 12,
+    "phishing_or_other_scam": 31,
+    "legit": 888,
+    "casino": 531
+   }
+  },
+  "lookalike_pages_in_time_train": {
+   "L1": 17,
+   "L2": 23,
+   "L3": 11
+  },
+  "tier_evidence_flags": {
+   "L1": {
+    "pages": 28,
+    "h1_layer_or_human_said_benign_or_parked": 0,
+    "h2_under_20_words": 0,
+    "h3_near_copy_of_benign_or_parked_page": 0,
+    "h4_low_confidence_mirror_reasons": 0,
+    "i1_layer_said_phishing": 16,
+    "i2_password_card_or_other_host_form": 5,
+    "i3_campaign_has_phishing_page": 22,
+    "i4_high_confidence": 3
+   },
+   "L2": {
+    "pages": 34,
+    "h1_layer_or_human_said_benign_or_parked": 1,
+    "h2_under_20_words": 3,
+    "h3_near_copy_of_benign_or_parked_page": 1,
+    "h4_low_confidence_mirror_reasons": 2,
+    "i1_layer_said_phishing": 2,
+    "i2_password_card_or_other_host_form": 0,
+    "i3_campaign_has_phishing_page": 3,
+    "i4_high_confidence": 0
+   },
+   "L3": {
+    "pages": 23,
+    "h1_layer_or_human_said_benign_or_parked": 0,
+    "h2_under_20_words": 17,
+    "h3_near_copy_of_benign_or_parked_page": 8,
+    "h4_low_confidence_mirror_reasons": 2,
+    "i1_layer_said_phishing": 0,
+    "i2_password_card_or_other_host_form": 0,
+    "i3_campaign_has_phishing_page": 0,
+    "i4_high_confidence": 0
+   }
+  },
+  "gap_scam_ap_by_tier_exclusion": {
+   "original labels": {
+    "scams": 47,
+    "production S3": 0.7518,
+    "S3-B4k": 0.7714,
+    "BERT C": 0.6355
+   },
+   "without L3": {
+    "scams": 44,
+    "production S3": 0.7946,
+    "S3-B4k": 0.8172,
+    "BERT C": 0.6694
+   },
+   "without L2 and L3": {
+    "scams": 42,
+    "production S3": 0.8285,
+    "S3-B4k": 0.8494,
+    "BERT C": 0.6927
+   }
+  },
+  "lookalike_caught_by_tier": {
+   "gap L1": {
+    "pages": 2,
+    "S3-B4k-l0.25 | standalone": 0,
+    "S3-B4k-l0.25 | referral 10%": 0,
+    "S3-B4k-l0.25 | routed": 0,
+    "production S3 | standalone": 0,
+    "production S3 | referral 10%": 0,
+    "production S3 | routed": 2,
+    "BERT C | standalone": 0,
+    "BERT C | referral 10%": 0,
+    "BERT C | routed": 1
+   },
+   "gap L2": {
+    "pages": 2,
+    "S3-B4k-l0.25 | standalone": 0,
+    "S3-B4k-l0.25 | referral 10%": 1,
+    "S3-B4k-l0.25 | routed": 1,
+    "production S3 | standalone": 0,
+    "production S3 | referral 10%": 0,
+    "production S3 | routed": 0,
+    "BERT C | standalone": 0,
+    "BERT C | referral 10%": 1,
+    "BERT C | routed": 2
+   },
+   "gap L3": {
+    "pages": 3,
+    "S3-B4k-l0.25 | standalone": 0,
+    "S3-B4k-l0.25 | referral 10%": 1,
+    "S3-B4k-l0.25 | routed": 1,
+    "production S3 | standalone": 0,
+    "production S3 | referral 10%": 1,
+    "production S3 | routed": 1,
+    "BERT C | standalone": 0,
+    "BERT C | referral 10%": 1,
+    "BERT C | routed": 1
+   },
+   "october L1": {
+    "pages": 1,
+    "S3-B4k-l0.25 | standalone": 0,
+    "S3-B4k-l0.25 | referral 10%": 1,
+    "S3-B4k-l0.25 | routed": 1,
+    "time-split S3 | standalone": 0,
+    "time-split S3 | referral 10%": 1,
+    "time-split S3 | routed": 1,
+    "BERT C | standalone": 0,
+    "BERT C | referral 10%": 1,
+    "BERT C | routed": 1
+   },
+   "october L3": {
+    "pages": 1,
+    "S3-B4k-l0.25 | standalone": 0,
+    "S3-B4k-l0.25 | referral 10%": 0,
+    "S3-B4k-l0.25 | routed": 1,
+    "time-split S3 | standalone": 0,
+    "time-split S3 | referral 10%": 0,
+    "time-split S3 | routed": 1,
+    "BERT C | standalone": 0,
+    "BERT C | referral 10%": 1,
+    "BERT C | routed": 1
+   }
+  }
+ }
+}

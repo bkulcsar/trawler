@@ -1,0 +1,58 @@
+# Trawler config for the Phase 2 gap backfill (research/bert/gap.py). Labelling protocol as the
+# October random backfill: the LLM reads every page after the filter (profile bootstrap: kits and
+# classifier only in shadow mode), Haiku then Sonnet, the same samples.
+# The API keys are never in this file: they come from environment variables.
+
+pack: hu                # a built-in pack, or a folder with pack.yaml
+data_dir: data-gap      # the store, the saved pages, the models
+profile: bootstrap      # bootstrap | production | learning
+
+source:
+  type: urlscan
+  api_key_env: URLSCAN_API_KEY
+  searches_per_day: 900     # urlscan.io free plan: 1,000
+  every_minutes: 5          # a cycle every 5 minutes (the backfill only)
+
+kits:                       # S2: copies of confirmed pages
+  mode: shadow         # off | shadow | active
+
+classifier:                 # S3: the model that clears sure pages before the LLM
+  mode: shadow   # off | shadow | active
+  model: ""
+
+audit:                      # the LLM checks a sample of the free decisions
+  dropped: 0.0
+  casino: 0.0
+
+llm:
+  daily_budget_usd: 10.0    # the gap needs about 3 to 5 USD
+  pass_on: [harmful, unsure]  # the verdicts that send a page to the next layer
+  layers:                     # layer 1 reads each page; the next layer only what pass_on sends
+    - name: haiku
+      provider: anthropic
+      model: claude-haiku-5-5
+      api_key_env: ANTHROPIC_API_KEY
+      batch: true
+    - name: sonnet
+      provider: anthropic
+      model: claude-sonnet-5-5
+      api_key_env: ANTHROPIC_API_KEY
+      batch: true
+      sample: 0.10            # also reads 10% of the pages that the layer before stopped
+  # A local model as the first layer (llama.cpp, Ollama, vLLM, LM Studio):
+  #   - name: local
+  #     provider: openai-compatible
+  #     model: qwen-27b-q4    # the model name that the server knows
+  #     api_key_env: ""       # no key: plain http is permitted
+  #     batch: false
+  #     workers: 2
+  #     options: {base_url: "http://192.168.1.20:8080/v1", timeout_s: 600,
+  #                extra: {temperature: 0, chat_template_kwargs: {enable_thinking: false}}}
+
+store:
+  snapshots: all    # all | scams | none
+  keep_raw_days: 365
+
+training:
+  mode: manual        # no training on the Pi
+  every_days: 30

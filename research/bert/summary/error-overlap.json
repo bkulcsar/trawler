@@ -1,0 +1,2176 @@
+{
+ "note": "Distinct pages; a model with 3 seeds catches a page if 2 or more seeds catch it ('majority'); 'any' and 'all' given too. Routed: caught = not dropped. Reference labels are the stored LLM-pipeline decisions.",
+ "s3_variant": "S3-B4k-l0.25",
+ "october": {
+  "standalone": {
+   "models": [
+    "S3-B4k-l0.25",
+    "time-split S3",
+    "BERT D"
+   ],
+   "scams": 39,
+   "scams_by_type": {
+    "phishing": 3,
+    "lookalike": 2,
+    "other_scam": 34
+   },
+   "majority": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 16,
+      "campaigns": 16,
+      "phishing": 1,
+      "lookalike": 2,
+      "other_scam": 13
+     },
+     "S3-B4k-l0.25": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 4,
+      "campaigns": 4,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 14,
+      "campaigns": 14,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 14
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 1,
+     "time-split S3": 1,
+     "BERT D": 4,
+     "S3-B4k-l0.25 + time-split S3": 5,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 18,
+     "time-split S3": 18,
+     "BERT D": 19
+    },
+    "union_caught": 23,
+    "intersection_caught": 14,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 19,
+     "S3-B4k-l0.25 + BERT D": 23,
+     "time-split S3 + BERT D": 22
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.925,
+     "S3-B4k-l0.25 | BERT D": 0.623,
+     "time-split S3 | BERT D": 0.663
+    }
+   },
+   "any": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 13,
+      "campaigns": 13,
+      "phishing": 0,
+      "lookalike": 2,
+      "other_scam": 11
+     },
+     "S3-B4k-l0.25": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 5,
+      "campaigns": 5,
+      "phishing": 2,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "time-split S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 17,
+      "campaigns": 16,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 16
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 3,
+     "time-split S3": 0,
+     "BERT D": 11,
+     "S3-B4k-l0.25 + time-split S3": 3,
+     "S3-B4k-l0.25 + BERT D": 1,
+     "time-split S3 + BERT D": 1,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 2
+    },
+    "caught": {
+     "S3-B4k-l0.25": 21,
+     "time-split S3": 18,
+     "BERT D": 24
+    },
+    "union_caught": 26,
+    "intersection_caught": 17,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 21,
+     "S3-B4k-l0.25 + BERT D": 26,
+     "time-split S3 + BERT D": 25
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.85,
+     "S3-B4k-l0.25 | BERT D": 0.555,
+     "time-split S3 | BERT D": 0.591
+    }
+   },
+   "all": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 21,
+      "campaigns": 21,
+      "phishing": 2,
+      "lookalike": 2,
+      "other_scam": 17
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 5,
+      "campaigns": 5,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 5
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 11,
+      "campaigns": 11,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 11
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 3,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 3,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 16,
+     "time-split S3": 18,
+     "BERT D": 12
+    },
+    "union_caught": 18,
+    "intersection_caught": 11,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 18,
+     "S3-B4k-l0.25 + BERT D": 17,
+     "time-split S3 + BERT D": 18
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.904,
+     "S3-B4k-l0.25 | BERT D": 0.828,
+     "time-split S3 | BERT D": 0.774
+    }
+   }
+  },
+  "referral 10%": {
+   "models": [
+    "S3-B4k-l0.25",
+    "time-split S3",
+    "BERT D"
+   ],
+   "scams": 39,
+   "scams_by_type": {
+    "phishing": 3,
+    "lookalike": 2,
+    "other_scam": 34
+   },
+   "majority": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 30,
+      "campaigns": 29,
+      "phishing": 2,
+      "lookalike": 1,
+      "other_scam": 27
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 33,
+     "time-split S3": 32,
+     "BERT D": 34
+    },
+    "union_caught": 36,
+    "intersection_caught": 30,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 33,
+     "S3-B4k-l0.25 + BERT D": 36,
+     "time-split S3 + BERT D": 36
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.926,
+     "S3-B4k-l0.25 | BERT D": 0.546,
+     "time-split S3 | BERT D": 0.505
+    }
+   },
+   "any": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 31,
+      "campaigns": 30,
+      "phishing": 2,
+      "lookalike": 1,
+      "other_scam": 28
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 1,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 34,
+     "time-split S3": 32,
+     "BERT D": 35
+    },
+    "union_caught": 37,
+    "intersection_caught": 31,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 34,
+     "S3-B4k-l0.25 + BERT D": 37,
+     "time-split S3 + BERT D": 36
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.845,
+     "S3-B4k-l0.25 | BERT D": 0.398,
+     "time-split S3 | BERT D": 0.505
+    }
+   },
+   "all": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 4,
+      "campaigns": 4,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 4,
+      "campaigns": 4,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 4
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 28,
+      "campaigns": 27,
+      "phishing": 2,
+      "lookalike": 1,
+      "other_scam": 25
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 32,
+     "time-split S3": 32,
+     "BERT D": 31
+    },
+    "union_caught": 35,
+    "intersection_caught": 28,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 32,
+     "S3-B4k-l0.25 + BERT D": 35,
+     "time-split S3 + BERT D": 35
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 1.0,
+     "S3-B4k-l0.25 | BERT D": 0.533,
+     "time-split S3 | BERT D": 0.533
+    }
+   }
+  },
+  "referral 20%": {
+   "models": [
+    "S3-B4k-l0.25",
+    "time-split S3",
+    "BERT D"
+   ],
+   "scams": 39,
+   "scams_by_type": {
+    "phishing": 3,
+    "lookalike": 2,
+    "other_scam": 34
+   },
+   "majority": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "time-split S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 31,
+      "campaigns": 30,
+      "phishing": 2,
+      "lookalike": 1,
+      "other_scam": 28
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 35,
+     "time-split S3": 33,
+     "BERT D": 35
+    },
+    "union_caught": 37,
+    "intersection_caught": 31,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 35,
+     "S3-B4k-l0.25 + BERT D": 37,
+     "time-split S3 + BERT D": 37
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.816,
+     "S3-B4k-l0.25 | BERT D": 0.499,
+     "time-split S3 | BERT D": 0.407
+    }
+   },
+   "any": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "time-split S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 31,
+      "campaigns": 30,
+      "phishing": 2,
+      "lookalike": 1,
+      "other_scam": 28
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 36,
+     "time-split S3": 33,
+     "BERT D": 36
+    },
+    "union_caught": 38,
+    "intersection_caught": 31,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 36,
+     "S3-B4k-l0.25 + BERT D": 38,
+     "time-split S3 + BERT D": 38
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.707,
+     "S3-B4k-l0.25 | BERT D": 0.332,
+     "time-split S3 | BERT D": 0.234
+    }
+   },
+   "all": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "BERT D": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 31,
+      "campaigns": 30,
+      "phishing": 2,
+      "lookalike": 1,
+      "other_scam": 28
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 33,
+     "time-split S3": 33,
+     "BERT D": 35
+    },
+    "union_caught": 37,
+    "intersection_caught": 31,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 34,
+     "S3-B4k-l0.25 + BERT D": 36,
+     "time-split S3 + BERT D": 37
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.833,
+     "S3-B4k-l0.25 | BERT D": 0.611,
+     "time-split S3 | BERT D": 0.407
+    }
+   }
+  },
+  "routed": {
+   "models": [
+    "S3-B4k-l0.25",
+    "time-split S3",
+    "BERT D"
+   ],
+   "scams": 39,
+   "scams_by_type": {
+    "phishing": 3,
+    "lookalike": 2,
+    "other_scam": 34
+   },
+   "majority": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 33,
+      "campaigns": 32,
+      "phishing": 3,
+      "lookalike": 2,
+      "other_scam": 28
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 36,
+     "time-split S3": 38,
+     "BERT D": 36
+    },
+    "union_caught": 39,
+    "intersection_caught": 33,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 38,
+     "S3-B4k-l0.25 + BERT D": 39,
+     "time-split S3 + BERT D": 39
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.577,
+     "S3-B4k-l0.25 | BERT D": -0.002,
+     "time-split S3 | BERT D": -0.001
+    }
+   },
+   "any": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 33,
+      "campaigns": 32,
+      "phishing": 3,
+      "lookalike": 2,
+      "other_scam": 28
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 36,
+     "time-split S3": 38,
+     "BERT D": 36
+    },
+    "union_caught": 39,
+    "intersection_caught": 33,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 38,
+     "S3-B4k-l0.25 + BERT D": 39,
+     "time-split S3 + BERT D": 39
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.577,
+     "S3-B4k-l0.25 | BERT D": -0.002,
+     "time-split S3 | BERT D": -0.001
+    }
+   },
+   "all": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + time-split S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 3
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "time-split S3 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + time-split S3 + BERT D": {
+      "pages": 31,
+      "campaigns": 30,
+      "phishing": 3,
+      "lookalike": 2,
+      "other_scam": 26
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "time-split S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "time-split S3 + BERT D": 0,
+     "S3-B4k-l0.25 + time-split S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 34,
+     "time-split S3": 38,
+     "BERT D": 33
+    },
+    "union_caught": 39,
+    "intersection_caught": 31,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + time-split S3": 38,
+     "S3-B4k-l0.25 + BERT D": 36,
+     "time-split S3 + BERT D": 39
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | time-split S3": 0.447,
+     "S3-B4k-l0.25 | BERT D": 0.546,
+     "time-split S3 | BERT D": -0.001
+    }
+   }
+  }
+ },
+ "gap": {
+  "standalone": {
+   "models": [
+    "S3-B4k-l0.25",
+    "production S3",
+    "BERT D"
+   ],
+   "scams": 47,
+   "scams_by_type": {
+    "phishing": 7,
+    "lookalike": 7,
+    "other_scam": 33
+   },
+   "majority": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 9,
+      "campaigns": 9,
+      "phishing": 1,
+      "lookalike": 7,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 12,
+      "campaigns": 12,
+      "phishing": 2,
+      "lookalike": 0,
+      "other_scam": 10
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 24,
+      "campaigns": 24,
+      "phishing": 4,
+      "lookalike": 0,
+      "other_scam": 20
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 1,
+     "production S3": 3,
+     "BERT D": 4,
+     "S3-B4k-l0.25 + production S3": 5,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 36,
+     "production S3": 36,
+     "BERT D": 26
+    },
+    "union_caught": 38,
+    "intersection_caught": 24,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 36,
+     "S3-B4k-l0.25 + BERT D": 38,
+     "production S3 + BERT D": 38
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.89,
+     "S3-B4k-l0.25 | BERT D": 0.433,
+     "production S3 | BERT D": 0.408
+    }
+   },
+   "any": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 9,
+      "campaigns": 9,
+      "phishing": 1,
+      "lookalike": 7,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 6,
+      "campaigns": 6,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 6
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 30,
+      "campaigns": 30,
+      "phishing": 6,
+      "lookalike": 0,
+      "other_scam": 24
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 2,
+     "production S3": 2,
+     "BERT D": 31,
+     "S3-B4k-l0.25 + production S3": 5,
+     "S3-B4k-l0.25 + BERT D": 1,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 1
+    },
+    "caught": {
+     "S3-B4k-l0.25": 36,
+     "production S3": 36,
+     "BERT D": 32
+    },
+    "union_caught": 38,
+    "intersection_caught": 30,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 36,
+     "S3-B4k-l0.25 + BERT D": 38,
+     "production S3 + BERT D": 38
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.871,
+     "S3-B4k-l0.25 | BERT D": 0.348,
+     "production S3 | BERT D": 0.324
+    }
+   },
+   "all": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 9,
+      "campaigns": 9,
+      "phishing": 1,
+      "lookalike": 7,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 19,
+      "campaigns": 19,
+      "phishing": 3,
+      "lookalike": 0,
+      "other_scam": 16
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 15,
+      "campaigns": 15,
+      "phishing": 2,
+      "lookalike": 0,
+      "other_scam": 13
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 4,
+     "BERT D": 2,
+     "S3-B4k-l0.25 + production S3": 4,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 34,
+     "production S3": 36,
+     "BERT D": 17
+    },
+    "union_caught": 38,
+    "intersection_caught": 15,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 36,
+     "S3-B4k-l0.25 + BERT D": 36,
+     "production S3 + BERT D": 38
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.834,
+     "S3-B4k-l0.25 | BERT D": 0.467,
+     "production S3 | BERT D": 0.36
+    }
+   }
+  },
+  "referral 10%": {
+   "models": [
+    "S3-B4k-l0.25",
+    "production S3",
+    "BERT D"
+   ],
+   "scams": 47,
+   "scams_by_type": {
+    "phishing": 7,
+    "lookalike": 7,
+    "other_scam": 33
+   },
+   "majority": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 5,
+      "campaigns": 5,
+      "phishing": 1,
+      "lookalike": 4,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "production S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 35,
+      "campaigns": 35,
+      "phishing": 6,
+      "lookalike": 0,
+      "other_scam": 29
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 1,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 40,
+     "production S3": 38,
+     "BERT D": 38
+    },
+    "union_caught": 42,
+    "intersection_caught": 35,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 40,
+     "S3-B4k-l0.25 + BERT D": 42,
+     "production S3 + BERT D": 41
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.882,
+     "S3-B4k-l0.25 | BERT D": 0.596,
+     "production S3 | BERT D": 0.631
+    }
+   },
+   "any": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 5,
+      "campaigns": 5,
+      "phishing": 1,
+      "lookalike": 4,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "production S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 37,
+      "campaigns": 37,
+      "phishing": 6,
+      "lookalike": 1,
+      "other_scam": 30
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 1,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 41,
+     "production S3": 38,
+     "BERT D": 40
+    },
+    "union_caught": 42,
+    "intersection_caught": 37,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 41,
+     "S3-B4k-l0.25 + BERT D": 42,
+     "production S3 + BERT D": 41
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.816,
+     "S3-B4k-l0.25 | BERT D": 0.721,
+     "production S3 | BERT D": 0.706
+    }
+   },
+   "all": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 5,
+      "campaigns": 5,
+      "phishing": 1,
+      "lookalike": 4,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "production S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 35,
+      "campaigns": 35,
+      "phishing": 6,
+      "lookalike": 0,
+      "other_scam": 29
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 40,
+     "production S3": 38,
+     "BERT D": 38
+    },
+    "union_caught": 42,
+    "intersection_caught": 35,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 40,
+     "S3-B4k-l0.25 + BERT D": 42,
+     "production S3 + BERT D": 41
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.882,
+     "S3-B4k-l0.25 | BERT D": 0.629,
+     "production S3 | BERT D": 0.666
+    }
+   }
+  },
+  "referral 20%": {
+   "models": [
+    "S3-B4k-l0.25",
+    "production S3",
+    "BERT D"
+   ],
+   "scams": 47,
+   "scams_by_type": {
+    "phishing": 7,
+    "lookalike": 7,
+    "other_scam": 33
+   },
+   "majority": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 4,
+      "campaigns": 4,
+      "phishing": 0,
+      "lookalike": 4,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 1,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "production S3 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 38,
+      "campaigns": 38,
+      "phishing": 6,
+      "lookalike": 1,
+      "other_scam": 31
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 42,
+     "production S3": 41,
+     "BERT D": 41
+    },
+    "union_caught": 43,
+    "intersection_caught": 38,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 43,
+     "S3-B4k-l0.25 + BERT D": 43,
+     "production S3 + BERT D": 43
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.73,
+     "S3-B4k-l0.25 | BERT D": 0.73,
+     "production S3 | BERT D": 0.666
+    }
+   },
+   "any": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 0,
+      "lookalike": 3,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "production S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 40,
+      "campaigns": 40,
+      "phishing": 6,
+      "lookalike": 3,
+      "other_scam": 31
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 1,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 43,
+     "production S3": 41,
+     "BERT D": 43
+    },
+    "union_caught": 44,
+    "intersection_caught": 40,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 43,
+     "S3-B4k-l0.25 + BERT D": 44,
+     "production S3 + BERT D": 44
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.816,
+     "S3-B4k-l0.25 | BERT D": 0.67,
+     "production S3 | BERT D": 0.547
+    }
+   },
+   "all": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 4,
+      "campaigns": 4,
+      "phishing": 0,
+      "lookalike": 4,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 1,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "production S3 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 37,
+      "campaigns": 37,
+      "phishing": 6,
+      "lookalike": 1,
+      "other_scam": 30
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 41,
+     "production S3": 41,
+     "BERT D": 40
+    },
+    "union_caught": 43,
+    "intersection_caught": 37,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 42,
+     "S3-B4k-l0.25 + BERT D": 43,
+     "production S3 + BERT D": 43
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.833,
+     "S3-B4k-l0.25 | BERT D": 0.616,
+     "production S3 | BERT D": 0.616
+    }
+   }
+  },
+  "routed": {
+   "models": [
+    "S3-B4k-l0.25",
+    "production S3",
+    "BERT D"
+   ],
+   "scams": 47,
+   "scams_by_type": {
+    "phishing": 7,
+    "lookalike": 7,
+    "other_scam": 33
+   },
+   "majority": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 2,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 3,
+      "campaigns": 3,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 2
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 1
+     },
+     "production S3 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 37,
+      "campaigns": 37,
+      "phishing": 6,
+      "lookalike": 1,
+      "other_scam": 30
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 42,
+     "production S3": 42,
+     "BERT D": 40
+    },
+    "union_caught": 45,
+    "intersection_caught": 37,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 44,
+     "S3-B4k-l0.25 + BERT D": 44,
+     "production S3 + BERT D": 44
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.599,
+     "S3-B4k-l0.25 | BERT D": 0.506,
+     "production S3 | BERT D": 0.506
+    }
+   },
+   "any": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 2,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "production S3 + BERT D": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 40,
+      "campaigns": 40,
+      "phishing": 6,
+      "lookalike": 2,
+      "other_scam": 32
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 43,
+     "production S3": 42,
+     "BERT D": 45
+    },
+    "union_caught": 46,
+    "intersection_caught": 40,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 44,
+     "S3-B4k-l0.25 + BERT D": 46,
+     "production S3 + BERT D": 46
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.67,
+     "S3-B4k-l0.25 | BERT D": 0.353,
+     "production S3 | BERT D": 0.316
+    }
+   },
+   "all": {
+    "scams_caught_by_combination": {
+     "none": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 2,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25": {
+      "pages": 1,
+      "campaigns": 1,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 0
+     },
+     "production S3": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 2,
+      "other_scam": 0
+     },
+     "BERT D": {
+      "pages": 2,
+      "campaigns": 2,
+      "phishing": 0,
+      "lookalike": 1,
+      "other_scam": 1
+     },
+     "S3-B4k-l0.25 + production S3": {
+      "pages": 5,
+      "campaigns": 5,
+      "phishing": 1,
+      "lookalike": 0,
+      "other_scam": 4
+     },
+     "S3-B4k-l0.25 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "production S3 + BERT D": {
+      "pages": 0,
+      "campaigns": 0,
+      "phishing": 0,
+      "lookalike": 0,
+      "other_scam": 0
+     },
+     "S3-B4k-l0.25 + production S3 + BERT D": {
+      "pages": 35,
+      "campaigns": 35,
+      "phishing": 6,
+      "lookalike": 1,
+      "other_scam": 28
+     }
+    },
+    "false_scam_on_legit_by_combination": {
+     "S3-B4k-l0.25": 0,
+     "production S3": 0,
+     "BERT D": 0,
+     "S3-B4k-l0.25 + production S3": 0,
+     "S3-B4k-l0.25 + BERT D": 0,
+     "production S3 + BERT D": 0,
+     "S3-B4k-l0.25 + production S3 + BERT D": 0
+    },
+    "caught": {
+     "S3-B4k-l0.25": 41,
+     "production S3": 42,
+     "BERT D": 37
+    },
+    "union_caught": 45,
+    "intersection_caught": 35,
+    "pairwise_union_caught": {
+     "S3-B4k-l0.25 + production S3": 43,
+     "S3-B4k-l0.25 + BERT D": 43,
+     "production S3 + BERT D": 44
+    },
+    "error_phi": {
+     "S3-B4k-l0.25 | production S3": 0.73,
+     "S3-B4k-l0.25 | BERT D": 0.515,
+     "production S3 | BERT D": 0.423
+    }
+   }
+  }
+ }
+}

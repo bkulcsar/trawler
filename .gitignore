@@ -1,0 +1,31 @@
+# Python and tools
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+
+# Runtime data: API keys, stores, saved pages, caches, models. Never commit these.
+data/
+*.key
+*.db
+*.db-shm
+*.db-wal
+*.joblib
+.env
+
+# Outputs with found scam sites: they stay local
+lists/
+reports/
+review*.zip
+review*-verdicts.json
+
+# Research data with real scam sites, and private notes
+backtest/*.csv
+backtest/out/
+backtest/report.md
+private/
+
+# Archives for the Raspberry Pi (one version contains the API keys)
+dist/

@@ -1,0 +1,189 @@
+{
+ "rows_in": {
+  "run10_subset": 4396,
+  "run10_benign_reserve": 1302,
+  "new": 30268
+ },
+ "removed": {
+  "empty page (less than 100 characters of text)": {
+   "rows": 1731,
+   "phish": 1511,
+   "of_them_run10_subset": 0
+  },
+  "exact duplicate (sha256)": {
+   "rows": 0,
+   "phish": 0,
+   "of_them_run10_subset": 0
+  },
+  "host or registered domain in the Trawler data": {
+   "rows": 71,
+   "phish": 25,
+   "of_them_run10_subset": 0
+  },
+  "phish kit title in a Trawler evaluation group": {
+   "rows": 1,
+   "phish": 1,
+   "of_them_run10_subset": 0
+  },
+  "near copy of an evaluation page (cosine >= 0.8)": {
+   "rows": 4,
+   "phish": 4,
+   "of_them_run10_subset": 0
+  },
+  "near copy of a Trawler training page (cosine >= 0.9)": {
+   "rows": 2,
+   "phish": 2,
+   "of_them_run10_subset": 0
+  },
+  "overlap with the 75 Hungarian rows of C (host, domain or cosine >= 0.9)": {
+   "rows": 2,
+   "phish": 1,
+   "of_them_run10_subset": 0
+  },
+  "more than 2 near copies (cosine >= 0.9) or rows of one phish kit title": {
+   "rows": 13129,
+   "phish": 13107,
+   "of_them_run10_subset": 27
+  },
+  "class balance (equal classes, run 10 rows first)": {
+   "rows": 1396,
+   "phish": 0,
+   "of_them_run10_subset": 0
+  }
+ },
+ "max_cosine_to_evaluation_before_check": 1.0,
+ "max_cosine_to_hungarian_rows": 0.575,
+ "frozen_file": "phreshphish_intl_d.jsonl.gz",
+ "frozen_sha256": "50616b3e8547e7a5c0c461ed130a1c52a0e90e3d652cbe49bc3b0d4959387c7d",
+ "rows": 19630,
+ "by_label": {
+  "benign": 9815,
+  "phish": 9815
+ },
+ "by_origin": {
+  "new": 14230,
+  "run10_reserve": 1031,
+  "run10": 4369
+ },
+ "languages_count": 51,
+ "languages": {
+  "en": 9971,
+  "ja": 3619,
+  "fr": 978,
+  "it": 890,
+  "pt": 825,
+  "es": 721,
+  "de": 673,
+  "nl": 438,
+  "sv": 273,
+  "tr": 254,
+  "pl": 218,
+  "ru": 129,
+  "zh": 97,
+  "el": 84,
+  "ko": 71,
+  "th": 56,
+  "he": 52,
+  "vi": 35,
+  "ar": 34,
+  "uk": 30,
+  "cs": 27,
+  "bg": 21,
+  "ro": 18,
+  "fi": 17,
+  "fa": 17,
+  "lt": 14,
+  "is": 11,
+  "bn": 7,
+  "sk": 6,
+  "ur": 4,
+  "et": 4,
+  "lv": 4,
+  "da": 3,
+  "km": 3,
+  "az": 3,
+  "hi": 3,
+  "hy": 2,
+  "no": 2,
+  "ta": 2,
+  "ka": 2,
+  "ca": 2,
+  "ckb": 1,
+  "si": 1,
+  "sq": 1,
+  "am": 1,
+  "mn": 1,
+  "mr": 1,
+  "ml": 1,
+  "pa": 1,
+  "be": 1,
+  "my": 1
+ },
+ "phish_languages": {
+  "en": 4781,
+  "ja": 1910,
+  "pt": 708,
+  "es": 548,
+  "de": 481,
+  "fr": 450,
+  "tr": 153,
+  "pl": 132,
+  "it": 129,
+  "ru": 118,
+  "ko": 62,
+  "nl": 49,
+  "he": 38,
+  "zh": 37,
+  "th": 29,
+  "uk": 28,
+  "cs": 23,
+  "sv": 17,
+  "vi": 17,
+  "ar": 15
+ },
+ "phish_language_largest_share": 0.487,
+ "phish_targets_distinct": 615,
+ "phish_target_largest_share": 0.747,
+ "phish_target_none_or_other": 7343,
+ "phish_registered_domains": 9633,
+ "phish_campaigns_domain_or_kit_title": 8434,
+ "benign_registered_domains": 9366,
+ "date_range": [
+  "2024-07-03",
+  "2025-09-08"
+ ],
+ "pages_with_password_field": 2299,
+ "stage1": {
+  "held_out_rows": 500,
+  "train_rows": 19130,
+  "epochs": 1,
+  "batch": 16,
+  "peak_lr": 5e-05,
+  "warmup": "linear, 10% of the steps",
+  "decay": "linear to 0 at the end of the epoch",
+  "steps": 1196
+ },
+ "runtime_estimate_hours": {
+  "stage1_per_seed": 7.2,
+  "stage2_per_seed": 2.5,
+  "three_seeds": 29.3
+ },
+ "checks_against": {
+  "exclude_file": "training, gap, labels and collector stores, pre-holdout",
+  "research_store": "Step A/B, pre-holdout",
+  "october_test_and_later": 2428,
+  "gap_pages": 3204,
+  "step_b_pages": 49,
+  "trawler_train_pages": 5665,
+  "hungarian_rows": 75,
+  "holdout": "not read"
+ },
+ "download": {
+  "new_files": 51,
+  "new_files_gb": 24.65,
+  "round1_gb": 13.88,
+  "round2_phish_only_gb": 10.77,
+  "run10_files_gb_already_read": 2.75,
+  "train_split_gb": 27.4
+ }
+}

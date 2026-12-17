@@ -1,0 +1,78 @@
+{
+ "frozen_at": "2026-12-08T08:05:54Z",
+ "rule": "Frozen before any gap page is read. The gap evaluation uses these thresholds unchanged.",
+ "gap": {
+  "start": "2026-11-23T02:17:12Z",
+  "end_excluded": "2026-12-08T00:00:00Z",
+  "eligible": "first_scan in [start, end), random language search, final label (not unsure, not filter_sample), hostname not in the earlier stores, group without a page before start"
+ },
+ "configurations": {
+  "S3": {
+   "model": "S3 v2 (FunnelModel, feature version 2) fitted on the 5,665 time-train pages: HistGradientBoosting (max_iter 300, learning_rate 0.06, max_leaf_nodes 15, l2 1.0, balanced, random_state 1) over the S3 features + the 3 out-of-fold scores of the 1,500-character text model (char_wb 3-5, hashing 2^20, TF-IDF sublinear, LogisticRegression C 4 balanced; GroupKFold 5 seed 1). Reproduced by s3_ablation.trees + fit_head('text') on (time-train, scored pages).",
+   "thresholds": {
+    "drop": 0.9999662899279571,
+    "drop_brand": 0.9999894966954019,
+    "casino": 0.7381191964854563
+   },
+   "october_llm_share": 0.3592
+  },
+  "cascade": {
+   "model": "S3 route first; on S3 'llm' pages the BERT route replaces it.",
+   "bert": "5 mmBERT-base fold models (finetune.py mmbert-base --fold k: plain form, 512 tokens, 2 epochs, lr 5e-5, batch 16, micro 8, seed 1, 4 threads, S3 weights), softmax, geometric mean of the 5, normalized",
+   "bert_thresholds": {
+    "drop": 0.999665141105652,
+    "drop_brand": 0.9999465942382814,
+    "casino": 0.9999749660491943
+   },
+   "s3_thresholds": {
+    "drop": 0.9999662899279571,
+    "drop_brand": 0.9999894966954019,
+    "casino": 0.7381191964854563
+   },
+   "threshold_rule": "choose_thresholds(max_scam_loss 0.02) on the OOF BERT scores of the time-train pages that S3 sends to the LLM",
+   "october_llm_share": 0.3143
+  },
+  "average": {
+   "model": "(S3 + BERT) / 2, the same S3 and BERT as above",
+   "thresholds": {
+    "drop": 0.9992433597698825,
+    "drop_brand": 0.9999653755704935,
+    "casino": 0.6988308461580197
+   },
+   "october_llm_share": 0.3528
+  }
+ },
+ "routing": "trawler.classifier.model.route: drop (LEGIT >= drop, or >= drop_brand on brand-rule pages), then casino (CASINO >= casino, pages without the brand rule only), else llm",
+ "sha256": {
+  "data/research/bert/results/s3-v2-predictions.npz": "27b1d374ef5d4b25eb950f0f3ddf83700833da63f44fd004b2d8b49bc71535dd",
+  "data/research/bert/results/ft-test-index.npy": "0af33f04929672aeee3a39cc7c17032b8f6dd5dbe7a7f9c47a40500f418b93d9",
+  "data/research/bert/dataset.jsonl.gz": "45cf3e12ae18b51d05b113e10c1f308da294dbf94f7032ca5d2a0a80a2ce7893",
+  "data/research/bert/fulltext.jsonl.gz": "de7b3f902b9ebd57fc4ea4d462ce0ee1ff9fd87d499aeab90f14864845056b20",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f0-val.npy": "84cdbcc6245cdabbf3ba0968d0afe10b05d0a5670d81180110a08eacc42e24c4",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f0-val-index.npy": "36109d3d7adbf7311f971eaa5b71a7ebad89b8d543b74a1ba1be2fafcc679cbd",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f0-test.npy": "0f344cef8aeb0eff2d9f541091fa59d47191f227c4fe0bf88effb7bac8ec2997",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f1-val.npy": "c504452c0257b75f5273b09c0847d0c2daf1811e4192a1e69446d6112d38e2b1",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f1-val-index.npy": "881a9cf823d5e02449e552627e7ce1f36269c8549ed256bb9b4f4926fd1503a2",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f1-test.npy": "190422d7c7db8f7f3d4de820e747801e07c6316c352c0195f29397eb21d931b8",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f2-val.npy": "2259b2b17041a2a44ec409d2e864f52fe04dafd9544d681b1bf0fd831e674b7f",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f2-val-index.npy": "4015ecc455a107053aeb525d1290e00f5ba5eccf5890fa714ad56b13ef032668",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f2-test.npy": "25cc0576486f156bbab4634c3cea8892c5450934d3f9239d938f4f982dad8cbd",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f3-val.npy": "166bc3a0c82ac8367a520d7d4c982de0ff80c6ceb5646a3d4bb6a20807fc85a1",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f3-val-index.npy": "7496232a5b279f6af6221875a3676e1c109c86c8d4f53452ebf3c47a80099e10",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f3-test.npy": "05b9c1fc13dd082d43c1b7267c94eb7fb95a99f65504e1b374b5e7522239ca32",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f4-val.npy": "c7e6b82037510133f023b27c56f7297b832a55d7317a918e7523ebbfe4de3828",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f4-val-index.npy": "244b4c813950a99a86e283ae36c9e78aaac93ef6b07b22031798b81d4f293f10",
+  "data/research/bert/results/ft-mmbert-base-plain-512-f4-test.npy": "151db6aac5b29beaff8ac714c98890acf6c1ede7d39682e3584224fb28ce1ac6",
+  "C:/Repos/defense/research/bert/finetune.py": "1497262f8ef68ba9493665bc03d6359ca25c3b344cf085c04d80a44a91916405",
+  "C:/Repos/defense/research/bert/s3_ablation.py": "7ce97ab0fb9b6522d161092ac284177e59381f8985a6dd3b8879fc9b718c2632",
+  "C:/Repos/defense/research/bert/oof.py": "1c157b7f5c771b49d091510e81099dd70707664a38ee1c524f74c50a082a9718",
+  "C:/Repos/defense/research/bert/common.py": "b434422d5304c710be950e36da9c30fcb8db17dff2b3be70eeabd26654c7b822",
+  "C:/Repos/defense/research/bert/export.py": "f6c52cc9c1d0dbff27afa70131345fbbff4f93c33e4960028ad953502fb6bdd9",
+  "C:/Repos/defense/research/bert/fulltext.py": "ded6dc733f20c8b5af51ac756677e300e6c1166fcd43f296adaba553d0c350bf",
+  "trawler/classifier/model.py": "1c289bebb924c7ebfb6e0ce1cc502296bf1d2d6a566a922c031bbf4e69719519",
+  "trawler/classifier/features.py": "a3a068023ef408a2108a04f7d23c845ef4bcd8f98645e7e9b0fa3906177131d5",
+  "trawler/classifier/records.py": "e584fc1e64c4501b7b3e00bcd592b39a9a4efd264609931cb593190f66016c61",
+  "trawler/classifier/dataset.py": "18ac1eb0c99ba8e26a8e51cb05ef603a5597a5e6a88135152e626377deaeebb1"
+ },
+ "fold_models": "not saved in October; rebuilt with finetune.py --tag rebuild --save. Accepted only if the rebuilt October probabilities give the same routes (replay)."
+}

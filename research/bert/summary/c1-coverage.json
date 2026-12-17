@@ -1,0 +1,599 @@
+{
+ "pack": {
+  "files_sha256": {
+   "trawler/packs/hu/pack.yaml": "78f3245f2b1af0efc8e9ce3bbf9ea17037aaae3b6f5a9896f14b4f6fe9f6f11f",
+   "trawler/packs/hu/brands.yaml": "0aebac9c54241a494ddcc21a0706be5d1ac3c0c1360a913b46a45687adafa54e"
+  },
+  "brands": 30,
+  "brand_domains": 83,
+  "title_phrases": 47,
+  "intl_brands": 15,
+  "authorized_third_party_list": "none in the pack: 'third party' = a domain of another pack brand",
+  "status_in_file": "brands.yaml: the domain lists come from memory and are NOT verified"
+ },
+ "summary": {
+  "all | casino": {
+   "pages": 1433,
+   "saved_page": 1433,
+   "registered_domain_known": 1433,
+   "brand_claim": {
+    "none": 1364,
+    "title": 3,
+    "text": 53,
+    "title (international, no domains in the pack)": 5,
+    "hostname": 8
+   },
+   "domain": {
+    "no brand claim": 1364,
+    "unknown": 69
+   },
+   "form": {
+    "same site or not stated": 838,
+    "no form": 591,
+    "unknown": 4
+   }
+  },
+  "all | legit login/payment": {
+   "pages": 1722,
+   "saved_page": 1722,
+   "registered_domain_known": 1722,
+   "brand_claim": {
+    "none": 1625,
+    "title": 6,
+    "hostname": 25,
+    "title (international, no domains in the pack)": 13,
+    "text": 53
+   },
+   "domain": {
+    "no brand claim": 1625,
+    "unknown": 97
+   },
+   "form": {
+    "same site or not stated": 1683,
+    "unknown": 39
+   }
+  },
+  "all | legit other": {
+   "pages": 7753,
+   "saved_page": 7752,
+   "registered_domain_known": 7753,
+   "brand_claim": {
+    "none": 7131,
+    "hostname": 175,
+    "title": 87,
+    "text": 283,
+    "title (international, no domains in the pack)": 77
+   },
+   "domain": {
+    "no brand claim": 7131,
+    "unknown": 622
+   },
+   "form": {
+    "no form": 5232,
+    "same site or not stated": 2268,
+    "unknown": 253
+   }
+  },
+  "all | lookalike": {
+   "pages": 85,
+   "saved_page": 83,
+   "registered_domain_known": 85,
+   "brand_claim": {
+    "title (international, no domains in the pack)": 24,
+    "hostname": 26,
+    "title": 9,
+    "none": 25,
+    "text": 1
+   },
+   "domain": {
+    "unknown": 60,
+    "no brand claim": 25
+   },
+   "form": {
+    "same site or not stated": 41,
+    "no form": 41,
+    "unknown": 2,
+    "official": 1
+   }
+  },
+  "all | other_scam": {
+   "pages": 219,
+   "saved_page": 219,
+   "registered_domain_known": 219,
+   "brand_claim": {
+    "none": 131,
+    "title (international, no domains in the pack)": 87,
+    "hostname": 1
+   },
+   "domain": {
+    "no brand claim": 131,
+    "unknown": 88
+   },
+   "form": {
+    "same site or not stated": 106,
+    "no form": 112,
+    "unknown": 1
+   }
+  },
+  "all | phishing": {
+   "pages": 85,
+   "saved_page": 84,
+   "registered_domain_known": 85,
+   "brand_claim": {
+    "title": 17,
+    "hostname": 29,
+    "title (international, no domains in the pack)": 27,
+    "none": 8,
+    "text": 4
+   },
+   "domain": {
+    "unknown": 77,
+    "no brand claim": 8
+   },
+   "form": {
+    "no form": 25,
+    "same site or not stated": 55,
+    "unknown": 4,
+    "official": 1
+   }
+  },
+  "brand-search | casino": {
+   "pages": 59,
+   "saved_page": 59,
+   "registered_domain_known": 59,
+   "brand_claim": {
+    "none": 56,
+    "text": 3
+   },
+   "domain": {
+    "no brand claim": 56,
+    "unknown": 3
+   },
+   "form": {
+    "same site or not stated": 41,
+    "no form": 18
+   }
+  },
+  "brand-search | legit login/payment": {
+   "pages": 80,
+   "saved_page": 80,
+   "registered_domain_known": 80,
+   "brand_claim": {
+    "none": 73,
+    "title (international, no domains in the pack)": 1,
+    "hostname": 4,
+    "title": 1,
+    "text": 1
+   },
+   "domain": {
+    "no brand claim": 73,
+    "unknown": 7
+   },
+   "form": {
+    "same site or not stated": 80
+   }
+  },
+  "brand-search | legit other": {
+   "pages": 286,
+   "saved_page": 286,
+   "registered_domain_known": 286,
+   "brand_claim": {
+    "none": 188,
+    "text": 13,
+    "hostname": 56,
+    "title (international, no domains in the pack)": 11,
+    "title": 18
+   },
+   "domain": {
+    "no brand claim": 188,
+    "unknown": 98
+   },
+   "form": {
+    "no form": 209,
+    "same site or not stated": 72,
+    "unknown": 5
+   }
+  },
+  "brand-search | lookalike": {
+   "pages": 25,
+   "saved_page": 23,
+   "registered_domain_known": 25,
+   "brand_claim": {
+    "title (international, no domains in the pack)": 5,
+    "hostname": 14,
+    "none": 3,
+    "title": 3
+   },
+   "domain": {
+    "unknown": 22,
+    "no brand claim": 3
+   },
+   "form": {
+    "same site or not stated": 6,
+    "no form": 17,
+    "unknown": 2
+   }
+  },
+  "brand-search | other_scam": {
+   "pages": 47,
+   "saved_page": 47,
+   "registered_domain_known": 47,
+   "brand_claim": {
+    "none": 9,
+    "title (international, no domains in the pack)": 38
+   },
+   "domain": {
+    "no brand claim": 9,
+    "unknown": 38
+   },
+   "form": {
+    "no form": 42,
+    "same site or not stated": 5
+   }
+  },
+  "brand-search | phishing": {
+   "pages": 35,
+   "saved_page": 34,
+   "registered_domain_known": 35,
+   "brand_claim": {
+    "hostname": 9,
+    "title": 10,
+    "none": 2,
+    "title (international, no domains in the pack)": 14
+   },
+   "domain": {
+    "unknown": 33,
+    "no brand claim": 2
+   },
+   "form": {
+    "same site or not stated": 22,
+    "no form": 10,
+    "unknown": 3
+   }
+  },
+  "gap | casino": {
+   "pages": 361,
+   "saved_page": 361,
+   "registered_domain_known": 361,
+   "brand_claim": {
+    "none": 341,
+    "text": 14,
+    "hostname": 3,
+    "title": 1,
+    "title (international, no domains in the pack)": 2
+   },
+   "domain": {
+    "no brand claim": 341,
+    "unknown": 20
+   },
+   "form": {
+    "no form": 121,
+    "same site or not stated": 239,
+    "unknown": 1
+   }
+  },
+  "gap | legit login/payment": {
+   "pages": 591,
+   "saved_page": 591,
+   "registered_domain_known": 591,
+   "brand_claim": {
+    "none": 553,
+    "text": 29,
+    "title (international, no domains in the pack)": 2,
+    "hostname": 4,
+    "title": 3
+   },
+   "domain": {
+    "no brand claim": 553,
+    "unknown": 38
+   },
+   "form": {
+    "same site or not stated": 577,
+    "unknown": 14
+   }
+  },
+  "gap | legit other": {
+   "pages": 2205,
+   "saved_page": 2205,
+   "registered_domain_known": 2205,
+   "brand_claim": {
+    "none": 2067,
+    "title (international, no domains in the pack)": 25,
+    "hostname": 12,
+    "text": 88,
+    "title": 13
+   },
+   "domain": {
+    "no brand claim": 2067,
+    "unknown": 138
+   },
+   "form": {
+    "no form": 1423,
+    "same site or not stated": 657,
+    "unknown": 125
+   }
+  },
+  "gap | lookalike": {
+   "pages": 7,
+   "saved_page": 7,
+   "registered_domain_known": 7,
+   "brand_claim": {
+    "none": 6,
+    "title": 1
+   },
+   "domain": {
+    "no brand claim": 6,
+    "unknown": 1
+   },
+   "form": {
+    "no form": 3,
+    "same site or not stated": 4
+   }
+  },
+  "gap | other_scam": {
+   "pages": 33,
+   "saved_page": 33,
+   "registered_domain_known": 33,
+   "brand_claim": {
+    "none": 32,
+    "title (international, no domains in the pack)": 1
+   },
+   "domain": {
+    "no brand claim": 32,
+    "unknown": 1
+   },
+   "form": {
+    "same site or not stated": 28,
+    "no form": 4,
+    "unknown": 1
+   }
+  },
+  "gap | phishing": {
+   "pages": 7,
+   "saved_page": 7,
+   "registered_domain_known": 7,
+   "brand_claim": {
+    "hostname": 3,
+    "none": 2,
+    "text": 1,
+    "title": 1
+   },
+   "domain": {
+    "unknown": 5,
+    "no brand claim": 2
+   },
+   "form": {
+    "no form": 1,
+    "same site or not stated": 6
+   }
+  },
+  "time-test | casino": {
+   "pages": 144,
+   "saved_page": 144,
+   "registered_domain_known": 144,
+   "brand_claim": {
+    "none": 136,
+    "text": 8
+   },
+   "domain": {
+    "no brand claim": 136,
+    "unknown": 8
+   },
+   "form": {
+    "no form": 73,
+    "same site or not stated": 70,
+    "unknown": 1
+   }
+  },
+  "time-test | legit login/payment": {
+   "pages": 288,
+   "saved_page": 288,
+   "registered_domain_known": 288,
+   "brand_claim": {
+    "none": 278,
+    "text": 8,
+    "hostname": 1,
+    "title (international, no domains in the pack)": 1
+   },
+   "domain": {
+    "no brand claim": 278,
+    "unknown": 10
+   },
+   "form": {
+    "same site or not stated": 281,
+    "unknown": 7
+   }
+  },
+  "time-test | legit other": {
+   "pages": 1425,
+   "saved_page": 1425,
+   "registered_domain_known": 1425,
+   "brand_claim": {
+    "none": 1333,
+    "text": 82,
+    "title (international, no domains in the pack)": 5,
+    "title": 4,
+    "hostname": 1
+   },
+   "domain": {
+    "no brand claim": 1333,
+    "unknown": 92
+   },
+   "form": {
+    "same site or not stated": 439,
+    "no form": 946,
+    "unknown": 40
+   }
+  },
+  "time-test | lookalike": {
+   "pages": 2,
+   "saved_page": 2,
+   "registered_domain_known": 2,
+   "brand_claim": {
+    "title": 2
+   },
+   "domain": {
+    "unknown": 2
+   },
+   "form": {
+    "no form": 1,
+    "official": 1
+   }
+  },
+  "time-test | other_scam": {
+   "pages": 34,
+   "saved_page": 34,
+   "registered_domain_known": 34,
+   "brand_claim": {
+    "none": 34
+   },
+   "domain": {
+    "no brand claim": 34
+   },
+   "form": {
+    "same site or not stated": 20,
+    "no form": 14
+   }
+  },
+  "time-test | phishing": {
+   "pages": 3,
+   "saved_page": 3,
+   "registered_domain_known": 3,
+   "brand_claim": {
+    "title (international, no domains in the pack)": 1,
+    "none": 1,
+    "title": 1
+   },
+   "domain": {
+    "unknown": 2,
+    "no brand claim": 1
+   },
+   "form": {
+    "same site or not stated": 2,
+    "no form": 1
+   }
+  },
+  "time-train | casino": {
+   "pages": 869,
+   "saved_page": 869,
+   "registered_domain_known": 869,
+   "brand_claim": {
+    "none": 831,
+    "title": 2,
+    "text": 28,
+    "title (international, no domains in the pack)": 3,
+    "hostname": 5
+   },
+   "domain": {
+    "no brand claim": 831,
+    "unknown": 38
+   },
+   "form": {
+    "same site or not stated": 488,
+    "no form": 379,
+    "unknown": 2
+   }
+  },
+  "time-train | legit login/payment": {
+   "pages": 763,
+   "saved_page": 763,
+   "registered_domain_known": 763,
+   "brand_claim": {
+    "none": 721,
+    "title": 2,
+    "hostname": 16,
+    "title (international, no domains in the pack)": 9,
+    "text": 15
+   },
+   "domain": {
+    "no brand claim": 721,
+    "unknown": 42
+   },
+   "form": {
+    "same site or not stated": 745,
+    "unknown": 18
+   }
+  },
+  "time-train | legit other": {
+   "pages": 3837,
+   "saved_page": 3836,
+   "registered_domain_known": 3837,
+   "brand_claim": {
+    "none": 3543,
+    "hostname": 106,
+    "title": 52,
+    "text": 100,
+    "title (international, no domains in the pack)": 36
+   },
+   "domain": {
+    "no brand claim": 3543,
+    "unknown": 294
+   },
+   "form": {
+    "no form": 2654,
+    "same site or not stated": 1100,
+    "unknown": 83
+   }
+  },
+  "time-train | lookalike": {
+   "pages": 51,
+   "saved_page": 51,
+   "registered_domain_known": 51,
+   "brand_claim": {
+    "title (international, no domains in the pack)": 19,
+    "hostname": 12,
+    "title": 3,
+    "none": 16,
+    "text": 1
+   },
+   "domain": {
+    "unknown": 35,
+    "no brand claim": 16
+   },
+   "form": {
+    "same site or not stated": 31,
+    "no form": 20
+   }
+  },
+  "time-train | other_scam": {
+   "pages": 105,
+   "saved_page": 105,
+   "registered_domain_known": 105,
+   "brand_claim": {
+    "none": 56,
+    "title (international, no domains in the pack)": 48,
+    "hostname": 1
+   },
+   "domain": {
+    "no brand claim": 56,
+    "unknown": 49
+   },
+   "form": {
+    "same site or not stated": 53,
+    "no form": 52
+   }
+  },
+  "time-train | phishing": {
+   "pages": 40,
+   "saved_page": 40,
+   "registered_domain_known": 40,
+   "brand_claim": {
+    "title": 5,
+    "hostname": 17,
+    "title (international, no domains in the pack)": 12,
+    "none": 3,
+    "text": 3
+   },
+   "domain": {
+    "unknown": 37,
+    "no brand claim": 3
+   },
+   "form": {
+    "no form": 13,
+    "same site or not stated": 25,
+    "unknown": 1,
+    "official": 1
+   }
+  }
+ }
+}

@@ -1,0 +1,210 @@
+{
+ "signal": "submitter tags (task.tags); the urlscan verdict fields are not searchable on our plan",
+ "tags": [
+  "phishing",
+  "malicious",
+  "smishing",
+  "impersonation",
+  "\"fake shop\"",
+  "scam",
+  "fraud",
+  "possiblethreat"
+ ],
+ "cutoff_exclusive": "2026-12-08T00:00:00Z",
+ "queries": [
+  {
+   "window": "same_as_brand_queries",
+   "scope": "language_hu",
+   "status": 200,
+   "total": 1070,
+   "fetched": 1070,
+   "error": null,
+   "complete": true
+  },
+  {
+   "window": "same_as_brand_queries",
+   "scope": "tld_hu_other_language",
+   "status": 200,
+   "total": 0,
+   "fetched": 0,
+   "error": null,
+   "complete": true
+  },
+  {
+   "window": "earlier",
+   "scope": "language_hu",
+   "status": 200,
+   "total": 1879,
+   "fetched": 1879,
+   "error": null,
+   "complete": true
+  },
+  {
+   "window": "earlier",
+   "scope": "tld_hu_other_language",
+   "status": 200,
+   "total": 0,
+   "fetched": 0,
+   "error": null,
+   "complete": true
+  }
+ ],
+ "windows": {
+  "same_as_brand_queries": {
+   "1_raw_results": 1070,
+   "2_after_holdout_cut": 1070,
+   "3_unique_hosts": 783,
+   "4_excluded_existing": {
+    "known_host": 566,
+    "known_domain": 128,
+    "known_title": 32
+   },
+   "4_of_which_in_gap_evaluation_groups": {
+    "known_host": 94,
+    "known_title": 7
+   },
+   "4_after_existing_exclusions": 57,
+   "5_found_by_research_searches": {},
+   "6_new_candidates": 57,
+   "6_new_registered_domains": 57,
+   "6_groups_domain_title": 55,
+   "6_groups_domain_title_ip_lower_bound": 38,
+   "7_by_kind": {
+    "phishing_like": 43,
+    "gambling": 14
+   },
+   "7_on_legitimate_or_allowlisted_domain": 0,
+   "7_plausible_phishing": {
+    "pages": 43,
+    "registered_domains": 43,
+    "groups_domain_title": 41,
+    "groups_with_ip_lower_bound": 33,
+    "with_pack_brand_sign": 0,
+    "with_intl_brand_only": 0,
+    "no_brand_sign": 41,
+    "groups_with_one_scan_only": 36,
+    "months": {
+     "2026-09": 4,
+     "2026-10": 21,
+     "2026-11": 18
+    }
+   },
+   "7_missed_by_brand_queries": {
+    "note": "new candidates, not found by the Step A/B brand searches",
+    "with_pack_brand_sign_groups": 0,
+    "outside_the_pack_brands_groups": 41
+   },
+   "tag_counts_new_candidates": {
+    "phishing": 25,
+    "possiblethreat": 55
+   },
+   "largest_asn_share_plausible": 0.651
+  },
+  "earlier": {
+   "1_raw_results": 1879,
+   "2_after_holdout_cut": 1879,
+   "3_unique_hosts": 1199,
+   "4_excluded_existing": {
+    "known_host": 291,
+    "known_domain": 114,
+    "known_title": 212
+   },
+   "4_of_which_in_gap_evaluation_groups": {
+    "known_title": 13,
+    "known_host": 65,
+    "known_domain": 1
+   },
+   "4_after_existing_exclusions": 582,
+   "5_found_by_research_searches": {},
+   "6_new_candidates": 582,
+   "6_new_registered_domains": 277,
+   "6_groups_domain_title": 243,
+   "6_groups_domain_title_ip_lower_bound": 170,
+   "7_by_kind": {
+    "phishing_like": 552,
+    "gambling": 30
+   },
+   "7_on_legitimate_or_allowlisted_domain": 0,
+   "7_plausible_phishing": {
+    "pages": 552,
+    "registered_domains": 247,
+    "groups_domain_title": 214,
+    "groups_with_ip_lower_bound": 152,
+    "with_pack_brand_sign": 9,
+    "with_intl_brand_only": 2,
+    "no_brand_sign": 205,
+    "groups_with_one_scan_only": 145,
+    "months": {
+     "2026-03": 153,
+     "2026-05": 139,
+     "2026-04": 127,
+     "2026-06": 59,
+     "2026-07": 55,
+     "2026-08": 18,
+     "2026-09": 1
+    }
+   },
+   "7_missed_by_brand_queries": {
+    "note": "new candidates, not found by the Step A/B brand searches",
+    "with_pack_brand_sign_groups": 9,
+    "outside_the_pack_brands_groups": 207
+   },
+   "tag_counts_new_candidates": {
+    "possiblethreat": 225,
+    "malicious": 296,
+    "phishing": 430,
+    "scam": 1,
+    "smishing": 1,
+    "impersonation": 1
+   },
+   "largest_asn_share_plausible": 0.502
+  }
+ },
+ "review": {
+  "metadata_kind": {
+   "same_as_brand_queries": {
+    "no_phishing_sign": 28,
+    "plausible_phishing": 10,
+    "gambling": 19
+   },
+   "earlier": {
+    "no_phishing_sign": 450,
+    "gambling": 48,
+    "plausible_phishing": 84
+   }
+  },
+  "same_as_brand_queries": {
+   "plausible_groups_by_tier": {
+    "likely_benign": 1,
+    "weak": 4,
+    "strong": 3
+   },
+   "strong_pages": 4,
+   "strong_groups_hungarian_title_or_pack_brand": 2,
+   "strong_groups_crypto_wallet": 2,
+   "strong_groups_with_pack_brand_sign": 0
+  },
+  "earlier": {
+   "plausible_groups_by_tier": {
+    "weak": 11,
+    "strong": 7,
+    "likely_benign": 12
+   },
+   "strong_pages": 58,
+   "strong_groups_hungarian_title_or_pack_brand": 5,
+   "strong_groups_crypto_wallet": 2,
+   "strong_groups_with_pack_brand_sign": 1
+  },
+  "both": {
+   "plausible_groups_by_tier": {
+    "likely_benign": 13,
+    "weak": 14,
+    "strong": 8
+   },
+   "strong_pages": 62,
+   "strong_groups_hungarian_title_or_pack_brand": 6,
+   "strong_groups_crypto_wallet": 3,
+   "strong_groups_with_pack_brand_sign": 1
+  }
+ }
+}

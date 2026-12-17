@@ -1,0 +1,8 @@
+Trawler
+Copyright 2026 The Trawler authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The trained model files (GitHub releases with tags model-*) are not part of the source code. They
+have their own license (CC BY-NC 4.0 for model-hu-2026-12) and third-party notices: see
+deploy/model/THIRD_PARTY_NOTICES.md and the files inside each model archive.

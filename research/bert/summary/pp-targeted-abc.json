@@ -1,0 +1,435 @@
+{
+ "note": "Targeted sample: a diagnostic of false alarms, not an estimate of LLM savings.",
+ "pages": {
+  "A_all": 38,
+  "A_login_or_payment": 19,
+  "B_official_controls": 7,
+  "C_brand_search_scams": 3
+ },
+ "models": {
+  "A1": {
+   "run": "mmbert-base-plain-512-rebuild-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 1,
+     "routes_validation_thresholds": {
+      "llm": 23,
+      "drop": 15
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 17,
+      "drop": 2
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 6,
+      "drop": 1
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "A2": {
+   "run": "mmbert-base-plain-512-ppA-s2-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 23,
+      "drop": 15
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 16,
+      "drop": 3
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 6,
+      "drop": 1
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "A3": {
+   "run": "mmbert-base-plain-512-ppA-s3-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 20,
+      "drop": 18
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 11,
+      "drop": 8
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "drop": 3,
+      "llm": 4
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "B1": {
+   "run": "mmbert-base-plain-512-ppB-s1-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 22,
+      "drop": 16
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 12,
+      "drop": 7
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 1,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "drop": 1,
+      "llm": 6
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "B2": {
+   "run": "mmbert-base-plain-512-ppB-s2-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 1,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 19,
+      "drop": 19
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 13,
+      "drop": 6
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 6,
+      "drop": 1
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "B3": {
+   "run": "mmbert-base-plain-512-ppB-s3-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 1,
+     "routes_validation_thresholds": {
+      "llm": 17,
+      "drop": 21
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 9,
+      "drop": 10
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 1,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 5,
+      "drop": 2
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "C1": {
+   "run": "mmbert-base-plain-512+phreshphish_hu_c-ppC-s1-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 1,
+     "routes_validation_thresholds": {
+      "drop": 21,
+      "llm": 17
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "drop": 11,
+      "llm": 8
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 1,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 6,
+      "drop": 1
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "C2": {
+   "run": "mmbert-base-plain-512+phreshphish_hu_c-ppC-s2-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 1,
+     "routes_validation_thresholds": {
+      "llm": 26,
+      "drop": 12
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 16,
+      "drop": 3
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 1,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 6,
+      "drop": 1
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "C3": {
+   "run": "mmbert-base-plain-512+phreshphish_hu_c-ppC-s3-f2",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 1,
+     "routes_validation_thresholds": {
+      "drop": 29,
+      "llm": 9
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "drop": 16,
+      "llm": 3
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "drop": 5,
+      "llm": 2
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_validation_thresholds": {
+      "llm": 3
+     },
+     "raw": [
+      "lookalike",
+      "phishing",
+      "lookalike"
+     ],
+     "caught_standalone": 2,
+     "caught_routed": 3
+    }
+   }
+  },
+  "S3": {
+   "run": "hu-2026-11",
+   "sets": {
+    "A_all": {
+     "false_scam_argmax": 2,
+     "false_casino_argmax": 0,
+     "routes_production_thresholds": {
+      "llm": 24,
+      "drop": 14
+     }
+    },
+    "A_login_or_payment": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_production_thresholds": {
+      "llm": 15,
+      "drop": 4
+     }
+    },
+    "B_official_controls": {
+     "false_scam_argmax": 0,
+     "false_casino_argmax": 0,
+     "routes_production_thresholds": {
+      "llm": 7
+     }
+    },
+    "C_brand_search_scams": {
+     "false_scam_argmax": 3,
+     "false_casino_argmax": 0,
+     "routes_production_thresholds": {
+      "llm": 3
+     },
+     "caught_standalone": 3,
+     "caught_routed": 3
+    }
+   }
+  }
+ }
+}

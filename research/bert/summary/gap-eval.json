@@ -1,0 +1,89 @@
+{
+ "pages": 3204,
+ "scams": 47,
+ "scam_campaigns": 47,
+ "casino_pages": 361,
+ "brand_rule_scams": 14,
+ "configs": {
+  "S3": {
+   "pages": 3204,
+   "llm": 1117,
+   "llm_share": 0.3486,
+   "scams": 47,
+   "scams_dropped": 5,
+   "scams_casino": 0,
+   "casino_auto": 352,
+   "casino_wrong": 3,
+   "casino_wrong_legit": 3,
+   "scams_bypassed": 5,
+   "calls_saved_per_1000_vs_S3": 0.0,
+   "scams_newly_missed_vs_S3": 0,
+   "scams_recovered_vs_S3": 0,
+   "brand_rule_scams_bypassed": 2
+  },
+  "cascade": {
+   "pages": 3204,
+   "llm": 933,
+   "llm_share": 0.2912,
+   "scams": 47,
+   "scams_dropped": 7,
+   "scams_casino": 0,
+   "casino_auto": 352,
+   "casino_wrong": 3,
+   "casino_wrong_legit": 3,
+   "scams_bypassed": 7,
+   "calls_saved_per_1000_vs_S3": 57.4,
+   "scams_newly_missed_vs_S3": 2,
+   "scams_recovered_vs_S3": 0,
+   "brand_rule_scams_bypassed": 3,
+   "scams_lost_at_bert_stage": 2,
+   "bert_stage_pages": 1117
+  },
+  "average": {
+   "pages": 3204,
+   "llm": 1241,
+   "llm_share": 0.3873,
+   "scams": 47,
+   "scams_dropped": 3,
+   "scams_casino": 0,
+   "casino_auto": 351,
+   "casino_wrong": 3,
+   "casino_wrong_legit": 3,
+   "scams_bypassed": 3,
+   "calls_saved_per_1000_vs_S3": -38.7,
+   "scams_newly_missed_vs_S3": 1,
+   "scams_recovered_vs_S3": 3,
+   "brand_rule_scams_bypassed": 0
+  }
+ },
+ "bootstrap_95": {
+  "cascade - S3": {
+   "llm_share_points": [
+    -8.4909,
+    -3.8849
+   ],
+   "scams_bypassed": [
+    0.0,
+    5.0
+   ],
+   "false_casino": [
+    0.0,
+    0.0
+   ]
+  },
+  "average - S3": {
+   "llm_share_points": [
+    0.294,
+    6.8095
+   ],
+   "scams_bypassed": [
+    -6.0,
+    2.0
+   ],
+   "false_casino": [
+    -3.0,
+    3.0
+   ]
+  }
+ }
+}

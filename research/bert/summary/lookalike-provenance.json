@@ -1,0 +1,173 @@
+{
+ "note": "Gap pages with the label lookalike. The labels are NOT changed. The four pages that production S3 drops are ambiguous (Sonnet low confidence on 3 of 4, no data asked, no human label). Reports show results with these labels as they are; a second line without the four can be added.",
+ "pages": [
+  {
+   "page": "lookalike 1",
+   "label_kept": "lookalike",
+   "label_confidence": "low",
+   "label_source": "sonnet",
+   "label_sample": "none",
+   "haiku": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "sonnet": {
+    "category": "lookalike",
+    "confidence": "low"
+   },
+   "human_label": null,
+   "labeler_brand_is_pack_brand": false,
+   "store": "gap backfill store (Pi, copied 9 Dec 2026)",
+   "label_protocol": "gap run: Haiku then Sonnet, Batches API, claude-haiku-5-5 / claude-sonnet-5-5",
+   "production_s3_route": "drop",
+   "p_legit": 0.999721,
+   "log_odds_above_drop_threshold": 1.49,
+   "brand_or_form_rule": false,
+   "status": "ambiguous: label kept, not changed"
+  },
+  {
+   "page": "lookalike 2",
+   "label_kept": "lookalike",
+   "label_confidence": "medium",
+   "label_source": "sonnet",
+   "label_sample": "none",
+   "haiku": {
+    "category": "phishing",
+    "confidence": "high"
+   },
+   "sonnet": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "human_label": null,
+   "labeler_brand_is_pack_brand": false,
+   "store": "gap backfill store (Pi, copied 9 Dec 2026)",
+   "label_protocol": "gap run: Haiku then Sonnet, Batches API, claude-haiku-5-5 / claude-sonnet-5-5",
+   "production_s3_route": "llm",
+   "p_legit": 0.999982,
+   "log_odds_above_drop_threshold": -0.9,
+   "brand_or_form_rule": true,
+   "status": "label kept"
+  },
+  {
+   "page": "lookalike 3",
+   "label_kept": "lookalike",
+   "label_confidence": "medium",
+   "label_source": "sonnet",
+   "label_sample": "none",
+   "haiku": {
+    "category": "phishing",
+    "confidence": "high"
+   },
+   "sonnet": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "human_label": null,
+   "labeler_brand_is_pack_brand": false,
+   "store": "gap backfill store (Pi, copied 9 Dec 2026)",
+   "label_protocol": "gap run: Haiku then Sonnet, Batches API, claude-haiku-5-5 / claude-sonnet-5-5",
+   "production_s3_route": "llm",
+   "p_legit": 0.99999,
+   "log_odds_above_drop_threshold": -0.28,
+   "brand_or_form_rule": true,
+   "status": "label kept"
+  },
+  {
+   "page": "lookalike 4",
+   "label_kept": "lookalike",
+   "label_confidence": "low",
+   "label_source": "sonnet",
+   "label_sample": "none",
+   "haiku": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "sonnet": {
+    "category": "lookalike",
+    "confidence": "low"
+   },
+   "human_label": null,
+   "labeler_brand_is_pack_brand": false,
+   "store": "gap backfill store (Pi, copied 9 Dec 2026)",
+   "label_protocol": "gap run: Haiku then Sonnet, Batches API, claude-haiku-5-5 / claude-sonnet-5-5",
+   "production_s3_route": "drop",
+   "p_legit": 0.999949,
+   "log_odds_above_drop_threshold": 3.2,
+   "brand_or_form_rule": false,
+   "status": "ambiguous: label kept, not changed"
+  },
+  {
+   "page": "lookalike 5",
+   "label_kept": "lookalike",
+   "label_confidence": "medium",
+   "label_source": "sonnet",
+   "label_sample": "none",
+   "haiku": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "sonnet": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "human_label": null,
+   "labeler_brand_is_pack_brand": true,
+   "store": "gap backfill store (Pi, copied 9 Dec 2026)",
+   "label_protocol": "gap run: Haiku then Sonnet, Batches API, claude-haiku-5-5 / claude-sonnet-5-5",
+   "production_s3_route": "llm",
+   "p_legit": 0.993324,
+   "log_odds_above_drop_threshold": -6.83,
+   "brand_or_form_rule": true,
+   "status": "label kept"
+  },
+  {
+   "page": "lookalike 6",
+   "label_kept": "lookalike",
+   "label_confidence": "low",
+   "label_source": "sonnet",
+   "label_sample": "none",
+   "haiku": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "sonnet": {
+    "category": "lookalike",
+    "confidence": "low"
+   },
+   "human_label": null,
+   "labeler_brand_is_pack_brand": false,
+   "store": "gap backfill store (Pi, copied 9 Dec 2026)",
+   "label_protocol": "gap run: Haiku then Sonnet, Batches API, claude-haiku-5-5 / claude-sonnet-5-5",
+   "production_s3_route": "drop",
+   "p_legit": 0.99999,
+   "log_odds_above_drop_threshold": 4.79,
+   "brand_or_form_rule": false,
+   "status": "ambiguous: label kept, not changed"
+  },
+  {
+   "page": "lookalike 7",
+   "label_kept": "lookalike",
+   "label_confidence": "medium",
+   "label_source": "sonnet",
+   "label_sample": "none",
+   "haiku": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "sonnet": {
+    "category": "lookalike",
+    "confidence": "medium"
+   },
+   "human_label": null,
+   "labeler_brand_is_pack_brand": false,
+   "store": "gap backfill store (Pi, copied 9 Dec 2026)",
+   "label_protocol": "gap run: Haiku then Sonnet, Batches API, claude-haiku-5-5 / claude-sonnet-5-5",
+   "production_s3_route": "drop",
+   "p_legit": 0.999811,
+   "log_odds_above_drop_threshold": 1.88,
+   "brand_or_form_rule": false,
+   "status": "ambiguous: label kept, not changed"
+  }
+ ]
+}

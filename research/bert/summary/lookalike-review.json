@@ -1,0 +1,126 @@
+{
+ "note": "Original labels unchanged; tiers are a sensitivity grouping only. Rules in lookalike_review.py.",
+ "all": {
+  "pages": 85,
+  "tiers": {
+   "L1": 28,
+   "L2": 34,
+   "L3": 23
+  },
+  "conflicts_in_L2": 5,
+  "with_human_verdict_lookalike": 47,
+  "final_confidence": {
+   "medium": 66,
+   "high": 3,
+   "low": 16
+  },
+  "flags": {
+   "i1_layer_said_phishing": 18,
+   "i2_password_card_or_other_host_form": 5,
+   "i3_campaign_has_phishing_page": 25,
+   "i4_high_confidence": 3,
+   "h1_layer_or_human_said_benign_or_parked": 1,
+   "h2_under_20_words": 20,
+   "h3_near_copy_of_benign_or_parked_page": 9,
+   "h4_low_confidence_mirror_reasons": 4
+  }
+ },
+ "by_set": {
+  "train": {
+   "pages": 51,
+   "tiers": {
+    "L1": 17,
+    "L2": 23,
+    "L3": 11
+   },
+   "conflicts_in_L2": 3,
+   "with_human_verdict_lookalike": 27,
+   "final_confidence": {
+    "medium": 41,
+    "high": 3,
+    "low": 7
+   },
+   "flags": {
+    "i1_layer_said_phishing": 14,
+    "i2_password_card_or_other_host_form": 2,
+    "i3_campaign_has_phishing_page": 15,
+    "i4_high_confidence": 3,
+    "h1_layer_or_human_said_benign_or_parked": 1,
+    "h2_under_20_words": 8,
+    "h3_near_copy_of_benign_or_parked_page": 5,
+    "h4_low_confidence_mirror_reasons": 2
+   }
+  },
+  "october": {
+   "pages": 2,
+   "tiers": {
+    "L1": 1,
+    "L3": 1
+   },
+   "conflicts_in_L2": 0,
+   "with_human_verdict_lookalike": 2,
+   "final_confidence": {
+    "low": 1,
+    "medium": 1
+   },
+   "flags": {
+    "i1_layer_said_phishing": 0,
+    "i2_password_card_or_other_host_form": 1,
+    "i3_campaign_has_phishing_page": 0,
+    "i4_high_confidence": 0,
+    "h1_layer_or_human_said_benign_or_parked": 0,
+    "h2_under_20_words": 1,
+    "h3_near_copy_of_benign_or_parked_page": 0,
+    "h4_low_confidence_mirror_reasons": 0
+   }
+  },
+  "other_pre_holdout": {
+   "pages": 25,
+   "tiers": {
+    "L1": 8,
+    "L2": 9,
+    "L3": 8
+   },
+   "conflicts_in_L2": 2,
+   "with_human_verdict_lookalike": 18,
+   "final_confidence": {
+    "medium": 20,
+    "low": 5
+   },
+   "flags": {
+    "i1_layer_said_phishing": 2,
+    "i2_password_card_or_other_host_form": 0,
+    "i3_campaign_has_phishing_page": 10,
+    "i4_high_confidence": 0,
+    "h1_layer_or_human_said_benign_or_parked": 0,
+    "h2_under_20_words": 10,
+    "h3_near_copy_of_benign_or_parked_page": 4,
+    "h4_low_confidence_mirror_reasons": 0
+   }
+  },
+  "gap": {
+   "pages": 7,
+   "tiers": {
+    "L1": 2,
+    "L2": 2,
+    "L3": 3
+   },
+   "conflicts_in_L2": 0,
+   "with_human_verdict_lookalike": 0,
+   "final_confidence": {
+    "low": 3,
+    "medium": 4
+   },
+   "flags": {
+    "i1_layer_said_phishing": 2,
+    "i2_password_card_or_other_host_form": 2,
+    "i3_campaign_has_phishing_page": 0,
+    "i4_high_confidence": 0,
+    "h1_layer_or_human_said_benign_or_parked": 0,
+    "h2_under_20_words": 1,
+    "h3_near_copy_of_benign_or_parked_page": 0,
+    "h4_low_confidence_mirror_reasons": 2
+   }
+  }
+ }
+}

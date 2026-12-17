@@ -1,0 +1,312 @@
+# Verified brand domains and authorized third-party flows for the research collection
+# (research/bert/collect.py, COLLECTION-PLAN.md). Research only: the pack does not read this file.
+#
+# An entry counts only when `source`, `verified_on` and `verified_by` are filled. A third-party entry
+# also needs `expires` on or after the run day. A domain with no verified entry stays "unknown".
+# The pack domain lists are NOT verified: do not copy them here without a check.
+#
+# official: stream r2 (official-domain controls). These pages never reach the production
+#   classifier (the pack allowlist removes them). They get the label legit from this record, with
+#   no LLM, and they are reported only as "official-domain controls".
+#   - brand:        pack brand id (trawler/packs/hu/brands.yaml)
+#   - domain:       registered domain, for example example.hu
+#   - source:       where the check comes from (the brand's own page, a public register)
+#   - verified_on:  YYYY-MM-DD
+#   - verified_by:  the person who checked it
+#
+# third_party: stream r3. A legitimate flow of the brand on another domain (a payment provider of
+#   a merchant, a bill portal, a courier partner). collect.py records whether each page reaches the
+#   production classifier (the production filter passes it).
+#   - brand:              pack brand id
+#   - third_party_domain: registered domain of the third party
+#   - flow:               card payment, bill payment, parcel tracking, login
+#   - scope:              which pages: a glob on "host/path", for example "pay.example.hu/checkout/*"
+#                         (empty: the whole domain)
+#   - source:             a page on the brand's own official domain that names the third party,
+#                         or a public register
+#   - verified_on:        YYYY-MM-DD
+#   - verified_by:        the person who checked it
+#   - expires:            YYYY-MM-DD, the date for a new check (for example 6 months)
+
+#
+# Filled on 2026-12-10 from a desk check of first-party pages by a Claude subagent. NOT reviewed by a
+# person. Extra fields: pack_allowlisted (true = the production filter removes pages on this domain, so
+# they never reach the production classifier), domain_evidence (third_party: how the domain is tied to
+# the named provider), unsupported (plausible items without a first-party statement; they stay unknown).
+
+official:
+- brand: otp
+  domain: otpbankdirekt.hu
+  login_or_payment_url_seen: https://www.otpbankdirekt.hu/homebank/do/conv/elfelejtettJelszo/pass?conversationStart=elfelejtettJelszo&lang=hu
+  source: https://www.otpbank.hu/portal/hu/OTPdirekt/Belepes
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: Link (text "online") on the OTPdirekt login page goes to the OTPdirekt internet-banking host (password-request
+    flow). otpbankdirekt.hu is NOT in the pack, which lists otpdirekt.hu; review the pack. Search results also showed
+    internetbank.otpbank.hu (new InternetBank) but no fetched page confirmed it.
+  pack_allowlisted: false
+- brand: raiffeisen
+  domain: raiffeisen.hu
+  login_or_payment_url_seen: https://my.raiffeisen.hu
+  source: https://www.raiffeisen.hu/internetbank-direktnet
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: DirektNet login page; linked twice as 'belépési oldalt'.
+  pack_allowlisted: true
+- brand: mvm
+  domain: mvmnext.hu
+  login_or_payment_url_seen: https://onlineugyintezes.mvmnext.hu
+  source: https://www.mvmnext.hu/foldgaz/Egyetemes-Szolgaltatas/Ugyintezes/Fizetes/Online-bankartyas-fizetes
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: Online customer service login ("BELÉPÉS"), where invoices are paid by card. Same page links registration
+    at https://mvmfiok.mvmnext.hu/regisztracio-lakossagi.
+  pack_allowlisted: true
+- brand: telekom
+  domain: telekom.hu
+  login_or_payment_url_seen: https://www.telekom.hu/fiokom/szamlaim
+  source: https://www.telekom.hu/lakossagi/ugyintezes/szamlazas-egyenleg-befizetes/szamlabefizetes
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: '''belépek'' link on the bill-payment page; Telekom Fiók bills page.'
+  pack_allowlisted: true
+- brand: yettel
+  domain: yettel.hu
+  login_or_payment_url_seen: https://fiok.yettel.hu
+  source: https://www.yettel.hu/jogi-kozlemeny/bankkartyas-fizetes
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: Customer portal named on the card-payment terms page (host as reported by the fetch tool; https scheme assumed).
+    Same page also names uzletifiok.yettel.hu (business) and app2.yettel.hu (in-app payment).
+  pack_allowlisted: true
+- brand: one
+  domain: one.hu
+  login_or_payment_url_seen: https://d-ugyfelkapu.one.hu/gyorsfizetes
+  source: https://www.one.hu/ugyintezes/szamlazas/szamlabefizetes
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: Quick bill payment ("Gyorsfizetés"). Same page links login hosts https://www.one.hu/one-fiok/szamlaim/,
+    https://d-ugyfelkapu.one.hu (DIGI/Invitel/Direct One customers) and https://m-ugyfelkapu.one.hu/Ugyfel/Bejelentkezes
+    (mindigTV PRÉMIUM).
+  pack_allowlisted: true
+- brand: foxpost
+  domain: foxpost.hu
+  login_or_payment_url_seen: https://foxpost.hu/belepes
+  source: https://foxpost.hu/ugyfelszolgalat
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: Login page linked from the customer-service page; tracking is at foxpost.hu/csomagkovetes (same site).
+  pack_allowlisted: true
+- brand: magyar-posta
+  domain: posta.hu
+  login_or_payment_url_seen: https://net.posta.hu/dashboard/public/dashboard-ui/
+  source: https://www.posta.hu/ugyfelszolgalat
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: '"ÉnPostám" header link (account portal). Tracking at https://www.posta.hu/nyomkovetes/nyitooldal. Same
+    page links a webshop at http://eshop.posta.hu (plain HTTP). mpl.hu was not checked.'
+  pack_allowlisted: true
+- brand: nav
+  domain: nav.gov.hu
+  login_or_payment_url_seen: https://uam.nav.gov.hu/bejelentkezes?source=OSZ
+  source: https://nav.gov.hu/ugyfeliranytu/nav-online
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: Same page links https://ugyfelportal.nav.gov.hu/, https://onya.nav.gov.hu/, http://eszja.nav.gov.hu/, https://ebev.nav.gov.hu,
+    https://onlineszamla.nav.gov.hu/home, and off-domain https://mo.hu and https://epapir.gov.hu. See the gov.hu
+    registered-domain caveat at the top.
+  pack_allowlisted: true
+- brand: utdij
+  domain: nemzetiutdij.hu
+  login_or_payment_url_seen: https://ematrica.nemzetiutdij.hu/en/vignette-purchase
+  source: https://nemzetiutdij.hu/api/uploads/e_vignette_gtc_user_2026_01_01_pdf_69a04b3393.pdf
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  note: The e-vignette GTC (2026-01-01, on nemzetiutdij.hu) names the web shop as "(ematrica.nemzetiutdij.hu)".
+    The PDF was read by local zlib text extraction (partial). The purchase page itself loaded but showed no readable
+    content. Pack domains hu-go.hu, ematrica.hu and nemzetimobilfizetes.hu were NOT checked.
+  pack_allowlisted: true
+third_party:
+- brand: telekom
+  third_party_domain: simplepay.hu
+  flow: card payment
+  scope: ''
+  source: https://www.telekom.hu/rolunk/telekom_fiok_felhasznalasi_feltetelek
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  expires: 2027-06-10
+  note: 'Section 6.3 of the Telekom online terms: "a SimplePay fizetési szolgáltatását" ("OTP Mobil Kft. által nyújtott").
+    No domain named; simplepay.hu is from the pack. Braintree (PayPal Europe) is named in the same section but its
+    domain is not, so it is listed under unsupported.'
+  domain_evidence: service 'SimplePay' named; https://simplepay.hu/impresszum/ names the operator SimplePay Zrt.
+  pack_allowlisted: true
+- brand: yettel
+  third_party_domain: barion.com
+  flow: card payment
+  scope: ''
+  source: https://www.yettel.hu/jogi-kozlemeny/bankkartyas-fizetes
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  expires: 2027-06-10
+  note: '"Az internetes bankkártyás fizetés lebonyolítását a Barion Payment Zrt." Page links https://www.barion.com/hu
+    and Barion customer service. Bill payment redirects to Barion''s payment page (exact host not stated).'
+  domain_evidence: linked on the source page (https://www.barion.com/hu)
+  pack_allowlisted: true
+- brand: foxpost
+  third_party_domain: simplepay.hu
+  flow: parcel payment (cash-on-delivery and postage, by card)
+  scope: ''
+  source: https://foxpost.hu/ugyfelszolgalat
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  expires: 2027-06-10
+  note: '"a SimplePay rendszerén keresztül lehet fizetni bankkártyával". SimplePay is named but not linked; simplepay.hu
+    is from the pack.'
+  domain_evidence: service 'SimplePay' named; https://simplepay.hu/impresszum/ names the operator SimplePay Zrt.
+  pack_allowlisted: true
+- brand: foxpost
+  third_party_domain: dpd.com
+  flow: parcel tracking
+  scope: www.dpd.com/hu/hu/nyomon-kovetes*
+  source: https://foxpost.hu/ugyfelszolgalat
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  expires: 2027-06-10
+  note: '"A csomagod alapinformációit a DPD és a FOXPOST nyomkövetési rendszerében is megtekintheted." Linked as
+    "DPD nyomon követési oldalán" to https://www.dpd.com/hu/hu/nyomon-kovetes/.'
+  domain_evidence: linked on the source page
+  pack_allowlisted: true
+- brand: jofogas
+  third_party_domain: barion.com
+  flow: card payment (listing promotions / kiemelések)
+  scope: ''
+  source: https://ugyfelszolgalat.jofogas.hu/kiemelesek/hogyan-tudok-barionon-keresztul-fizetni/
+  verified_on: 2026-12-10
+  verified_by: Claude subagent desk check (first-party page), not reviewed by a person
+  expires: 2027-06-10
+  note: '"vásárolhatod meg a kiemeléseket Barionon keresztül." Page links doksi.barion.com. Covers promotions only;
+    Barion for shipping/escrow payments appears in jofogas.hu terms (search result) but was not fetched.'
+  domain_evidence: linked on the source page (doksi.barion.com)
+  pack_allowlisted: true
+unsupported:
+- brand: telekom
+  candidate: braintree (PayPal Europe), domain unknown
+  flow: card payment (Telekom app)
+  looked_at:
+  - https://www.telekom.hu/rolunk/telekom_fiok_felhasznalasi_feltetelek (names Braintree, no domain)
+  reason: Provider named first-party, but no domain is named and Braintree is not a pack brand; domain not verified.
+- brand: telekom
+  candidate: Díjnet (domain not linked)
+  flow: bill payment
+  looked_at:
+  - https://www.telekom.hu/lakossagi/ugyintezes/szamlazas-egyenleg-befizetes/szamlabefizetes/dijnet
+  reason: 'Ended: the page says "Megszűnik a Telekom számlák fizetési lehetősége a Díjneten."; last payment 2026-10-31.
+    Must NOT be allowlisted for Telekom.'
+- brand: one
+  candidate: simplepay.hu
+  flow: card payment (bill payment)
+  looked_at:
+  - https://www.one.hu/ugyintezes/szamlazas/szamlabefizetes (no SimplePay text found)
+  - https://www.one.hu/shop/szamlabefizetes (SimplePay logo and 'processed through OTP's system' per summary; no
+    quotable sentence)
+  reason: Very likely (search snippets of one.hu pages say "OTP SimplePay biztonságos felületére"), but no exact
+    sentence was obtained from a fetch. Re-check by hand.
+- brand: vatera
+  candidate: simplepay.hu
+  flow: invoice / balance payment
+  looked_at:
+  - https://www.vatera.hu/segitseg/... (HTTP 403)
+  reason: Search snippets only; vatera.hu help pages refused the fetch.
+- brand: kh
+  candidate: official login host ebank.sso.kh.hu (kh.hu)
+  flow: login
+  looked_at:
+  - https://www.kh.hu/ (HTTP 403)
+  - https://www.kh.hu/digitalis-bankolas/ebank (HTTP 403)
+  reason: Seen only in search results; kh.hu refused automated fetches.
+- brand: cib
+  candidate: official login hosts online.cib.hu / net.cib.hu (cib.hu)
+  flow: login
+  looked_at:
+  - https://www.cib.hu/Maganszemelyek/digitalis_bank/online/prelogin_online.html (HTTP 403)
+  reason: Seen only in search results; cib.hu refused the fetch.
+- brand: mbh
+  candidate: official login host netbankar.mbhbank.hu (mbhbank.hu)
+  flow: login
+  looked_at:
+  - https://www.mbhbank.hu/digitalis-szolgaltatasok/netbank/mbh-netbank-korabban-takarek (HTTP 403)
+  reason: Seen only in search results; mbhbank.hu refused the fetch.
+- brand: unicredit
+  candidate: official login host netto.unicreditbank.hu (unicreditbank.hu)
+  flow: login
+  looked_at:
+  - https://www.unicreditbank.hu/hu/popupeditpages/rolunk/internet_banking/bejelentkezes.html (HTTP 403)
+  reason: Seen only in search results; unicreditbank.hu refused the fetch.
+- brand: erste
+  candidate: official login hosts george.erstebank.hu / netbank.erstebank.hu (erstebank.hu)
+  flow: login
+  looked_at:
+  - https://www.erstebank.hu/ (no login link in fetched content)
+  - https://www.erstebank.hu/hu/ebh-nyito (no login link; menu likely rendered by JavaScript)
+  - https://www.erstebank.hu/hu/george-help/george/kezdes_belepes_es_biztonsag/aktivalas_es_belepes/hogyan-lephetek-be-a-george-web-re
+    (points to www.erstebank.hu only)
+  reason: Login hosts appear only in search results; not linked on fetched pages.
+- brand: ugyfelkapu
+  candidate: app.dap.gov.hu / mo.hu / magyarorszag.hu login
+  flow: login
+  looked_at:
+  - https://dap.gov.hu/ (no absolute URLs in fetched content)
+  - https://nav.gov.hu/ugyfeliranytu/nav-online (links https://mo.hu, but that is NAV's page, not the brand's own)
+  reason: app.dap.gov.hu/bejelentkezes seen only in search results. mo.hu (not in pack) is linked from nav.gov.hu;
+    needs confirmation on magyarorszag.hu or dap.gov.hu.
+- brand: otp
+  candidate: internetbank.otpbank.hu (otpbank.hu); 3-D Secure / ACS domain
+  flow: login / card payment authentication
+  looked_at:
+  - https://www.otpbank.hu/portal/hu/Lakossagi (relative links only)
+  - https://www.otpbank.hu/portal/hu/OTPdirekt/Belepes
+  reason: New InternetBank host seen only in search; no bank's 3-D Secure/ACS domain was researched (fetch budget).
+- brand: simplepay
+  candidate: secure.simplepay.hu or other SimplePay payment-page host
+  flow: card payment page
+  looked_at: []
+  reason: Not researched (fetch budget). All simplepay.hu entries above rely on the unverified pack domain.
+- brand: barion
+  candidate: Barion payment-page / wallet login host
+  flow: card payment page / login
+  looked_at: []
+  reason: Not researched (fetch budget).
+- brand: magyar-posta
+  candidate: csomagautomata.hu
+  flow: none seen
+  looked_at:
+  - https://www.posta.hu/ugyfelszolgalat
+  reason: Linked from posta.hu, but no login or payment page was seen. Not a control.
+- brand: utdij
+  candidate: simplepay.hu
+  flow: card payment
+  looked_at:
+  - https://nemzetiutdij.hu/api/uploads/e_vignette_gtc_user_2026_01_01_pdf_69a04b3393.pdf
+  reason: 'The source names the company or service but does not link the domain, and the domain link was not confirmed
+    on the provider''s own site. Note: e-vignette GTC: "contract concluded between the Service Provider and OTP
+    Mobil Kft. concerning bank card acceptance". Names the company (SimplePay operator), not a domain; simplepay.hu
+    is from the unverified pack. Search results suggest a newer document names the operator "SimplePay Zrt."; not
+    fetched.'
+- brand: mvm
+  candidate: cib.hu
+  flow: card payment
+  looked_at:
+  - https://www.mvmnext.hu/foldgaz/Egyetemes-Szolgaltatas/Ugyintezes/Fizetes/Online-bankartyas-fizetes
+  reason: 'The source names the company or service but does not link the domain, and the domain link was not confirmed
+    on the provider''s own site. Note: "a CIB Bank biztonságos bankkártyás fizetés megoldásával". Names CIB Bank,
+    not a domain; the page does not link the payment page. cib.hu is CIB''s domain from the pack; the actual payment
+    host was not observed. Page is under /foldgaz/ (gas universal service); electricity pages were not checked.'
+- brand: vatera
+  candidate: barion.com
+  flow: card payment (kiemelések and kirakat)
+  looked_at:
+  - https://blog.vatera.hu/2025/04/22/ujdonsag-fizess-bankkartyaval-a-kiemelesekert-es-a-kirakatert/
+  reason: 'The source names the company or service but does not link the domain, and the domain link was not confirmed
+    on the provider''s own site. Note: "a Barion biztonságos technológiája biztosítja azt". Barion is named but
+    not linked; barion.com is from the pack. Source is Vatera''s official blog (April 2025). Vatera help pages returned
+    403.'

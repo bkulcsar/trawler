@@ -1,0 +1,235 @@
+{
+ "note": "Run 14: freeze the holdout candidates and their operating points. Training and validation data only.",
+ "frozen_at_commit": "1d2f0d9c80490e23379fd11cc43b0d5916333160",
+ "bert_c": {
+  "selection_rule": "best validation scam AP; tie: lowest seed",
+  "validation_scam_ap": {
+   "1": 0.5163345625287374,
+   "2": 0.5115276408091324,
+   "3": 0.5874025106520528
+  },
+  "chosen_seed": 3,
+  "checkpoint": "mmbert-base-plain-512+phreshphish_hu_c-ppC-s3-f2",
+  "model_safetensors_sha256": "af8cc6623ea82328b86d9f2ff7649c1be86aa55e02a332a2a187d978cdae6d1a",
+  "validation_thresholds_routed": {
+   "drop": 0.9925945401191713,
+   "drop_brand": 0.9972992539405824,
+   "casino": 0.9999698400497437
+  }
+ },
+ "s3_b4k": {
+  "variant": "S3-B4k-l0.25",
+  "seed": 1,
+  "protocol": "gap (trained on the October-store pages)",
+  "routed_thresholds": {
+   "drop": 0.9990171904282221,
+   "drop_brand": 0.9999891229110267,
+   "casino": 0.8993231624993672
+  },
+  "prep_sha256": "be2ed79e2ceadcc47fa9e2b27d83acea880ca3c717f1e146015336d401f1e10e",
+  "gap_scores_sha256": "aba9a028c993070e58ed397b32b08cfbd288d247c0c13381ce4f4a963a83e654",
+  "refit_check": "refit with threadpool_limits(1); the gap scores must match within 1e-9"
+ },
+ "referral_cutoffs_top_probability": {
+  "BERT C": {
+   "5%": 0.9819580912590027,
+   "10%": 0.9961186647415161,
+   "12.5%": 0.9972992539405823,
+   "15%": 0.9979625940322876,
+   "20%": 0.9990119934082031
+  },
+  "S3-B4k": {
+   "5%": 0.9789737156855364,
+   "10%": 0.9982534653157129,
+   "12.5%": 0.9992356230666071,
+   "15%": 0.9995695542123987,
+   "20%": 0.9998331305035196
+  },
+  "Pair": {
+   "5%": 0.9691928023108322,
+   "10%": 0.994080880114897,
+   "12.5%": 0.996951695640589,
+   "15%": 0.9980943335985646,
+   "20%": 0.9990073584154422
+  }
+ },
+ "cutoff_reference_pages": {
+  "BERT C": 1120,
+  "S3-B4k": 8093,
+  "Pair": 1120
+ },
+ "copy_rule": "clone_signal.py names_that_site_young_domain (secondary arm only)",
+ "frozen_cutoffs_on_gap_descriptive": {
+  "production S3, routed (its own thresholds)": {
+   "llm_share": 0.2054,
+   "missed_scams": 5,
+   "auto_casino_on_legit": 1
+  },
+  "BERT C, frozen 5% cutoff": {
+   "referred_share": 0.04,
+   "missed_scams": 11,
+   "missed_phishing_lookalike": 6,
+   "local_false_scam_on_legit": 2,
+   "local_false_casino_on_legit": 5,
+   "vs_production_recovered": 2,
+   "vs_production_newly_missed": 8
+  },
+  "BERT C, frozen 10% cutoff": {
+   "referred_share": 0.1064,
+   "missed_scams": 7,
+   "missed_phishing_lookalike": 5,
+   "local_false_scam_on_legit": 1,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 3,
+   "vs_production_newly_missed": 5
+  },
+  "BERT C, frozen 12.5% cutoff": {
+   "referred_share": 0.1361,
+   "missed_scams": 6,
+   "missed_phishing_lookalike": 4,
+   "local_false_scam_on_legit": 1,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 3,
+   "vs_production_newly_missed": 4
+  },
+  "BERT C, frozen 15% cutoff": {
+   "referred_share": 0.1682,
+   "missed_scams": 5,
+   "missed_phishing_lookalike": 3,
+   "local_false_scam_on_legit": 1,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 4,
+   "vs_production_newly_missed": 4
+  },
+  "BERT C, frozen 20% cutoff": {
+   "referred_share": 0.2603,
+   "missed_scams": 3,
+   "missed_phishing_lookalike": 3,
+   "local_false_scam_on_legit": 1,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 4,
+   "vs_production_newly_missed": 2
+  },
+  "BERT C, frozen 10% cutoff + copy rule": {
+   "referred_share": 0.1161,
+   "missed_scams": 5,
+   "missed_phishing_lookalike": 3,
+   "local_false_scam_on_legit": 1,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 3,
+   "vs_production_newly_missed": 3
+  },
+  "S3-B4k, frozen 5% cutoff": {
+   "referred_share": 0.0337,
+   "missed_scams": 11,
+   "missed_phishing_lookalike": 8,
+   "local_false_scam_on_legit": 1,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 0,
+   "vs_production_newly_missed": 6
+  },
+  "S3-B4k, frozen 10% cutoff": {
+   "referred_share": 0.079,
+   "missed_scams": 7,
+   "missed_phishing_lookalike": 6,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 1,
+   "vs_production_newly_missed": 3
+  },
+  "S3-B4k, frozen 12.5% cutoff": {
+   "referred_share": 0.1014,
+   "missed_scams": 7,
+   "missed_phishing_lookalike": 6,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 1,
+   "vs_production_newly_missed": 3
+  },
+  "S3-B4k, frozen 15% cutoff": {
+   "referred_share": 0.1211,
+   "missed_scams": 7,
+   "missed_phishing_lookalike": 6,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 0,
+   "vs_production_recovered": 1,
+   "vs_production_newly_missed": 3
+  },
+  "S3-B4k, frozen 20% cutoff": {
+   "referred_share": 0.1692,
+   "missed_scams": 6,
+   "missed_phishing_lookalike": 5,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 0,
+   "vs_production_recovered": 1,
+   "vs_production_newly_missed": 2
+  },
+  "S3-B4k, frozen 10% cutoff + copy rule": {
+   "referred_share": 0.089,
+   "missed_scams": 5,
+   "missed_phishing_lookalike": 4,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 1,
+   "vs_production_newly_missed": 1
+  },
+  "Pair, frozen 5% cutoff": {
+   "referred_share": 0.0409,
+   "missed_scams": 8,
+   "missed_phishing_lookalike": 7,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 1,
+   "vs_production_newly_missed": 4
+  },
+  "Pair, frozen 10% cutoff": {
+   "referred_share": 0.0774,
+   "missed_scams": 5,
+   "missed_phishing_lookalike": 5,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 3,
+   "vs_production_newly_missed": 3
+  },
+  "Pair, frozen 12.5% cutoff": {
+   "referred_share": 0.1046,
+   "missed_scams": 5,
+   "missed_phishing_lookalike": 5,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 3,
+   "vs_production_newly_missed": 3
+  },
+  "Pair, frozen 15% cutoff": {
+   "referred_share": 0.1433,
+   "missed_scams": 5,
+   "missed_phishing_lookalike": 5,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 3,
+   "vs_production_newly_missed": 3
+  },
+  "Pair, frozen 20% cutoff": {
+   "referred_share": 0.2116,
+   "missed_scams": 3,
+   "missed_phishing_lookalike": 3,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 4,
+   "vs_production_newly_missed": 2
+  },
+  "Pair, frozen 10% cutoff + copy rule": {
+   "referred_share": 0.0874,
+   "missed_scams": 3,
+   "missed_phishing_lookalike": 3,
+   "local_false_scam_on_legit": 0,
+   "local_false_casino_on_legit": 1,
+   "vs_production_recovered": 3,
+   "vs_production_newly_missed": 1
+  },
+  "S3-B4k, routed (its own thresholds)": {
+   "llm_share": 0.1919,
+   "missed_scams": 6
+  }
+ }
+}

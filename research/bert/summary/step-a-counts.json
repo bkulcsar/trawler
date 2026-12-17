@@ -1,0 +1,493 @@
+{
+ "cutoff_exclusive": "2026-12-08T00:00:00Z",
+ "streams": {
+  "r1": {
+   "name": "brand campaigns",
+   "queries": 66,
+   "rows_open": 0,
+   "rows_split": 0,
+   "rows_expired": 0,
+   "rows_failed_or_incomplete": 0,
+   "raw_hits": 676,
+   "distinct_hosts_found": 597,
+   "hosts_assigned_to_stream": 597,
+   "known_host": 560,
+   "known_domain": 12,
+   "known_title": 5,
+   "unique_new_candidates": 20,
+   "new_registered_domains": 20,
+   "new_kit_titles": 16,
+   "largest_brand_share_of_new": 0.3,
+   "by_brand": [
+    {
+     "brand": "vatera",
+     "raw_hits": 77,
+     "candidate_hosts": 77,
+     "new_hosts": 6,
+     "new_domains": 6
+    },
+    {
+     "brand": "jofogas",
+     "raw_hits": 39,
+     "candidate_hosts": 38,
+     "new_hosts": 6,
+     "new_domains": 6
+    },
+    {
+     "brand": "magyar-posta",
+     "raw_hits": 72,
+     "candidate_hosts": 72,
+     "new_hosts": 2,
+     "new_domains": 2
+    },
+    {
+     "brand": "ugyfelkapu",
+     "raw_hits": 74,
+     "candidate_hosts": 68,
+     "new_hosts": 1,
+     "new_domains": 1
+    },
+    {
+     "brand": "simplepay",
+     "raw_hits": 43,
+     "candidate_hosts": 37,
+     "new_hosts": 1,
+     "new_domains": 1
+    },
+    {
+     "brand": "mvm",
+     "raw_hits": 29,
+     "candidate_hosts": 29,
+     "new_hosts": 1,
+     "new_domains": 1
+    },
+    {
+     "brand": "utdij",
+     "raw_hits": 17,
+     "candidate_hosts": 14,
+     "new_hosts": 1,
+     "new_domains": 1
+    },
+    {
+     "brand": "expressone",
+     "raw_hits": 10,
+     "candidate_hosts": 9,
+     "new_hosts": 1,
+     "new_domains": 1
+    },
+    {
+     "brand": "kh",
+     "raw_hits": 9,
+     "candidate_hosts": 9,
+     "new_hosts": 1,
+     "new_domains": 1
+    },
+    {
+     "brand": "telekom",
+     "raw_hits": 90,
+     "candidate_hosts": 58,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "cib",
+     "raw_hits": 32,
+     "candidate_hosts": 32,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "foxpost",
+     "raw_hits": 30,
+     "candidate_hosts": 24,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "revolut",
+     "raw_hits": 19,
+     "candidate_hosts": 15,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "erste",
+     "raw_hits": 18,
+     "candidate_hosts": 15,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "mbh",
+     "raw_hits": 16,
+     "candidate_hosts": 14,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "one",
+     "raw_hits": 14,
+     "candidate_hosts": 14,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "otp",
+     "raw_hits": 12,
+     "candidate_hosts": 11,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "rendorseg",
+     "raw_hits": 12,
+     "candidate_hosts": 12,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "yettel",
+     "raw_hits": 12,
+     "candidate_hosts": 9,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "nav",
+     "raw_hits": 11,
+     "candidate_hosts": 10,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "unicredit",
+     "raw_hits": 11,
+     "candidate_hosts": 8,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "raiffeisen",
+     "raw_hits": 9,
+     "candidate_hosts": 8,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "ugyeszseg",
+     "raw_hits": 9,
+     "candidate_hosts": 9,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "allamkincstar",
+     "raw_hits": 5,
+     "candidate_hosts": 5,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "dhl",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "gls",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "barion",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "packeta",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 0,
+     "new_domains": 0
+    }
+   ],
+   "by_query_type": [
+    {
+     "query_type": "host",
+     "queries": 17,
+     "raw_hits": 362,
+     "new_hosts": 17
+    },
+    {
+     "query_type": "host+hu",
+     "queries": 16,
+     "raw_hits": 465,
+     "new_hosts": 2
+    },
+    {
+     "query_type": "title",
+     "queries": 13,
+     "raw_hits": 92,
+     "new_hosts": 0
+    },
+    {
+     "query_type": "title+hu",
+     "queries": 20,
+     "raw_hits": 246,
+     "new_hosts": 1
+    }
+   ]
+  },
+  "r2": {
+   "name": "official controls",
+   "queries": 10,
+   "rows_open": 0,
+   "rows_split": 0,
+   "rows_expired": 0,
+   "rows_failed_or_incomplete": 0,
+   "raw_hits": 91,
+   "distinct_hosts_found": 91,
+   "hosts_assigned_to_stream": 87,
+   "known_host": 0,
+   "known_domain": 0,
+   "known_title": 0,
+   "unique_new_candidates": 87,
+   "new_registered_domains": 8,
+   "new_kit_titles": 42,
+   "largest_brand_share_of_new": 0.506,
+   "by_brand": [
+    {
+     "brand": "telekom",
+     "raw_hits": 44,
+     "candidate_hosts": 44,
+     "new_hosts": 44,
+     "new_domains": 1
+    },
+    {
+     "brand": "raiffeisen",
+     "raw_hits": 23,
+     "candidate_hosts": 23,
+     "new_hosts": 23,
+     "new_domains": 1
+    },
+    {
+     "brand": "magyar-posta",
+     "raw_hits": 6,
+     "candidate_hosts": 6,
+     "new_hosts": 6,
+     "new_domains": 1
+    },
+    {
+     "brand": "yettel",
+     "raw_hits": 7,
+     "candidate_hosts": 7,
+     "new_hosts": 4,
+     "new_domains": 1
+    },
+    {
+     "brand": "one",
+     "raw_hits": 5,
+     "candidate_hosts": 5,
+     "new_hosts": 4,
+     "new_domains": 1
+    },
+    {
+     "brand": "mvm",
+     "raw_hits": 3,
+     "candidate_hosts": 3,
+     "new_hosts": 3,
+     "new_domains": 1
+    },
+    {
+     "brand": "utdij",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 2,
+     "new_domains": 1
+    },
+    {
+     "brand": "foxpost",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 1,
+     "new_domains": 1
+    }
+   ],
+   "by_query_type": [
+    {
+     "query_type": "official",
+     "queries": 10,
+     "raw_hits": 189,
+     "new_hosts": 87
+    }
+   ]
+  },
+  "r3": {
+   "name": "third-party flows",
+   "queries": 30,
+   "rows_open": 0,
+   "rows_split": 1,
+   "rows_expired": 0,
+   "rows_failed_or_incomplete": 0,
+   "raw_hits": 693,
+   "distinct_hosts_found": 356,
+   "hosts_assigned_to_stream": 317,
+   "known_host": 216,
+   "known_domain": 15,
+   "known_title": 0,
+   "unique_new_candidates": 86,
+   "new_registered_domains": 83,
+   "new_kit_titles": 80,
+   "largest_brand_share_of_new": 0.907,
+   "by_brand": [
+    {
+     "brand": "barion",
+     "raw_hits": 628,
+     "candidate_hosts": 294,
+     "new_hosts": 78,
+     "new_domains": 75
+    },
+    {
+     "brand": "gls",
+     "raw_hits": 11,
+     "candidate_hosts": 11,
+     "new_hosts": 4,
+     "new_domains": 4
+    },
+    {
+     "brand": "ugyfelkapu",
+     "raw_hits": 7,
+     "candidate_hosts": 7,
+     "new_hosts": 2,
+     "new_domains": 2
+    },
+    {
+     "brand": "packeta",
+     "raw_hits": 6,
+     "candidate_hosts": 6,
+     "new_hosts": 2,
+     "new_domains": 2
+    },
+    {
+     "brand": "telekom",
+     "raw_hits": 14,
+     "candidate_hosts": 14,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "magyar-posta",
+     "raw_hits": 6,
+     "candidate_hosts": 6,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "erste",
+     "raw_hits": 3,
+     "candidate_hosts": 3,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "jofogas",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "mbh",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "one",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "otp",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "rendorseg",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "unicredit",
+     "raw_hits": 2,
+     "candidate_hosts": 2,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "dhl",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "foxpost",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "mvm",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "nav",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "utdij",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 0,
+     "new_domains": 0
+    },
+    {
+     "brand": "yettel",
+     "raw_hits": 1,
+     "candidate_hosts": 1,
+     "new_hosts": 0,
+     "new_domains": 0
+    }
+   ],
+   "by_query_type": [
+    {
+     "query_type": "resource+hu",
+     "queries": 30,
+     "raw_hits": 1116,
+     "new_hosts": 169
+    }
+   ]
+  }
+ },
+ "failed_rows": []
+}

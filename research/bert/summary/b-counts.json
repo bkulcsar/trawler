@@ -1,0 +1,256 @@
+{
+ "A_old_pages": {
+  "pages": 8093,
+  "legit": 6679,
+  "scams": 342,
+  "scams_by_type": {
+   "phishing": 78,
+   "other_scam": 186,
+   "lookalike": 78
+  },
+  "phishing_campaigns": 45,
+  "lookalike_campaigns": 47,
+  "scam_campaigns": 192,
+  "phishing_with_pack_brand": 26,
+  "phishing_brands": 9,
+  "legit_login_or_payment_pages": 1131,
+  "legit_login_or_payment_with_brand": 24,
+  "legit_login_or_payment_same_brand_as_phishing": 12,
+  "scam_label_provenance": {
+   "human": 98,
+   "deep": 244
+  },
+  "phishing_label_provenance": {
+   "human": 46,
+   "deep": 32
+  },
+  "scam_language": {
+   "hu": 166,
+   "de": 43,
+   "pl": 40,
+   "en": 36,
+   "unknown": 18,
+   "it": 9
+  },
+  "phishing_language": {
+   "hu": 41,
+   "en": 12,
+   "sl": 7,
+   "sr": 1,
+   "sk": 1,
+   "ro": 2,
+   "id": 1,
+   "zh": 1,
+   "it": 4,
+   "de": 4,
+   "unknown": 2,
+   "pt": 1,
+   "ru": 1
+  },
+  "random_pages": 5126
+ },
+ "cuts": {
+  "2026-11-28T00:00:00Z": {
+   "evaluation": {
+    "pages": 1931,
+    "legit": 1677,
+    "scams": 27,
+    "scams_by_type": {
+     "lookalike": 4,
+     "other_scam": 19,
+     "phishing": 4
+    },
+    "phishing_campaigns": 4,
+    "lookalike_campaigns": 4,
+    "scam_campaigns": 27,
+    "phishing_with_pack_brand": 2,
+    "phishing_brands": 2,
+    "legit_login_or_payment_pages": 387,
+    "legit_login_or_payment_with_brand": 6,
+    "legit_login_or_payment_same_brand_as_phishing": 0,
+    "scam_label_provenance": {
+     "deep": 27
+    },
+    "phishing_label_provenance": {
+     "deep": 4
+    },
+    "scam_language": {
+     "hu": 27
+    },
+    "phishing_language": {
+     "hu": 4
+    },
+    "random_pages": 1931
+   },
+   "B_adds": {
+    "pages": 1304,
+    "legit": 1156,
+    "scams": 27,
+    "scams_by_type": {
+     "phishing": 9,
+     "lookalike": 4,
+     "other_scam": 14
+    },
+    "phishing_campaigns": 4,
+    "lookalike_campaigns": 4,
+    "scam_campaigns": 22,
+    "phishing_with_pack_brand": 7,
+    "phishing_brands": 2,
+    "legit_login_or_payment_pages": 232,
+    "legit_login_or_payment_with_brand": 1,
+    "legit_login_or_payment_same_brand_as_phishing": 0,
+    "scam_label_provenance": {
+     "deep": 27
+    },
+    "phishing_label_provenance": {
+     "deep": 9
+    },
+    "scam_language": {
+     "hu": 26,
+     "en": 1
+    },
+    "phishing_language": {
+     "hu": 9
+    },
+    "random_pages": 1302
+   },
+   "gap_pages_before_cut_in_eval_groups": 0
+  },
+  "2026-12-01T00:00:00Z": {
+   "evaluation": {
+    "pages": 1455,
+    "legit": 1236,
+    "scams": 20,
+    "scams_by_type": {
+     "phishing": 3,
+     "other_scam": 14,
+     "lookalike": 3
+    },
+    "phishing_campaigns": 3,
+    "lookalike_campaigns": 3,
+    "scam_campaigns": 20,
+    "phishing_with_pack_brand": 1,
+    "phishing_brands": 1,
+    "legit_login_or_payment_pages": 279,
+    "legit_login_or_payment_with_brand": 2,
+    "legit_login_or_payment_same_brand_as_phishing": 0,
+    "scam_label_provenance": {
+     "deep": 20
+    },
+    "phishing_label_provenance": {
+     "deep": 3
+    },
+    "scam_language": {
+     "hu": 20
+    },
+    "phishing_language": {
+     "hu": 3
+    },
+    "random_pages": 1455
+   },
+   "B_adds": {
+    "pages": 1933,
+    "legit": 1742,
+    "scams": 36,
+    "scams_by_type": {
+     "phishing": 12,
+     "lookalike": 5,
+     "other_scam": 19
+    },
+    "phishing_campaigns": 6,
+    "lookalike_campaigns": 5,
+    "scam_campaigns": 30,
+    "phishing_with_pack_brand": 10,
+    "phishing_brands": 4,
+    "legit_login_or_payment_pages": 360,
+    "legit_login_or_payment_with_brand": 5,
+    "legit_login_or_payment_same_brand_as_phishing": 0,
+    "scam_label_provenance": {
+     "deep": 36
+    },
+    "phishing_label_provenance": {
+     "deep": 12
+    },
+    "scam_language": {
+     "hu": 34,
+     "en": 1,
+     "tr": 1
+    },
+    "phishing_language": {
+     "hu": 11,
+     "tr": 1
+    },
+    "random_pages": 1928
+   },
+   "gap_pages_before_cut_in_eval_groups": 0
+  },
+  "2026-12-03T00:00:00Z": {
+   "evaluation": {
+    "pages": 1039,
+    "legit": 880,
+    "scams": 14,
+    "scams_by_type": {
+     "other_scam": 11,
+     "phishing": 2,
+     "lookalike": 1
+    },
+    "phishing_campaigns": 2,
+    "lookalike_campaigns": 1,
+    "scam_campaigns": 14,
+    "phishing_with_pack_brand": 1,
+    "phishing_brands": 1,
+    "legit_login_or_payment_pages": 224,
+    "legit_login_or_payment_with_brand": 2,
+    "legit_login_or_payment_same_brand_as_phishing": 0,
+    "scam_label_provenance": {
+     "deep": 14
+    },
+    "phishing_label_provenance": {
+     "deep": 2
+    },
+    "scam_language": {
+     "hu": 14
+    },
+    "phishing_language": {
+     "hu": 2
+    },
+    "random_pages": 1039
+   },
+   "B_adds": {
+    "pages": 2426,
+    "legit": 2162,
+    "scams": 42,
+    "scams_by_type": {
+     "phishing": 13,
+     "lookalike": 7,
+     "other_scam": 22
+    },
+    "phishing_campaigns": 7,
+    "lookalike_campaigns": 7,
+    "scam_campaigns": 36,
+    "phishing_with_pack_brand": 10,
+    "phishing_brands": 4,
+    "legit_login_or_payment_pages": 432,
+    "legit_login_or_payment_with_brand": 5,
+    "legit_login_or_payment_same_brand_as_phishing": 0,
+    "scam_label_provenance": {
+     "deep": 42
+    },
+    "phishing_label_provenance": {
+     "deep": 13
+    },
+    "scam_language": {
+     "hu": 40,
+     "en": 1,
+     "tr": 1
+    },
+    "phishing_language": {
+     "hu": 12,
+     "tr": 1
+    },
+    "random_pages": 2421
+   },
+   "gap_pages_before_cut_in_eval_groups": 0
+  }
+ }
+}

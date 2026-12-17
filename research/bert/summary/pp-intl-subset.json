@@ -1,0 +1,120 @@
+{
+ "fetched": 7000,
+ "removed": {
+  "empty page (less than 100 characters of text)": {
+   "rows": 269,
+   "phish": 208
+  },
+  "exact duplicate (sha256)": {
+   "rows": 0,
+   "phish": 0
+  },
+  "host or registered domain in the Trawler data": {
+   "rows": 36,
+   "phish": 13
+  },
+  "phish kit title in a Trawler evaluation group": {
+   "rows": 0,
+   "phish": 0
+  },
+  "near copy of a Trawler evaluation page (cosine >= 0.8)": {
+   "rows": 0,
+   "phish": 0
+  },
+  "near copy of a Trawler training page (cosine >= 0.9)": {
+   "rows": 0,
+   "phish": 0
+  },
+  "more than 2 near copies (cosine >= 0.9) or rows of one phish kit title": {
+   "rows": 1083,
+   "phish": 1081
+  },
+  "class balance (random, equal classes)": {
+   "rows": 1216,
+   "phish": 0
+  }
+ },
+ "frozen_file": "phreshphish_intl.jsonl.gz",
+ "frozen_sha256": "af73f8654c299fc77a16c2ac48781ff0cc2b569dad176684fa43dbd9bdcfa16e",
+ "rows": 4396,
+ "by_label": {
+  "benign": 2198,
+  "phish": 2198
+ },
+ "languages": {
+  "en": 2279,
+  "ja": 1208,
+  "fr": 150,
+  "pt": 124,
+  "it": 124,
+  "de": 112,
+  "es": 106,
+  "tr": 43,
+  "nl": 39,
+  "pl": 37,
+  "sv": 35,
+  "ko": 29,
+  "ru": 22,
+  "zh": 20,
+  "el": 10,
+  "he": 10,
+  "th": 9,
+  "fa": 4,
+  "fi": 3,
+  "ar": 3,
+  "bg": 3,
+  "vi": 3,
+  "uk": 3,
+  "cs": 2,
+  "ur": 2,
+  "ro": 2,
+  "lv": 2,
+  "lt": 2,
+  "ca": 2,
+  "sk": 1,
+  "ta": 1,
+  "is": 1,
+  "bn": 1,
+  "et": 1,
+  "my": 1,
+  "km": 1,
+  "hi": 1
+ },
+ "phish_languages": {
+  "ja": 844,
+  "en": 765,
+  "pt": 113,
+  "fr": 94,
+  "de": 93,
+  "es": 87,
+  "tr": 38,
+  "pl": 27,
+  "ko": 26,
+  "it": 23,
+  "ru": 21,
+  "zh": 15,
+  "he": 10,
+  "th": 8,
+  "fa": 4
+ },
+ "phish_targets_distinct": 189,
+ "phish_target_largest_share": 0.756,
+ "phish_target_none_or_other": 1662,
+ "phish_registered_domains": 2016,
+ "phish_campaigns_domain_or_kit_title": 1737,
+ "benign_registered_domains": 2065,
+ "date_range": [
+  "2024-07-04",
+  "2025-09-08"
+ ],
+ "pages_with_password_field": 454,
+ "checks_against": {
+  "exclude_file": "training, gap, labels and collector stores, pre-holdout",
+  "research_store": "Step A/B, pre-holdout",
+  "october_test": 1896,
+  "gap_pages": 3204,
+  "step_b_pages": 49,
+  "trawler_train_pages": 5665,
+  "holdout": "not read"
+ }
+}
