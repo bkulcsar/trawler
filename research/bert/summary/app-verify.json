@@ -18,6 +18,16 @@
   "app": 5
  },
  "cutoff": 0.994080880114897,
- "seconds": 63,
- "s3_feature_dicts_differ_note": "69 of the 72 differ only by NaN in tls_age_days/tls_valid_days (NaN != NaN, same value). Real differences: text_len on 4 pages, and inputs/email_field/link_hosts on 1 page (the saved HTML of the dev store). Effect: S3 max abs diff 5.3e-05, 0 route or class changes."
+ "seconds": 67,
+ "pipeline": {
+  "gap_pages_classified": 3146,
+  "kit_or_other_decided_first": 58,
+  "max_abs_diff_vs_frozen": 2.6743528129480332e-05,
+  "route_changes_vs_frozen": 0,
+  "local_class_changes": 0,
+  "llm_share": {
+   "frozen": 0.0785,
+   "pipeline": 0.0785
+  }
+ }
 }
