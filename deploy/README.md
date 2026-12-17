@@ -158,6 +158,17 @@ The output (JSON) has the load time, the memory before and after the load, the l
 (mean, p50, p95; S3 and BERT apart), and the pages per hour. With fewer than 50 saved pages, the
 benchmark adds synthetic pages of 512 tokens (the slowest case).
 
+Reference values from the Dev Box (x86-64, 8 logical CPUs, Windows; 60 stored pages, mean 366
+tokens). Expect a Pi 4 to be about 3 to 5 times slower; send the Pi values back for the record.
+
+| Threads | Load | Memory after load | Peak (at load) | Mean | p95 | Pages per hour |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2 | 8.5 s | 1,462 MB | 2,209 MB | 862 ms | 1,294 ms | 4,169 |
+| 4 | 8.6 s | 1,463 MB | 2,210 MB | 690 ms | 1,082 ms | 5,207 |
+
+S3 needs about 20 ms of this; the rest is BERT. The expected volume is about 300 pages a day after
+the filter: well under one hour of CPU each day even at 5 s for each page.
+
 ## Resource limits of the service
 
 `MemoryHigh=2800M`, `MemoryMax=3500M`, `Nice=10`, two ONNX Runtime threads

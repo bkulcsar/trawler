@@ -132,7 +132,9 @@ a.tile:hover { border-color: var(--axis); text-decoration: none; }
   font-size: 11px; font-weight: 800; color: #0b0b0b; flex: none; }
 .st-ok i { background: var(--good); color: #fff; } .st-degraded i { background: var(--warning); }
 .st-error i { background: var(--critical); color: #fff; } .st-off i, .st-unknown i { background: var(--c-open); color: var(--ink); }
-.health { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; align-items: baseline; }
+.health { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; align-items: baseline; }
+.health > * { min-width: 0; }
+.health .status, .kv .status { white-space: normal; align-items: flex-start; }
 .health .d { color: var(--ink-2); font-size: 12.5px; overflow-wrap: anywhere; }
 
 /* Meters */
@@ -143,7 +145,7 @@ a.tile:hover { border-color: var(--axis); text-decoration: none; }
 .seg-scam { background: var(--c-scam); } .seg-gambling { background: var(--c-gambling); } .seg-legit { background: var(--c-legit); }
 .seg-unsure { background: var(--c-unsure); } .seg-local { background: var(--c-local); } .seg-referred { background: var(--c-referred); }
 .seg-filter { background: var(--c-open); }
-.kv { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; font-size: 13px; }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 14px; font-size: 13px; }
 .kv > :nth-child(odd) { color: var(--ink-2); }
 .kv > :nth-child(even) { overflow-wrap: anywhere; min-width: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--ink-2); align-items: center; }
@@ -206,7 +208,8 @@ td.host { font-family: var(--mono); font-size: 12.5px; max-width: 320px; overflo
 .chips code { background: var(--surface-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-size: 12px; overflow-wrap: anywhere; }
 .shot { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; background: var(--surface-2); }
 .timeline { list-style: none; margin: 0; padding: 0; }
-.timeline li { display: grid; grid-template-columns: 128px 80px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.timeline li { display: grid; grid-template-columns: 128px 80px minmax(0, 1fr); gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.timeline li > * { min-width: 0; overflow-wrap: anywhere; }
 .timeline li:last-child { border-bottom: 0; }
 .reasons { margin: 6px 0 0; padding-left: 18px; }
 .reasons li { margin: 2px 0; }

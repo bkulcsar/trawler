@@ -366,10 +366,12 @@ async function viewDashboard() {
       "Today", h("div", {}, h("div", { class: "num small", text: `${usd(b.day_usd)} of ${usd(b.day_limit_usd)}` }), budgetMeter(b.day_usd, b.day_limit_usd)),
       "This month", h("div", {}, h("div", { class: "num small", text: `${usd(b.month_usd)} of ${usd(b.month_limit_usd)}` }), budgetMeter(b.month_usd, b.month_limit_usd)),
       "Searches today", h("div", {}, h("div", { class: "num small", text: `${fmt(b.searches_today)} of ${fmt(b.searches_limit)}` }), budgetMeter(b.searches_today, b.searches_limit))),
-    d.usage.length ? h("table", { style: { marginTop: "12px" } }, h("thead", {}, h("tr", {}, ["Model", "Requests", "Errors", "Tokens in", "Tokens out", "Cost"].map((x, i) => h("th", { class: i ? "n" : "", text: x })))),
-      h("tbody", {}, d.usage.map((u) => h("tr", {}, h("td", { text: `${u.model}${u.provider && u.provider !== "anthropic" ? " (" + u.provider + ")" : ""}` }),
-        h("td", { class: "n", text: fmt(u.requests) }), h("td", { class: "n", text: fmt(u.errors) }), h("td", { class: "n", text: fmt(u.input_tokens) }),
-        h("td", { class: "n", text: fmt(u.output_tokens) }), h("td", { class: "n", text: usd(u.cost_usd) })))))
+    d.usage.length ? h("table", { style: { marginTop: "12px" } }, h("thead", {}, h("tr", {}, h("th", { text: "Model" }), h("th", { class: "n", text: "Cost" }))),
+      h("tbody", {}, d.usage.map((u) => h("tr", {},
+        h("td", {}, h("div", { text: `${u.model}${u.provider && u.provider !== "anthropic" ? " (" + u.provider + ")" : ""}` }),
+          h("div", { class: "small muted", text: `${fmt(u.input_tokens)} in · ${fmt(u.output_tokens)} out tokens` })),
+        h("td", { class: "n" }, h("div", { text: usd(u.cost_usd) }),
+          h("div", { class: "small muted nw", text: `${fmt(u.requests)} req. · ${fmt(u.errors)} err.` }))))))
       : h("div", { class: "empty", text: "No LLM requests in this range." }));
 
   const comps = d.health.components;
