@@ -245,8 +245,10 @@ def cmd_restore(args) -> None:
         sys.exit(f"{src} is damaged: {ok}")
     dst = paths.data("trawler.db")
     lock = paths.data("trawler.lock")
-    if lock.exists():
+    from .pipeline import lock_owner_alive
+    if lock.exists() and lock_owner_alive(lock):
         sys.exit("a cycle runs (trawler.lock): stop the service first (sudo systemctl stop trawler)")
+    lock.unlink(missing_ok=True)
     if dst.exists():
         keep = dst.with_suffix(".db.before-restore")
         shutil.copy2(dst, keep)

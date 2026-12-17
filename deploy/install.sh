@@ -1,125 +1,236 @@
 #!/usr/bin/env bash
-# Install Trawler as a systemd service on Linux (also a Raspberry Pi 4 or 5 with a 64-bit OS).
+# Install or update Trawler on a Raspberry Pi (64-bit Raspberry Pi OS, Python 3.12 or later).
 #
-#   git clone <the repository> ~/trawler && cd ~/trawler && bash deploy/install.sh
+#   bash install.sh <folder>      the folder with trawler-app-*.tar.gz (and trawler-model-*.tar, SHA256SUMS)
 #
-# Steps: check the system, make .venv, install Trawler, run the tests, make the key file and
-# trawler.yaml (only if they do not exist), install and start the service trawler.service.
-# The script asks for sudo only for the service step. Run it again after an update.
+# The same command installs the first time and updates later. It keeps the config, the keys, the
+# store and the models. Layout (TRAWLER_HOME, default ~/trawler):
 #
-# Settings (environment variables):
-#   PACK=hu              the pack for a new trawler.yaml
-#   PROFILE=learning     the profile for a new trawler.yaml
-#   RUN_TESTS=1          0 to skip the tests
-#   START=1              0 to install the service without a start
+#   releases/<version>-<commit>/   one folder for each installed release, each with its own .venv
+#   current -> releases/...        the release that runs; previous: the release before (rollback)
+#   data/                          the store, screenshots, logs, backups, web settings
+#   data/models/<name>/            the classifier artifact (from trawler-model-*.tar)
+#   trawler.yaml                   the config (made one time; then yours)
+#   ~/.config/trawler/env          the secrets (mode 600): API keys and the web password
+#
+# Steps: check the system and the bundle hashes; unpack the release; make its .venv from the
+# pinned, hashed requirements; install the model; back up the store; run the tests and the model
+# self-test with the new release; switch `current`; restart the service; wait for /healthz.
+# If the new release does not become healthy, the script switches back to the previous one.
+#
+# Settings (environment variables): RUN_TESTS=1, START=1, BACKUP_TIMER=1, TRAWLER_HOME=~/trawler
 set -euo pipefail
 
-APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PACK="${PACK:-hu}"
-PROFILE="${PROFILE:-learning}"
+SRC="${1:-}"
+[[ -n "$SRC" && -d "$SRC" ]] || { echo "usage: bash install.sh <folder with the bundle files>" >&2; exit 2; }
+SRC="$(cd "$SRC" && pwd)"
+HOME_DIR="${TRAWLER_HOME:-$HOME/trawler}"
 RUN_TESTS="${RUN_TESTS:-1}"
 START="${START:-1}"
+BACKUP_TIMER="${BACKUP_TIMER:-1}"
 ENV_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/trawler"
 ENV_FILE="$ENV_DIR/env"
-cd "$APP_DIR"
+CONFIG="$HOME_DIR/trawler.yaml"
+DATA="$HOME_DIR/data"
+PORT=8765
 
-echo "== 1. Check the system"
-if [[ "$(uname -m)" == "armv7l" ]] || { command -v dpkg >/dev/null && [[ "$(dpkg --print-architecture)" == "armhf" ]]; }; then
-    echo "This is a 32-bit ARM system. Use a 64-bit OS: some packages have no 32-bit ARM wheels." >&2
-    exit 1
-fi
-if ! timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -q yes; then
-    echo "WARNING: the clock is not synchronized (NTP). The search windows use the clock." >&2
-fi
+say() { printf '\n== %s\n' "$*"; }
+die() { echo "ERROR: $*" >&2; exit 1; }
 
-echo "== 2. Make .venv (Python 3.12 or later) and install Trawler"
-if [[ ! -x .venv/bin/python ]]; then
-    if python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' 2>/dev/null; then
-        python3 -m venv .venv || { echo "Install python3-venv: sudo apt install python3-venv" >&2; exit 1; }
-    elif command -v uv >/dev/null; then
-        uv venv --python 3.12 .venv
+say "1. Check the system"
+[[ "$(uname -m)" == "aarch64" || "$(uname -m)" == "x86_64" ]] || die "use a 64-bit OS (this is $(uname -m))"
+PY="${PYTHON:-python3}"
+"$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' || die "Python 3.12 or later is necessary"
+PYV="$("$PY" -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")')"
+[[ "$PYV" == "3.13" ]] || echo "WARNING: requirements-pi.txt is for Python 3.13 (this is $PYV): pip may not find the pinned wheels"
+"$PY" -c 'import venv' 2>/dev/null || die "install python3-venv: sudo apt install python3-venv"
+mem_mb=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
+(( mem_mb >= 3500 )) || echo "WARNING: ${mem_mb} MB of memory; the classifier needs about 2 GB (8 GB Pi recommended)"
+mkdir -p "$HOME_DIR/releases" "$DATA/models" "$DATA/backups"
+free_mb=$(df -Pm "$HOME_DIR" | awk 'NR==2 {print $4}')
+(( free_mb >= 3000 )) || die "only ${free_mb} MB free on the disk; at least 3 GB is necessary"
+timedatectl show -p NTPSynchronized --value 2>/dev/null | grep -q yes || echo "WARNING: the clock is not synchronized (NTP)"
+
+say "2. Check the bundle"
+cd "$SRC"
+APP_TAR="$(ls -t trawler-app-*.tar.gz 2>/dev/null | head -n1 || true)"
+MODEL_TAR="$(ls -t trawler-model-*.tar 2>/dev/null | head -n1 || true)"
+[[ -n "$APP_TAR" ]] || die "no trawler-app-*.tar.gz in $SRC"
+if [[ -f SHA256SUMS ]]; then
+    for f in "$APP_TAR" ${MODEL_TAR:+"$MODEL_TAR"}; do
+        grep -F "  $f" SHA256SUMS | sha256sum -c - || die "$f: the SHA-256 hash is not correct (a broken copy?)"
+    done
+else
+    echo "WARNING: no SHA256SUMS: the bundle files are not checked"
+fi
+NAME="$(basename "$APP_TAR" .tar.gz)"
+REL="$HOME_DIR/releases/${NAME#trawler-app-}"
+
+say "3. Unpack the release $NAME"
+if [[ -d "$REL/.venv" && -f "$REL/.installed" ]]; then
+    echo "this release is installed already: $REL"
+else
+    rm -rf "$REL"
+    mkdir -p "$REL"
+    tar -xzf "$APP_TAR" -C "$REL" --strip-components=1
+    "$PY" -m venv "$REL/.venv"
+    "$REL/.venv/bin/python" -m pip install --quiet --upgrade pip
+    "$REL/.venv/bin/python" -m pip install --quiet --require-hashes --only-binary=:all: -r "$REL/requirements-pi.txt"
+    # The release folder itself is on the path of its .venv (no build step), and a small launcher.
+    site="$("$REL/.venv/bin/python" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
+    echo "$REL" > "$site/trawler-release.pth"
+    printf '#!/bin/sh\nexec "%s/.venv/bin/python" -m trawler "$@"\n' "$REL" > "$REL/.venv/bin/trawler"
+    chmod 755 "$REL/.venv/bin/trawler"
+    "$REL/.venv/bin/trawler" --version
+    touch "$REL/.installed"
+fi
+TRAWLER="$REL/.venv/bin/trawler"
+
+say "4. The model"
+if [[ -n "$MODEL_TAR" ]]; then
+    mname="$(tar -tf "$MODEL_TAR" | head -n1 | cut -d/ -f1)"
+    if [[ -d "$DATA/models/$mname" ]] && cmp -s <(tar -xOf "$MODEL_TAR" "$mname/manifest.json") "$DATA/models/$mname/manifest.json"; then
+        echo "model $mname: installed already"
     else
-        echo "Python 3.12 or later is necessary. Install uv (https://docs.astral.sh/uv/) and run this script again." >&2
-        exit 1
+        tmp="$DATA/models/.new-$mname"
+        rm -rf "$tmp" && mkdir -p "$tmp"
+        tar -xf "$MODEL_TAR" -C "$tmp"
+        rm -rf "$DATA/models/$mname.old"
+        [[ -d "$DATA/models/$mname" ]] && mv "$DATA/models/$mname" "$DATA/models/$mname.old"
+        mv "$tmp/$mname" "$DATA/models/$mname"
+        rm -rf "$tmp"
+        echo "model $mname: installed in $DATA/models/$mname"
     fi
 fi
-if command -v uv >/dev/null; then
-    uv pip install --python .venv/bin/python -e '.[dev,ml]'
-else
-    .venv/bin/python -m pip install --upgrade pip
-    .venv/bin/python -m pip install -e '.[dev,ml]'
+
+say "5. The config and the secrets"
+mkdir -p "$ENV_DIR" && chmod 700 "$ENV_DIR"
+if [[ ! -f "$ENV_FILE" ]]; then
+    ( umask 077; cat > "$ENV_FILE" <<'EOF'
+# Trawler secrets. Only your user can read this file. Never copy it through OneDrive.
+URLSCAN_API_KEY=
+ANTHROPIC_API_KEY=
+# The password of the web app. Without it, the web app listens only on 127.0.0.1.
+TRAWLER_WEB_PASSWORD=
+EOF
+    )
+    echo "written $ENV_FILE: put the keys and a web password into it"
+fi
+chmod 600 "$ENV_FILE"
+if [[ ! -f "$CONFIG" ]]; then
+    (cd "$HOME_DIR" && "$TRAWLER" --config "$CONFIG" init --data-dir "$DATA" --models-dir models)
+fi
+(cd "$HOME_DIR" && "$TRAWLER" --config "$CONFIG" model check) || die "the model is not usable (see above)"
+
+say "6. Back up the store"
+if [[ -f "$DATA/trawler.db" ]]; then
+    (cd "$HOME_DIR" && "$TRAWLER" --config "$CONFIG" backup --out "$DATA/backups/before-${NAME#trawler-app-}.db")
 fi
 
 if [[ "$RUN_TESTS" == "1" ]]; then
-    echo "== 3. Run the tests"
-    .venv/bin/python -m pytest -q
+    say "7. Tests and the model self-test of the new release"
+    (cd "$REL" && .venv/bin/python -m pytest -q -p no:cacheprovider)
+    (cd "$HOME_DIR" && "$TRAWLER" --config "$CONFIG" model self-test)
 fi
 
-echo "== 4. The key file and the config"
-mkdir -p "$ENV_DIR"
-chmod 700 "$ENV_DIR"
-if [[ ! -f "$ENV_FILE" ]]; then
-    umask 077
-    cat > "$ENV_FILE" <<'EOF'
-# The API keys of Trawler. Only your user can read this file.
-URLSCAN_API_KEY=
-ANTHROPIC_API_KEY=
-EOF
-    echo "Written $ENV_FILE: put your API keys into it."
-fi
-chmod 600 "$ENV_FILE"
-if [[ ! -f trawler.yaml ]]; then
-    .venv/bin/trawler init --pack "$PACK" --profile "$PROFILE"
-fi
-.venv/bin/trawler pack check "$(.venv/bin/python -c 'import yaml; print(yaml.safe_load(open("trawler.yaml"))["pack"])')" || true
+say "8. Switch to the new release"
+OLD=""
+[[ -L "$HOME_DIR/current" ]] && OLD="$(readlink -f "$HOME_DIR/current")"
+if [[ -n "$OLD" && "$OLD" != "$REL" ]]; then ln -sfn "$OLD" "$HOME_DIR/previous"; fi
+ln -sfn "$REL" "$HOME_DIR/current.new" && mv -Tf "$HOME_DIR/current.new" "$HOME_DIR/current"
 
-echo "== 5. Install the service"
+say "9. The service"
 unit="$(mktemp)"
 cat > "$unit" <<EOF
 [Unit]
-Description=Trawler, a localized phishing and scam radar
+Description=Trawler: scam, phishing and illegal gambling radar
 Wants=network-online.target time-sync.target
 After=network-online.target time-sync.target
 
 [Service]
 Type=simple
 User=$(id -un)
-WorkingDirectory=${APP_DIR}
-EnvironmentFile=${ENV_FILE}
-ExecStart=${APP_DIR}/.venv/bin/trawler run
-Restart=always
-RestartSec=60
+WorkingDirectory=$HOME_DIR
+EnvironmentFile=$ENV_FILE
+Environment=PYTHONUNBUFFERED=1 MALLOC_ARENA_MAX=2 OMP_NUM_THREADS=2
+ExecStart=$HOME_DIR/current/.venv/bin/trawler --config $CONFIG serve
+Restart=on-failure
+RestartSec=30
+TimeoutStopSec=60
 Nice=10
+MemoryHigh=2800M
+MemoryMax=3500M
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=strict
-ReadWritePaths=${APP_DIR}
+ProtectHome=read-only
+ReadWritePaths=$HOME_DIR
 
 [Install]
 WantedBy=multi-user.target
 EOF
 sudo install -m 644 "$unit" /etc/systemd/system/trawler.service
+if [[ "$BACKUP_TIMER" == "1" ]]; then
+    cat > "$unit" <<EOF
+[Unit]
+Description=Trawler: daily backup of the store
+
+[Service]
+Type=oneshot
+User=$(id -un)
+WorkingDirectory=$HOME_DIR
+Nice=15
+ExecStart=$HOME_DIR/current/.venv/bin/trawler --config $CONFIG backup --keep 14
+EOF
+    sudo install -m 644 "$unit" /etc/systemd/system/trawler-backup.service
+    cat > "$unit" <<'EOF'
+[Unit]
+Description=Trawler: daily backup of the store
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+    sudo install -m 644 "$unit" /etc/systemd/system/trawler-backup.timer
+fi
 rm -f "$unit"
 sudo systemctl daemon-reload
-sudo systemctl enable trawler.service
+sudo systemctl enable trawler.service >/dev/null
+[[ "$BACKUP_TIMER" == "1" ]] && sudo systemctl enable --now trawler-backup.timer >/dev/null
 
-if [[ "$START" == "1" ]]; then
-    if grep -qE '^(URLSCAN_API_KEY|ANTHROPIC_API_KEY)=$' "$ENV_FILE"; then
-        echo "The service is installed but NOT started: put the API keys into $ENV_FILE first, then:"
-        echo "  sudo systemctl start trawler"
-    else
-        sudo systemctl restart trawler.service
-        systemctl --no-pager status trawler.service | head -n 5
-    fi
+if [[ "$START" != "1" ]]; then
+    echo "installed; not started (START=0). Start: sudo systemctl start trawler"
+    exit 0
 fi
-
+sudo systemctl restart trawler.service
+echo -n "waiting for the service (the model load takes up to 2 minutes) "
+ok=0
+for _ in $(seq 1 60); do
+    if curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null 2>&1; then ok=1; break; fi
+    echo -n "."; sleep 3
+done
+echo
+if [[ "$ok" != "1" ]]; then
+    echo "the new release did not start. The log:" >&2
+    journalctl -u trawler -n 30 --no-pager >&2 || true
+    if [[ -n "$OLD" && "$OLD" != "$REL" ]]; then
+        echo "switching back to $OLD" >&2
+        ln -sfn "$OLD" "$HOME_DIR/current.new" && mv -Tf "$HOME_DIR/current.new" "$HOME_DIR/current"
+        sudo systemctl restart trawler.service
+    fi
+    exit 1
+fi
+grep -qE '^TRAWLER_WEB_PASSWORD=.+' "$ENV_FILE" && where="http://$(hostname -I | awk '{print $1}'):$PORT/" \
+    || where="http://127.0.0.1:$PORT/ only (set TRAWLER_WEB_PASSWORD in $ENV_FILE for LAN access)"
 cat <<EOF
 
-Useful commands:
-  journalctl -u trawler -f                        the log of the service
-  ${APP_DIR}/.venv/bin/trawler status             the store
-  ${APP_DIR}/.venv/bin/trawler web                the dashboard (open it through an SSH tunnel:
-                                                  ssh -L 8765:127.0.0.1:8765 $(id -un)@<this computer>)
-  sudo systemctl stop trawler                     stop it (it starts again at boot)
-  sudo systemctl disable --now trawler            stop it for good
+Trawler ${NAME#trawler-app-} runs. Web app: $where
+  journalctl -u trawler -f                      the log
+  $HOME_DIR/current/.venv/bin/trawler --config $CONFIG status
+  bash $HOME_DIR/current/deploy/rollback.sh     back to the previous release
+  sudo systemctl stop trawler                   stop (it starts again at boot)
 EOF

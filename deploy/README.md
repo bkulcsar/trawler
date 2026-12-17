@@ -1,49 +1,173 @@
-# Run Trawler as a service
+# Deploy Trawler on a Raspberry Pi
 
-[install.sh](install.sh) installs Trawler as a `systemd` service on Linux. It works on a
-Raspberry Pi 4 or 5 with a 64-bit OS and 2 GB of memory or more (4 GB is better for the monthly
-training).
+Target: Raspberry Pi 4 (8 GB), 64-bit Raspberry Pi OS, Python 3.13. One systemd service runs
+the worker and the web app. The web app is on the local network (LAN), port 8765.
 
+## What goes where
+
+| On the Pi | What |
+| --- | --- |
+| `~/trawler/releases/<version>-<commit>/` | one installed release, with its own `.venv` |
+| `~/trawler/current`, `~/trawler/previous` | links: the running release, the release before it |
+| `~/trawler/trawler.yaml` | the config (made at the first install, then yours) |
+| `~/trawler/data/` | the store `trawler.db`, logs, screenshots, backups, web settings |
+| `~/trawler/data/models/hybrid-hu-2026-12/` | the classifier artifact (1.2 GB) |
+| `~/.config/trawler/env` | the secrets, mode 600. Never copy it through OneDrive. |
+
+## 1. Build the bundle on the Dev Box
+
+Commit first: the app bundle comes from `git archive HEAD`.
+
+```powershell
+.venv\Scripts\python deploy\build_bundle.py --model
 ```
-git clone <the repository> ~/trawler
-cd ~/trawler
-bash deploy/install.sh
+
+This writes to `dist\`:
+
+- `trawler-app-<version>-<commit>.tar.gz` (about 1 MB);
+- `trawler-model-hybrid-hu-2026-12-fp32.tar` (about 1.25 GB);
+- `SHA256SUMS`.
+
+The bundle has no keys, no store and no research data. For a code update, build without
+`--model` and copy only the app bundle and `SHA256SUMS`.
+
+## 2. Copy the bundle to the Pi
+
+Put the three files into one OneDrive folder. On the Pi (Raspberry Pi Connect, shell), copy them
+to a local folder, for example `~/bundle/`. Check the space first: the install needs about 3 GB.
+After the install, delete the bundle from OneDrive.
+
+## 3. Install (the first time)
+
+```bash
+cd ~/bundle
+tar -xzf trawler-app-*.tar.gz --wildcards '*/deploy/install.sh' --strip-components=2
+bash install.sh ~/bundle
 ```
 
 The script:
 
-1. checks the system (64-bit, the clock);
-2. makes `.venv` with Python 3.12 or later and installs Trawler with the classifier packages;
-3. runs the tests;
-4. writes `~/.config/trawler/env` for the API keys (only your user can read it) and
-   `trawler.yaml` (pack `hu`, profile `learning`), but only if they do not exist;
-5. installs `trawler.service`: one cycle every 15 minutes, a restart after a crash or a reboot.
+1. checks the system: 64-bit, Python 3.12 or later, memory, disk, clock;
+2. checks the SHA-256 hashes of the bundle;
+3. unpacks the release and makes its `.venv` from `requirements-pi.txt`. Every package is pinned
+   and has a hash, and all are binary wheels;
+4. installs the model in `~/trawler/data/models/`;
+5. writes `~/.config/trawler/env` (empty keys) and `~/trawler/trawler.yaml`, if they do not
+   exist. Then it checks the model hashes;
+6. backs up the store, if one exists;
+7. runs the tests and the model self-test with the new release;
+8. switches `current` to the new release;
+9. installs and starts `trawler.service` and a daily backup timer (03:30, 14 copies kept), then
+   waits for `/healthz`. If the new release does not start, it switches back.
 
-Put your keys into `~/.config/trawler/env`, then start it with `sudo systemctl start trawler`.
-After an update (`git pull`), run the script again: it keeps your keys, your config and your data.
+The first start loads the model and checks its hashes. This takes about 1 to 2 minutes on a Pi 4.
 
-## The first data
+## 4. Set the secrets
 
-A new installation has no labels. Two ways to start:
-
-- **With the store model** (Hungary): `trawler model pull hu-2026-11` and
-  `trawler model use hu-2026-11`, then the profile `learning`.
-- **From zero** (a new country): the profile `bootstrap`, and `trawler backfill` once for a quick
-  first data set from random past time windows. A training needs at least 500 labels and 30 scams.
-
-## The dashboard
-
-`trawler web` listens only on `127.0.0.1`. From another computer, open an SSH tunnel and then
-the address that `trawler web` printed:
-
-```
-ssh -L 8765:127.0.0.1:8765 user@raspberrypi
+```bash
+nano ~/.config/trawler/env
 ```
 
-## Cost and load (Hungary, measured)
+```
+URLSCAN_API_KEY=...
+ANTHROPIC_API_KEY=...
+TRAWLER_WEB_PASSWORD=...     a long password: the web app needs it for LAN access
+```
 
-- About 500 pages a day from urlscan.io, inside its free plan.
-- LLM: about 0.0013 USD for each labelled page with Claude Haiku and Sonnet in batch mode. With
-  the classifier, only 20% to 35% of the pages that pass the filter go to the LLM.
-- The classifier needs about 30 ms for each page on a PC (estimate on a Pi 4: 0.1 to 0.2 s).
-  A training needs about 1.1 GB of memory: about 16 minutes on a PC, about 1 hour on a Pi 4.
+```bash
+sudo systemctl restart trawler
+```
+
+Without `TRAWLER_WEB_PASSWORD`, the web app listens only on `127.0.0.1`. Open it from another
+computer on the LAN: `http://<pi address>:8765/`. The install script shows the address.
+
+Check the LLM limits in `trawler.yaml` before the first run: `llm.daily_budget_usd` (default 1.0)
+and `llm.monthly_budget_usd` (default 15.0). You can also change them in the web app (System).
+
+## 5. Optional: import data of the older stores
+
+On the Pi, the older stores of the labeler (for example `~/labeler/data/labels.db`) can give
+the kit memory its confirmed pages, and the store can get the earlier pages:
+
+```bash
+T=~/trawler/current/.venv/bin/trawler; C=~/trawler/trawler.yaml
+$T --config $C import kit-refs <old store>.db            # only fingerprints and the class
+$T --config $C import pages <old store>.db               # optional: earlier pages, decided again
+```
+
+The import opens the old stores read-only. It never imports a page from the research holdout
+window (`research.holdout_start`, 2026-12-08).
+
+## Everyday commands
+
+```bash
+journalctl -u trawler -f                                         # the log
+~/trawler/current/.venv/bin/trawler --config ~/trawler/trawler.yaml status
+sudo systemctl stop trawler     /    sudo systemctl start trawler
+curl -s http://127.0.0.1:8765/healthz                            # health check (no login)
+```
+
+The web app has the same controls (System): pause, resume, run a cycle now, retry failed pages,
+end the LLM credit pause, and the safe settings.
+
+## Update
+
+Build a new app bundle on the Dev Box, copy it, and run the same command:
+
+```bash
+bash ~/trawler/current/deploy/install.sh ~/bundle
+```
+
+The old release stays in `releases/`. The store is backed up before the switch
+(`data/backups/before-<release>.db`).
+
+## Rollback
+
+```bash
+bash ~/trawler/current/deploy/rollback.sh               # the code only
+bash ~/trawler/current/deploy/rollback.sh --with-data   # also the store from before the update
+```
+
+## Backup and restore
+
+The timer makes a daily copy in `~/trawler/data/backups/` (SQLite backup API: a consistent copy
+while the service runs). A manual copy and a restore:
+
+```bash
+T=~/trawler/current/.venv/bin/trawler; C=~/trawler/trawler.yaml
+$T --config $C backup --out ~/trawler-$(date +%F).db
+sudo systemctl stop trawler && $T --config $C restore ~/trawler-2026-12-20.db && sudo systemctl start trawler
+```
+
+`restore` checks the file (`PRAGMA integrity_check`) and keeps the current store as
+`trawler.db.before-restore`. For a copy outside the Pi, also save `trawler.yaml`. Do not save
+the env file to OneDrive.
+
+## Benchmark
+
+Stop the service, so that the two do not compete for the CPU:
+
+```bash
+sudo systemctl stop trawler
+~/trawler/current/.venv/bin/trawler --config ~/trawler/trawler.yaml model benchmark --pages 50
+~/trawler/current/.venv/bin/trawler --config ~/trawler/trawler.yaml model benchmark --pages 50 --threads 4
+sudo systemctl start trawler
+```
+
+The output (JSON) has the load time, the memory before and after the load, the latency per page
+(mean, p50, p95; S3 and BERT apart), and the pages per hour. With fewer than 50 saved pages, the
+benchmark adds synthetic pages of 512 tokens (the slowest case).
+
+## Resource limits of the service
+
+`MemoryHigh=2800M`, `MemoryMax=3500M`, `Nice=10`, two ONNX Runtime threads
+(`hybrid.threads`), one page at a time. `ProtectSystem=strict` and `ProtectHome=read-only`: the
+service writes only in `~/trawler`.
+
+## Remove
+
+```bash
+sudo systemctl disable --now trawler trawler-backup.timer
+sudo rm /etc/systemd/system/trawler.service /etc/systemd/system/trawler-backup.*
+rm -rf ~/trawler            # also the store: back it up first
+```

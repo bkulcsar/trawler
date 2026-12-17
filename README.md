@@ -1,177 +1,116 @@
 # Trawler
 
-**A localized phishing and scam radar.** Trawler finds new scam sites that target the people of
-one country: phishing copies of local banks, parcel and tax "fees", fake shops, and illegal
-casinos. It watches the pages that a scan service already scanned, decides most of them with
-cheap local checks, and asks an LLM only about the rest.
+**A self-hosted scam, phishing and illegal gambling radar.** Trawler finds new web pages that
+target the people of one country (Hungary first): phishing copies of local banks, parcel and tax
+"fees", fake shops, and illegal casinos. It runs unattended on a Raspberry Pi 4. Local checks and
+a local classifier decide most pages; a commercial LLM reads only the pages that the classifier
+cannot decide. A web app on the local network shows the results.
+
+```
+ discover ─► S1 filter ─► S2 kit memory ─► hybrid classifier ─► LLM (referred pages only) ─► final verdict
+ urlscan.io   free rules   copies of         S3-B4k + BERT C,      Haiku, then Sonnet for     campaigns,
+              (about 45%)  confirmed kits    frozen cutoff         harmful or unsure          web app
+```
 
 - **Localized.** A *country pack* holds all local knowledge: languages, brands and their real
-  domains, lure words, the gambling authority. The engine has no country-specific text. The
-  Hungarian pack is included.
-- **Cheap first, LLM last.** A funnel of free stages (filter, kit memory, classifier) decides the
-  pages that it is sure about. In the Hungarian data, about **20% to 35%** of the pages that pass
-  the filter still go to the LLM.
-- **Any LLM, any number of layers.** Claude (with the half-price batch API), OpenAI, or a local
-  model through llama.cpp, Ollama, vLLM or LM Studio. A page goes to the next LLM layer only
-  while the verdicts send it on.
-- **It learns.** Every LLM verdict is a label. Trawler trains a new classifier each month, tests
-  it next to the active one, and replaces the model only when it is better.
-- **It is safe to run.** It never opens a scam page, submits nothing to any service, and
-  reports nothing by itself. See [SECURITY.md](SECURITY.md).
+  domains, lure words, the gambling authority. The Hungarian pack is included.
+- **Local first.** The hybrid classifier of research run 14 (a feature model and a fine-tuned
+  mmBERT model, mean of their probabilities, one frozen cutoff) decides the confident pages on
+  the Pi. On the development data (3,204 pages from 23 November to 7 December 2026) it sent
+  **7.7%** of the pages to the LLM, and 5 of 47 scam pages got a wrong local verdict.
+- **Low, capped cost.** Daily and monthly LLM limits, a stop after a credit error, no second
+  request for a page, and token and cost tracking for each request.
+- **Safe to run.** It never opens a scanned page, submits nothing to any service, and reports
+  nothing by itself. Collected content is shown only as text. See [SECURITY.md](SECURITY.md).
 
-```
- source (urlscan.io)  ->  S1 filter  ->  S2 kit memory  ->  S3 classifier  ->  LLM layer 1  ->  LLM layer 2 ...
- pages of the country      free           free               free              only what the stages before
-                                                                                could not decide
-```
+## The parts
 
-## How it works
-
-| Stage | What it does |
+| Part | What it does |
 | --- | --- |
-| **Discover** | The source finds the new scans of the country: all pages in the pack languages, and pages with a brand name of the pack in their title. The urlscan.io adapter needs only the free plan. |
-| **S1 filter** | Free rules. A real brand domain or a licensed casino is removed. An old domain with no risk sign is removed (a hacked old site with a login form or a lure title stays). |
-| **S2 kit memory** | Criminals copy one kit to many domains. A page that copies a confirmed page (structure, text, files, favicon, form) gets its class without the LLM. |
-| **S3 classifier** | A small model (hashed text and gradient-boosted trees, scikit-learn) gives p(legit), p(casino), p(scam). Sure legit pages are dropped, sure casino pages are listed. Brand and form pages have a stricter limit. |
-| **LLM layers** | Layer 1 reads each page that the free stages sent. A page goes deeper only when the verdict is in `pass_on` (default: harmful or unsure). The final label is the verdict of the deepest layer. |
-| **Audit** | In the `learning` profile, the LLM also reads a random sample of the free decisions. That measures their errors and teaches the next model. |
+| **Worker** | One cycle every 15 minutes: discover, filter, kit memory, hybrid, LLM, screenshots, campaigns, retention. Each page moves through stored states (`new`, `pending`, `llm_wait`, `llm_running`, `done`, `filtered`), so a restart continues where it stopped. |
+| **Hybrid classifier** | `trawler/hybrid/`: S3-B4k (scikit-learn, skops file) and BERT C (ONNX Runtime). One instance, loaded once. The artifact folder has a manifest with the SHA-256 hashes, the class order, the input versions and the cutoff. |
+| **LLM layers** | `trawler/stages/llm.py`: Claude Haiku reads each referred page, Claude Sonnet reads the harmful and unsure verdicts. Any provider with an adapter (Anthropic, OpenAI-compatible, replay for tests). |
+| **Web app** | `trawler/web/`: dashboard, website explorer, website details, campaigns, review, system and settings. Standard library HTTP server, one static page, no build step, no external resources. |
+| **Store** | One SQLite file (WAL). The tables keep every machine verdict, the LLM requests with tokens and cost, the human reviews, the events of each page and the health of each component. |
 
-Each verdict is stored with the evidence of the page. You export the found sites as CSV or
-JSON; what you do with them is your decision.
+Architecture and decisions: [docs/architecture.md](docs/architecture.md).
 
-## Results with the Hungarian pack
-
-Measured on 8,093 labelled Hungarian pages (August to November 2026), with a human review of 143
-pages. Details: [docs/design.md](docs/design.md).
-
-| | |
-| --- | --- |
-| LLM labels vs. a person, brand scams | the person agreed with 92 of 93 |
-| Classifier, cross-validation on random pages | 20% of the pages to the LLM, 3 of 87 scams lost, no brand scam lost |
-| Classifier, test on later weeks and new domains | 36% to the LLM, 1 of 39 scams lost |
-| Kit memory | decides 2.8% of the pages, 0 errors |
-| LLM cost (Claude Haiku + Sonnet, batch) | about 0.0013 USD per labelled page |
-
-The scale: urlscan.io sees about 500 Hungarian pages a day. Brand phishing is rare in that
-stream (about 1 in 160 random pages); casinos and fake shops are more common.
-
-## Quick start
+## Quick start (development computer, no live collection, no API cost)
 
 Python 3.12 or later.
 
 ```
-pip install -e ".[ml]"                   # in a clone of this repository
-trawler init --pack hu                   # writes trawler.yaml
-export URLSCAN_API_KEY=...               # urlscan.io (the free plan is sufficient)
-export ANTHROPIC_API_KEY=...             # or the key of the LLM provider in trawler.yaml
-trawler model pull hu-2026-11            # optional: the trained Hungarian model
-trawler model use hu-2026-11
-trawler run --once                       # one cycle; without --once: the service
-trawler web                              # the dashboard (it prints its address)
+python -m venv .venv && .venv/bin/pip install -e ".[dev]"
+trawler init --source offline              # writes trawler.yaml
+trawler model check                        # needs the artifact folder data/models/hybrid-hu-2026-12/
+trawler import pages <older store>.db --replay data/replay.jsonl    # pages before the holdout start
+trawler serve                              # the worker and the web app: http://127.0.0.1:8765/
 ```
 
-For a service on a Linux computer or a Raspberry Pi, see [deploy/](deploy/).
+With the `replay` LLM provider, the LLM step uses recorded verdicts: no network, no cost. The
+artifact folder comes from `research/bert/package_hybrid.py all` (research environment).
 
-## Profiles
-
-`profile` in `trawler.yaml` sets good defaults; each setting can be changed.
-
-| Profile | For | Free stages | LLM reads | Training |
-| --- | --- | --- | --- | --- |
-| `bootstrap` | a new country, no model yet | only watch (shadow) | every page after the filter | a candidate when there are enough labels |
-| `learning` | a model that improves | decide | the rest + an audit sample (5%) | a candidate each month, you approve it |
-| `production` | the list only | decide | only the rest | manual |
-
-`production` is the cheapest, but nothing measures the quality. The dashboard warns about it.
-
-## The LLM layers
-
-```yaml
-llm:
-  daily_budget_usd: 1.0
-  pass_on: [harmful, unsure]
-  layers:
-    - name: local                      # a local 4-bit model on a GPU computer in your network
-      provider: openai-compatible
-      model: qwen-27b-q4
-      api_key_env: ""                  # no key: plain http is permitted
-      batch: false
-      workers: 2
-      options: {base_url: "http://192.168.1.20:8080/v1", timeout_s: 600}
-    - name: sonnet
-      provider: anthropic
-      model: claude-sonnet-5-5
-      batch: true                      # half price, answers in a later cycle
-      sample: 0.10                     # also reads 10% of the pages that layer 1 stopped
-```
-
-The prompts are tested with Claude Haiku and Sonnet. **With another model, measure the label
-quality with the human review before you trust it**: the classifier learns from these labels.
+For the Raspberry Pi, see [deploy/README.md](deploy/README.md): a release bundle, an install
+script, a systemd service, backups, update and rollback.
 
 ## Commands
 
 | Command | |
 | --- | --- |
 | `trawler init` | write `trawler.yaml` |
-| `trawler run [--once]` | the service: one cycle every 15 minutes |
-| `trawler backfill` | the same pipeline on random past time windows (fast first labels) |
-| `trawler web` | the local web app: dashboard, review, settings |
-| `trawler status` | the store in short |
-| `trawler export --format csv\|json` | the found sites |
-| `trawler train` | train a new model from the labels (it starts in shadow mode) |
-| `trawler model list\|pull\|use\|promote\|compare\|info` | the model store and the local models |
+| `trawler serve` | the service: the worker and the web app in one process |
+| `trawler run` | one cycle without the web app |
+| `trawler backfill` | the same pipeline on random past time windows |
+| `trawler status` | the store, the routes and the health in short |
+| `trawler import pages\|kit-refs\|kit-refs-file` | data of older Trawler stores (read-only, never the holdout window) |
+| `trawler export sites\|reviews\|kit-refs` | the harmful sites (CSV or JSON), the human reviews (JSON lines), the kit references |
+| `trawler model check\|self-test\|benchmark` | the hashes, the golden pages, the speed and memory on this computer |
+| `trawler backup` / `trawler restore` | a consistent copy of the store, and a restore with an integrity check |
 | `trawler pack list\|new\|check` | the country packs |
-| `trawler review pack\|serve\|import` | the human review on another computer |
-| `trawler classifier evaluate\|funnel\|kits` | measure the classifier and the kit memory |
 
 ## The web app
 
-`trawler web` serves a local page with three tabs:
+- **Dashboard:** totals (discovered, processed, scam, phishing and lookalike, gambling, legit,
+  pending, failed), the local and the LLM share, the LLM cost against the limits, trends per
+  day, the health of the collector, the classifier and the LLM step. Today, 7 days, 30 days or
+  a custom range.
+- **Websites:** search, sort and filter by date, class, category, brand, status, decider,
+  route and source.
+- **Website details:** URL and domain, screenshot, title and text, forms, certificate,
+  redirects, brand and campaign, features; the S3, BERT and combined probabilities; the route
+  and its reason; the LLM verdicts and reasons; the final verdict and who decided it; history.
+- **Campaigns:** groups of harmful sites with the same registered domain, title or kit.
+- **Review:** optional corrections. The earlier and the machine verdicts stay stored, with the
+  time. Export as JSON lines for future data sets.
+- **System:** worker controls (pause, run now, retry), queue, model versions and hashes, API
+  usage and limits, safe settings, errors, log, throughput and latency, memory and CPU.
 
-- **Dashboard:** the service status, the funnel of each day, the LLM cost against the budget,
-  the collected data, the active and the candidate model, and warnings (for example "no human
-  review in 30 days").
-- **Review:** give your verdict on the pages that matter most (brand scams, unsure pages, a
-  sample of benign pages with a brand sign). The LLM verdict is hidden until you decide.
-- **Settings:** the safe settings only: profile, stage modes, training mode, audit rates,
-  budget, pause. A change takes effect at the next cycle and goes into a change log.
+## Data and privacy
 
-It listens only on `127.0.0.1` and needs the token that it prints. On a Raspberry Pi, open it
-through an SSH tunnel. Do not make it available on a network.
+Everything stays in the data folder: the store, the saved pages and screenshots, the models,
+the logs. Saved pages of legitimate sites are deleted after `store.keep_raw_days` (180); the
+evidence of harmful sites and of reviewed sites stays. The export has hostnames only, never
+paths or queries. API keys and the web password come only from the environment.
 
-## Models
-
-A model file is a zip with the model in the [skops](https://skops.readthedocs.io/) format and a
-model card. It loads only scikit-learn types, never a pickle. A model from the model store loads
-only when its SHA-256 hash is the hash in [trawler/model_index.json](trawler/model_index.json).
-
-A training makes a new model from **all** the labels (old and new); it does not continue an old
-model. With a model from the store, the scores of the store model are inputs of the new model,
-so the store knowledge stays while your own labels are few. Training modes: `manual`,
-`candidate` (it runs in shadow mode; you promote it in the dashboard) and `automatic` (it is
-promoted after 7 days if it loses no more scams and does not cost more LLM pages).
+The application never reads the research stores. The research holdout (pages first scanned on
+or after 2026-12-08) is never imported, the pages of that window are marked, and the web app
+shows no accuracy against reference labels.
 
 ## Extend Trawler
 
 - **A country:** a pack, no code. Guide: [docs/packs.md](docs/packs.md).
 - **A source or an LLM provider:** one Python class. Guide: [docs/extending.md](docs/extending.md).
-
-## Data and privacy
-
-Everything stays in the data folder (`data_dir`): the store (SQLite), the saved pages and
-screenshots, the models. Saved pages are deleted after `store.keep_raw_days` (365); the small
-training rows stay. The export has hostnames only, never paths or queries, because a link from
-an SMS can contain personal data. API keys come only from environment variables.
+- **A new classifier version:** a new artifact folder with its manifest, and `hybrid.model` in
+  the config. No code change while the input versions stay the same.
 
 ## Limits
 
-- Trawler sees only what the source scanned. urlscan.io sees many pages, but not all, and its
-  searchable history is about 90 days.
-- The language detection of the scan service misses some pages; the title search finds part of them.
-- The LLM makes errors (1 of 93 brand scam verdicts in the Hungarian review). Review a sample
-  each month.
-- **The Hungarian pack:** the lists of legitimate brand domains and of licensed casino domains
-  are not yet checked against official sources: [docs/hu-pack-checklist.md](docs/hu-pack-checklist.md).
+- Trawler sees only what the source scanned. urlscan.io sees many pages, but not all.
+- The hybrid classifier is trained on Hungarian pages. Its error rates on later data are not
+  measured in the application (the research holdout measures them).
+- The LLM makes errors. Review a sample each month.
+- The Hungarian pack: the lists of legitimate brand domains and licensed casino domains are not
+  yet checked against official sources: [docs/hu-pack-checklist.md](docs/hu-pack-checklist.md).
 
 ## License
 
