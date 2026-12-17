@@ -1,0 +1,344 @@
+# Brand watchlist, version 1.
+#
+# Each brand entry:
+#   id         Stable identifier, used in matches and reports.
+#   name       Display name.
+#   group      couriers | state | utilities | banks | marketplaces
+#   scope      national  = the brand operates only in Hungary
+#              international = the brand also operates outside Hungary
+#   domains    Legitimate registered domains. A hostname equal to one of these,
+#              or under one of these, never matches any brand.
+#   tokens     Strings to find in hostnames, already normalised (lower case,
+#              no accents). Matching mode comes from the length:
+#                6 characters or more  -> substring of any label, plus fuzzy match
+#                shorter               -> complete label part only, plus context
+#   exact_tokens  Tokens that are also common words (one, simple, otp as
+#              "one-time password"). They match only as a complete label part,
+#              and only with Hungarian context: "hu", a Hungarian lure word, or
+#              one of the brand's own lures. English lures are not enough.
+#   ignore_words  Common words that contain a token ("revolution" contains
+#              "revolut"). They are removed before the token search.
+#   lures      Extra lure words for this brand only. The global lures below
+#              apply to every brand. Brand lures count as Hungarian context.
+#
+# STATUS: the domain lists come from memory and are NOT verified.
+# Check each list against the brand's own website before phase 1.
+# The top-sites measurement shows missing domains as false matches.
+
+global:
+  # Lure words, normalised. Words of 5 characters or more match as substrings.
+  # Shorter words match only as a complete label part, or glued to a short token.
+  lures:
+    local:          # the lure words of the country (Hungarian)
+      - csomag        # parcel
+      - kezbesites    # delivery
+      - szallitas     # shipping
+      - vam           # customs
+      - birsag        # fine
+      - buntetes      # penalty
+      - fizetes       # payment
+      - fizet         # pay
+      - befizetes     # payment in
+      - visszaterites # refund
+      - tartozas      # debt
+      - szamla        # bill, invoice, account
+      - belepes       # login
+      - bejelentkezes # sign in
+      - ugyfel        # customer
+      - ellenorzes    # check
+      - megerosites   # confirmation
+      - hitelesites   # authentication
+      - azonositas    # identification
+      - frissites     # update
+      - zarolas       # lock
+      - tiltas        # block
+      - kartya        # card
+      - adatok        # data
+      - dij           # fee
+      - ado           # tax
+      - utdij         # road toll
+      - nyeremeny     # prize
+    english:
+      - login
+      - signin
+      - secure
+      - verify
+      - verification
+      - update
+      - account
+      - payment
+      - pay
+      - refund
+      - delivery
+      - parcel
+      - track
+      - tracking
+      - customs
+      - invoice
+      - billing
+      - support
+      - auth
+      - confirm
+      - unlock
+      - fee
+
+  # Seed list of top-level domains that are often abused.
+  # Replace with the hagezi abused-TLD list in phase 1.
+  abused_tlds:
+    - top
+    - xyz
+    - sbs
+    - cfd
+    - icu
+    - cyou
+    - bond
+    - buzz
+    - click
+    - rest
+    - lol
+    - vip
+    - shop
+    - online
+    - site
+    - live
+    - life
+    - info
+    - cc
+    - ws
+    - win
+    - mom
+    - qpon
+    - help
+    - support
+
+brands:
+  # ---------------------------------------------------------------- couriers
+  - id: magyar-posta
+    name: Magyar Posta (MPL)
+    group: couriers
+    scope: national
+    domains: [posta.hu, mpl.hu]
+    tokens: [magyarposta, posta, mpl]
+    lures: [kuldemeny, csomagautomata]
+
+  - id: foxpost
+    name: Foxpost
+    group: couriers
+    scope: national
+    domains: [foxpost.hu]
+    tokens: [foxpost]
+
+  - id: expressone
+    name: Express One
+    group: couriers
+    scope: national
+    domains: [expressone.hu]
+    tokens: [expressone]
+
+  - id: gls
+    name: GLS
+    group: couriers
+    scope: international
+    domains: [gls-group.eu, gls-group.com, gls-hungary.com, gls-pakete.de]
+    tokens: [gls]
+
+  - id: dpd
+    name: DPD
+    group: couriers
+    scope: international
+    domains: [dpd.hu, dpd.com, dpdgroup.com, dpd.de, dpd.co.uk]
+    tokens: [dpd]
+
+  - id: dhl
+    name: DHL
+    group: couriers
+    scope: international
+    domains: [dhl.hu, dhl.com, dhl.de, dpdhl.com, dhl.co.uk]
+    tokens: [dhl]
+
+  - id: packeta
+    name: Packeta
+    group: couriers
+    scope: international
+    domains: [packeta.hu, packeta.com, packeta.cz, zasilkovna.cz]
+    tokens: [packeta]
+
+  # ------------------------------------------------------------------- state
+  - id: nav
+    name: NAV (tax authority)
+    group: state
+    scope: national
+    domains: [nav.gov.hu]
+    tokens: [nav, adohivatal]
+    lures: [adovisszaterites, onyombtatvany, eszja]
+
+  - id: rendorseg
+    name: Rendőrség (police)
+    group: state
+    scope: national
+    domains: [police.hu]
+    tokens: [rendorseg]
+    exact_tokens: [police]
+
+  - id: ugyeszseg
+    name: Ügyészség (prosecution service)
+    group: state
+    scope: national
+    domains: [ugyeszseg.hu]
+    tokens: [ugyeszseg]
+
+  - id: ugyfelkapu
+    name: Ügyfélkapu and DÁP
+    group: state
+    scope: national
+    domains: [magyarorszag.hu, gov.hu, dap.gov.hu, ugyfelkapu.gov.hu]
+    tokens: [ugyfelkapu, dap]
+    exact_tokens: [magyarorszag]  # "Hungary": common in legitimate .hu names
+
+  - id: allamkincstar
+    name: Magyar Államkincstár
+    group: state
+    scope: national
+    domains: [allamkincstar.gov.hu]
+    tokens: [allamkincstar]
+    exact_tokens: [kincstar]  # "treasury": common in legitimate names
+
+  - id: utdij
+    name: Road toll and e-vignette
+    group: state
+    scope: national
+    domains: [nemzetiutdij.hu, nemzetimobilfizetes.hu, hu-go.hu, ematrica.hu]
+    tokens: [nemzetiutdij, ematrica, autopalya, hu-go]
+    exact_tokens: [matrica]
+
+  # ---------------------------------------------------- utilities and telecoms
+  - id: mvm
+    name: MVM Next
+    group: utilities
+    scope: national
+    domains: [mvm.hu, mvmnext.hu]
+    tokens: [mvmnext, mvm]
+    lures: [villanyszamla, gazszamla, aram]
+
+  - id: telekom
+    name: Telekom
+    group: utilities
+    scope: international
+    domains: [telekom.hu, telekom.com, telekom.de, t-mobile.com]
+    tokens: [telekom]
+
+  - id: yettel
+    name: Yettel
+    group: utilities
+    scope: international
+    domains: [yettel.hu, yettel.com, yettel.bg, yettel.rs]
+    tokens: [yettel]
+    ignore_words: [lafayette]
+
+  - id: one
+    name: One (formerly Vodafone Hungary)
+    group: utilities
+    scope: national
+    domains: [one.hu, vodafone.hu]
+    tokens: []
+    exact_tokens: [one]  # English word: onelogin, payone
+
+  # ------------------------------------------------------- banks and payment
+  - id: otp
+    name: OTP Bank
+    group: banks
+    scope: international
+    domains: [otpbank.hu, otpbank.com, otpbank.ro, otpbanka.hr, otpbanka.si, otpbanka.rs, otpdirekt.hu, otpalapkezelo.hu]
+    tokens: [otpbank, otpdirekt]
+    exact_tokens: [otp]  # also "one-time password": otp-auth, otplogin
+    lures: [netbank, smartbank]
+
+  - id: kh
+    name: K&H Bank
+    group: banks
+    scope: national
+    domains: [kh.hu]
+    tokens: [khbank, kh]
+    lures: [ebank, netbank]
+
+  - id: erste
+    name: Erste Bank
+    group: banks
+    scope: international
+    domains: [erstebank.hu, erstegroup.com, erstebank.at, erstebank.hr, erstebank.rs]
+    tokens: [erstebank, erste]
+    lures: [george, netbank]
+
+  - id: mbh
+    name: MBH Bank
+    group: banks
+    scope: national
+    domains: [mbhbank.hu, mkb.hu, takarekbank.hu, budapestbank.hu]
+    tokens: [mbhbank, budapestbank, mbh, mkb]
+    exact_tokens: [takarek]
+
+  - id: raiffeisen
+    name: Raiffeisen Bank
+    group: banks
+    scope: international
+    domains: [raiffeisen.hu, raiffeisen.at, rbinternational.com, raiffeisen.ro]
+    tokens: [raiffeisen]
+
+  - id: cib
+    name: CIB Bank
+    group: banks
+    scope: national
+    domains: [cib.hu]
+    tokens: [cibbank, cib]
+
+  - id: unicredit
+    name: UniCredit
+    group: banks
+    scope: international
+    domains: [unicreditbank.hu, unicredit.it, unicreditgroup.eu, unicredit.eu]
+    tokens: [unicredit]
+
+  - id: simplepay
+    name: SimplePay
+    group: banks
+    scope: national
+    domains: [simplepay.hu, simple.hu, otpmobil.hu]
+    tokens: [simplepay]
+    exact_tokens: [simple]
+
+  - id: barion
+    name: Barion
+    group: banks
+    scope: international
+    domains: [barion.com]
+    tokens: [barion]
+
+  - id: revolut
+    name: Revolut
+    group: banks
+    scope: international
+    domains: [revolut.com, revolut.me, revolut.codes]
+    tokens: [revolut]
+    ignore_words: [revolution]
+
+  # ------------------------------------------------------------ marketplaces
+  - id: jofogas
+    name: Jófogás
+    group: marketplaces
+    scope: national
+    domains: [jofogas.hu]
+    tokens: [jofogas]
+
+  - id: vatera
+    name: Vatera
+    group: marketplaces
+    scope: national
+    domains: [vatera.hu]
+    tokens: [vatera]
+
+  - id: hardverapro
+    name: Hardverapró
+    group: marketplaces
+    scope: national
+    domains: [hardverapro.hu]
+    tokens: [hardverapro]

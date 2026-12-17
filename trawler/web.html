@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trawler</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #dde1e8;
+  --accent: #2d5bd7; --accent-text: #ffffff; --scam: #b3261e; --ok: #1e7a3c; --warn: #9a6700;
+  --chip: #eef1f6; --bar2: #8aa6ea; --bar3: #c9d5f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171d; --panel: #1d2129; --text: #e6e9ef; --muted: #9aa3b2; --line: #2e3440;
+    --accent: #7aa2ff; --accent-text: #0d1220; --scam: #ff8a80; --ok: #7ed69a; --warn: #f0c060;
+    --chip: #272c36; --bar2: #4f69a8; --bar3: #33415f;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+         padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0; letter-spacing: .02em; }
+nav { display: flex; gap: 4px; }
+nav button { border: 1px solid transparent; background: none; }
+nav button.on { background: var(--chip); border-color: var(--line); }
+button, select, input[type=text], input[type=number] { font: inherit; color: var(--text); background: var(--panel);
+         border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; }
+button { cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.pill { border-radius: 10px; padding: 1px 9px; font-size: 12px; background: var(--chip); }
+.pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--scam); }
+.muted { color: var(--muted); } .err { color: var(--scam); } .good { color: var(--ok); }
+.hidden { display: none !important; }
+section { padding: 16px; max-width: 1400px; margin: 0 auto; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.cols { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+.kpi .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .s { color: var(--muted); font-size: 12px; }
+.warnings { margin-bottom: 12px; }
+.warnings div { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--warn);
+                border-radius: 6px; padding: 8px 12px; margin-bottom: 6px; }
+.funnel .row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 70px; gap: 8px; align-items: center; margin: 5px 0; }
+.track { height: 16px; background: var(--chip); border-radius: 4px; overflow: hidden; }
+.track > div { height: 100%; background: var(--accent); }
+.track > div.l2 { background: var(--bar2); } .track > div.l3 { background: var(--bar3); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 500; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 10px; margin: 0; }
+dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
+.list { max-height: 320px; overflow: auto; }
+.list div { display: flex; gap: 8px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 3px 0; }
+.list .h { overflow-wrap: anywhere; }
+.log { font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 200px; overflow: auto; }
+/* Review */
+.rv { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 16px; }
+@media (max-width: 900px) { .rv { grid-template-columns: 1fr; } }
+.rvbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.bar { flex: 1 1 160px; height: 8px; background: var(--chip); border-radius: 4px; overflow: hidden; min-width: 120px; }
+.bar > div { height: 100%; background: var(--accent); width: 0; }
+.shot { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow: auto; max-height: calc(100vh - 200px); }
+.shot img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.shot img.full { width: auto; max-width: none; cursor: zoom-out; }
+.shot .none { color: var(--muted); padding: 40px; text-align: center; }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.host { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.chip { display: inline-block; background: var(--chip); border-radius: 10px; padding: 1px 8px; margin: 2px 4px 2px 0; font-size: 12px; }
+.reasons { white-space: pre-wrap; font-size: 13px; max-height: 200px; overflow: auto; }
+.verdicts { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.verdicts button { text-align: left; }
+.verdicts button .k { color: var(--muted); margin-right: 6px; }
+.verdicts button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.verdicts button.on .k { color: var(--accent-text); }
+.note { width: 100%; margin-top: 8px; }
+kbd { background: var(--chip); border-radius: 4px; padding: 0 5px; font-size: 12px; }
+/* Settings */
+.form { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 8px 12px; align-items: center; }
+.form .cur { color: var(--muted); font-size: 12px; }
+@media (max-width: 600px) { .form { grid-template-columns: 1fr; } .funnel .row { grid-template-columns: 110px minmax(0, 1fr) 54px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trawler</h1>
+  <span id="where" class="muted"></span>
+  <span id="state" class="pill">loading</span>
+  <nav>
+    <button data-tab="dash" class="on">Dashboard</button>
+    <button data-tab="review">Review</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <span id="updated" class="muted" style="margin-left:auto"></span>
+</header>
+
+<section id="notoken" class="hidden">
+  <div class="card">
+    <h2>No access</h2>
+    <p>Open the address that <kbd>trawler web</kbd> printed. It contains the access token after <kbd>#token=</kbd>.</p>
+  </div>
+</section>
+
+<section id="dash">
+  <div class="warnings" id="warnings"></div>
+  <div class="grid" id="kpis"></div>
+  <div class="cols">
+    <div class="card funnel"><h2>The funnel, last 14 days</h2><div id="funnel"></div>
+      <p class="muted" style="margin:8px 0 0">Each bar is the share of the pages found. Free decisions: kit memory and classifier, active mode, without the audit sample.</p></div>
+    <div class="card"><h2>LLM cost each day (USD)</h2><div id="cost"></div></div>
+  </div>
+  <div class="cols">
+    <div class="card"><h2>Collected data</h2><dl id="data"></dl></div>
+    <div class="card"><h2>Model</h2><dl id="model"></dl>
+      <div id="cand" class="hidden" style="margin-top:10px"><h2>Candidate model (shadow mode)</h2><dl id="candfacts"></dl>
+        <button id="promote" class="primary" style="margin-top:8px">Use the candidate model</button>
+        <div id="promotemsg" class="muted"></div></div></div>
+    <div class="card"><h2>Recent scams</h2><div class="list" id="recent"></div>
+      <p class="muted" style="margin:6px 0 0">Text only. Do not open these addresses.</p></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>Each day</h2><div class="tablewrap"><table id="days"></table></div></div>
+  <div class="card" style="margin-top:12px"><h2>Service</h2><dl id="service"></dl>
+    <h2 style="margin-top:10px">Last warnings and errors in the log</h2><div class="log" id="problems"></div></div>
+</section>
+
+<section id="review" class="hidden">
+  <div class="rvbar">
+    <span id="rcount" class="muted">loading</span>
+    <div class="bar" title="reviewed pages"><div id="rbar"></div></div>
+    <label><input type="checkbox" id="todo" checked> only not reviewed</label>
+    <label><input type="checkbox" id="blind" checked> hide the LLM verdict</label>
+    <button id="prev">← Prev</button><button id="next">Next →</button>
+  </div>
+  <div class="rv">
+    <div class="shot" id="shotbox"><div class="none">loading</div></div>
+    <div class="side">
+      <div class="card"><div class="host" id="rhost"></div><dl id="rfacts"></dl></div>
+      <div class="card"><h2>Your verdict <span class="muted">(keys 1 to 7)</span></h2>
+        <div class="verdicts" id="rverdicts"></div>
+        <input type="text" class="note" id="rnote" maxlength="500" placeholder="Note (optional, key N)">
+        <div id="rstatus" class="muted" style="margin-top:6px"></div></div>
+      <div class="card" id="llm"><h2>LLM verdict <span class="muted">(key L)</span></h2><dl id="llmfacts"></dl>
+        <h2 style="margin-top:10px">Reasons of layer 2</h2><div class="reasons" id="r2"></div>
+        <h2 style="margin-top:10px">Reasons of layer 1</h2><div class="reasons" id="r1"></div></div>
+      <div class="card muted">Keys: <kbd>1</kbd>–<kbd>7</kbd> verdict, <kbd>0</kbd> remove it, <kbd>←</kbd>/<kbd>→</kbd> move,
+        <kbd>L</kbd> LLM verdict, <kbd>N</kbd> note. The URL is text only: do not open it.</div>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="hidden">
+  <div class="card">
+    <h2>Settings</h2>
+    <p class="muted" style="margin-top:0">A change takes effect at the start of the next cycle. "Reset" removes the change, and the value of trawler.yaml applies again. API keys, sources, providers and models are only in trawler.yaml.</p>
+    <div class="form" id="form"></div>
+    <div style="margin-top:12px"><button id="save" class="primary">Save the changes</button> <span id="savemsg" class="muted"></span></div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>Change log</h2><div class="tablewrap"><table id="history"></table></div></div>
+</section>
+
+<script>
+"use strict";
+// The data comes from scam pages: write it with textContent only, never as HTML.
+const $ = (id) => document.getElementById(id);
+const VERDICT_LABELS = { phishing: "Phishing", lookalike: "Lookalike", other_scam: "Other scam", gambling: "Gambling",
+                         benign: "Benign", parked: "Parked", cannot_tell: "Cannot tell" };
+const SETTING_LABELS = { "profile": "Profile", "kits.mode": "Kit memory (S2)", "classifier.mode": "Classifier (S3)",
+  "training.mode": "Training", "audit.dropped": "Audit of dropped pages (share)", "audit.casino": "Audit of casino decisions (share)",
+  "llm.daily_budget_usd": "LLM budget each day (USD)", "paused": "Pause the service" };
+let token = "", overviewData = null;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined && text !== null) e.textContent = String(text);
+  if (cls) e.className = cls;
+  return e;
+}
+function facts(target, rows) {
+  target.replaceChildren();
+  for (const [k, v] of rows) {
+    if (v === undefined || v === null || v === "") continue;
+    target.append(el("dt", k));
+    const dd = el("dd");
+    if (Array.isArray(v)) v.forEach((x) => dd.append(el("span", x, "chip"))); else dd.textContent = String(v);
+    target.append(dd);
+  }
+}
+function keep(key, value) {
+  try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch (e) { return null; }
+}
+const pct = (x) => `${(100 * x).toFixed(1)}%`;
+const usd = (x) => `${(x || 0).toFixed(2)}`;
+
+async function api(path, body) {
+  const opts = { headers: { "X-Trawler-Token": token } };
+  if (body !== undefined) { opts.method = "POST"; opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `server answer ${r.status}`);
+  return data;
+}
+
+// --- Tabs ---
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => tab(b.dataset.tab)));
+function tab(name) {
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  for (const s of ["dash", "review", "settings"]) $(s).classList.toggle("hidden", s !== name);
+  keep("tab", name);
+  if (name === "review" && !reviewLoaded) loadReview();
+}
+
+// --- Dashboard ---
+function sum(days, f) { return days.reduce((a, d) => a + f(d), 0); }
+function freeActive(d) {
+  let n = 0;
+  for (const [k, v] of Object.entries(d.free)) if (k.endsWith(":active") && !k.includes(":llm:")) n += v;
+  return Math.max(0, n - d.audit);
+}
+
+function renderDash(o) {
+  const c = o.config, t = o.today;
+  $("where").textContent = `pack ${c.pack} · profile ${c.profile}`;
+  const st = $("state");
+  const last = o.service.last_finished ? new Date(o.service.last_finished) : null;
+  const ageMin = last ? (Date.now() - last.getTime()) / 60000 : Infinity;
+  if (o.service.paused) { st.textContent = "paused"; st.className = "pill warn"; }
+  else if (ageMin < 3 * o.service.every_minutes) { st.textContent = "running"; st.className = "pill ok"; }
+  else { st.textContent = last ? "no recent cycle" : "no cycle yet"; st.className = "pill bad"; }
+  $("updated").textContent = `updated ${new Date().toLocaleTimeString()}`;
+
+  const w = $("warnings"); w.replaceChildren();
+  o.warnings.forEach((x) => w.append(el("div", x)));
+
+  const layers = c.layers.length;
+  const kp = $("kpis"); kp.replaceChildren();
+  const llmToday = Object.values(t.layers).reduce((a, b) => a + b, 0);
+  const kpis = [
+    ["Pages found today", t.found, `${t.new} new hostnames`],
+    ["Passed the filter", t.passed, `${t.filtered} removed (S1)`],
+    ["Free decisions", freeActive(t), `${t.audit} in the audit sample`],
+    ["LLM requests", llmToday, `${layers} layer${layers > 1 ? "s" : ""}: ${c.layers.map((x) => x.name).join(", ")}`],
+    ["Labels today", Object.values(t.labels).reduce((a, b) => a + b, 0), `${t.labels.scam} scam, ${t.labels.casino} casino`],
+    ["LLM cost today", `${usd(t.cost)} USD`, `budget ${usd(c.budget)} USD`],
+  ];
+  for (const [k, v, s] of kpis) {
+    const card = el("div", null, "card kpi");
+    card.append(el("h2", k), el("div", v, "v"), el("div", s, "s"));
+    kp.append(card);
+  }
+
+  // Funnel over 14 days
+  const days = o.days;
+  const found = sum(days, (d) => d.found) || 1;
+  const rows = [["Found", sum(days, (d) => d.found), ""], ["Passed the filter", sum(days, (d) => d.passed), ""],
+                ["Free decisions", sum(days, freeActive), "l2"]];
+  c.layers.forEach((x, i) => rows.push([`LLM layer ${i + 1}: ${x.name}`, sum(days, (d) => d.layers[String(i + 1)] || 0), i ? "l3" : "l2"]));
+  rows.push(["Labels", sum(days, (d) => Object.values(d.labels).reduce((a, b) => a + b, 0)), ""]);
+  const f = $("funnel"); f.replaceChildren();
+  for (const [name, n, cls] of rows) {
+    const row = el("div", null, "row");
+    const track = el("div", null, "track"); const fill = el("div", null, cls);
+    fill.style.width = `${Math.min(100, (100 * n) / found)}%`; track.append(fill);
+    row.append(el("div", name), track, el("div", n, "num"));
+    f.append(row);
+  }
+
+  // Cost bars
+  const cost = $("cost"); cost.replaceChildren();
+  const maxc = Math.max(c.budget || 0, ...days.map((d) => d.cost)) || 1;
+  for (const d of days) {
+    const row = el("div", null, "row"); row.style.gridTemplateColumns = "90px minmax(0,1fr) 60px";
+    row.style.display = "grid"; row.style.gap = "8px"; row.style.margin = "3px 0";
+    const track = el("div", null, "track"); const fill = el("div");
+    fill.style.width = `${(100 * d.cost) / maxc}%`; track.append(fill);
+    row.append(el("div", d.date.slice(5), "muted"), track, el("div", usd(d.cost), "num"));
+    cost.append(row);
+  }
+
+  const dt = o.data;
+  facts($("data"), [
+    ["Labels", `${dt.labels.scam || 0} scam, ${dt.labels.casino || 0} casino, ${dt.labels.legit || 0} legit, ${dt.labels.unsure || 0} unsure`],
+    ["Label source", `${dt.sources.human} human, ${dt.sources.deep} all LLM layers, ${dt.sources.first} fewer layers`],
+    ["Kit memory references", dt.kit_references],
+    ["Training rows", dt.rows],
+    ["Open LLM jobs", dt.open_jobs],
+    ["Sites by state", Object.entries(dt.sites).map(([k, v]) => `${k} ${v}`)],
+  ]);
+
+  const m = o.models, card = m.card || {};
+  const fn = card.funnel || {};
+  facts($("model"), [
+    ["Active", m.active || "none"],
+    ["Created", card.created ? card.created.slice(0, 10) : ""],
+    ["Trained on", card.data ? `${card.data.pages} pages, ${card.data.first_scan.slice(0, 10)} to ${card.data.last_scan.slice(0, 10)}` : ""],
+    ["Cross-validation", fn.llm_share !== undefined ? `${pct(fn.llm_share)} to the LLM, ${fn.scams_lost} of ${fn.scams} scams lost` : ""],
+    ["Problem", card.error || ""],
+    ["Classifier mode", c.classifier], ["Training mode", c.training],
+  ]);
+  $("cand").classList.toggle("hidden", !m.candidate);
+  if (m.candidate) {
+    const cmp = m.compare || {}, r = cmp.result || {};
+    const line = (x) => x ? `${x.pages} pages, ${x.llm_share === null ? "?" : pct(x.llm_share)} to the LLM, ${x.scams_dropped} of ${x.scams} scams dropped` : "";
+    facts($("candfacts"), [["Name", m.candidate], ["In shadow mode since", (m.candidate_since || "").slice(0, 16)],
+                           ["Candidate", line(r.candidate)], ["Active", line(r.active)],
+                           ["Result", cmp.why ? `${cmp.better ? "better: " : "not yet: "}${cmp.why}` : ""]]);
+  }
+
+  const rc = $("recent"); rc.replaceChildren();
+  if (!o.recent.length) rc.append(el("div", "none yet", "muted"));
+  for (const x of o.recent) {
+    const row = el("div");
+    row.append(el("span", x.hostname, "h"), el("span", `${x.category}${x.brand ? " · " + x.brand : ""} · ${x.by} · ${(x.at || "").slice(5, 16)}`, "muted"));
+    rc.append(row);
+  }
+
+  const tb = $("days"); tb.replaceChildren();
+  const head = el("tr");
+  ["Date", "Found", "Filtered", "Passed", "Free", "Audit", ...c.layers.map((x, i) => `L${i + 1} ${x.name}`), "Scam", "Casino", "Legit", "Unsure", "Cost"]
+    .forEach((h) => head.append(el("th", h)));
+  tb.append(head);
+  for (const d of [...days].reverse()) {
+    const tr = el("tr");
+    [d.date, d.found, d.filtered, d.passed, freeActive(d), d.audit, ...c.layers.map((x, i) => d.layers[String(i + 1)] || 0),
+     d.labels.scam, d.labels.casino, d.labels.legit, d.labels.unsure, usd(d.cost)].forEach((v) => tr.append(el("td", v)));
+    tb.append(tr);
+  }
+
+  const s = o.service;
+  facts($("service"), [["Last cycle started", s.last_started], ["Last cycle finished", s.last_finished],
+    ["A cycle runs now", s.running_cycle_s !== null ? `yes, for ${Math.round(s.running_cycle_s / 60)} minutes` : "no"],
+    ["Cycle interval", `${s.every_minutes} minutes`], ["Paused", s.paused ? "yes" : "no"],
+    ["LLM layers", c.layers.map((x) => `${x.name} (${x.provider}, ${x.model}${x.batch ? ", batch" : ""})`)],
+    ["Pass on", c.pass_on]]);
+  $("problems").textContent = s.problems.length ? s.problems.join("\n") : "none";
+}
+
+$("promote").addEventListener("click", async () => {
+  try { const r = await api("/api/model/promote", {}); $("promotemsg").textContent = `active model: ${r.active}`; refresh(); }
+  catch (e) { $("promotemsg").textContent = e.message; $("promotemsg").className = "err"; }
+});
+
+// --- Settings ---
+function renderSettings(o) {
+  const form = $("form"); form.replaceChildren();
+  const cfg = o.config, ov = o.settings.overlay;
+  const current = { "profile": cfg.profile, "kits.mode": cfg.kits, "classifier.mode": cfg.classifier, "training.mode": cfg.training,
+    "audit.dropped": cfg.audit.dropped, "audit.casino": cfg.audit.casino, "llm.daily_budget_usd": cfg.budget, "paused": o.service.paused };
+  for (const [key, [kind, allowed]] of Object.entries(o.settings.safe)) {
+    let input;
+    if (kind === "choice") {
+      input = el("select");
+      allowed.forEach((a) => { const op = el("option", a); op.value = a; input.append(op); });
+      input.value = current[key];
+    } else if (kind === "bool") {
+      input = el("input"); input.type = "checkbox"; input.checked = !!current[key];
+    } else {
+      input = el("input"); input.type = "number"; input.step = key.startsWith("audit") ? "0.01" : "0.1";
+      input.min = allowed[0]; input.max = allowed[1]; input.value = current[key];
+    }
+    input.dataset.key = key; input.dataset.kind = kind;
+    const label = el("label", SETTING_LABELS[key] || key);
+    const right = el("div");
+    const reset = el("button", "Reset"); reset.disabled = !(key in ov);
+    reset.addEventListener("click", () => saveSettings({ [key]: null }));
+    right.append(reset, el("span", key in ov ? "  changed here" : "  from trawler.yaml", "cur"));
+    form.append(label, input, right);
+  }
+  const h = $("history"); h.replaceChildren();
+  const head = el("tr"); ["When", "Setting", "Old", "New"].forEach((x) => head.append(el("th", x))); h.append(head);
+  for (const x of o.settings.history) {
+    const tr = el("tr");
+    [x.at, x.setting, x.old === null || x.old === undefined ? "(trawler.yaml)" : x.old,
+     x.new === null || x.new === undefined ? "(trawler.yaml)" : x.new].forEach((v) => tr.append(el("td", v)));
+    h.append(tr);
+  }
+}
+async function saveSettings(changes) {
+  try { await api("/api/settings", { changes }); $("savemsg").textContent = "Saved. It takes effect at the next cycle."; $("savemsg").className = "good"; refresh(); }
+  catch (e) { $("savemsg").textContent = `Not saved: ${e.message}`; $("savemsg").className = "err"; }
+}
+$("save").addEventListener("click", () => {
+  const o = overviewData; if (!o) return;
+  const changes = {};
+  document.querySelectorAll("#form [data-key]").forEach((i) => {
+    const key = i.dataset.key, kind = i.dataset.kind;
+    const v = kind === "bool" ? i.checked : kind === "number" ? Number(i.value) : i.value;
+    const cur = { "profile": o.config.profile, "kits.mode": o.config.kits, "classifier.mode": o.config.classifier,
+      "training.mode": o.config.training, "audit.dropped": o.config.audit.dropped, "audit.casino": o.config.audit.casino,
+      "llm.daily_budget_usd": o.config.budget, "paused": o.service.paused }[key];
+    if (v !== cur) changes[key] = v;
+  });
+  if (!Object.keys(changes).length) { $("savemsg").textContent = "Nothing changed."; $("savemsg").className = "muted"; return; }
+  saveSettings(changes);
+});
+
+// --- Review ---
+let items = [], verdictNames = [], pos = 0, reviewLoaded = false;
+const reviewedOf = (it) => it.human_verdict;
+function visible() { return $("todo").checked ? items.filter((i) => !reviewedOf(i)) : items; }
+function asks(s) { try { const a = JSON.parse(s || "[]"); return Array.isArray(a) ? a.join(", ") : String(s); } catch (e) { return s; } }
+
+async function loadReview() {
+  reviewLoaded = true;
+  try {
+    const d = await api("/api/review");
+    items = d.items; verdictNames = d.verdicts; show();
+  } catch (e) { $("shotbox").replaceChildren(el("div", `Cannot load the review: ${e.message}`, "none err")); }
+}
+function show() {
+  const n = items.filter(reviewedOf).length;
+  $("rcount").textContent = `${n} of ${items.length} reviewed`;
+  $("rbar").style.width = items.length ? `${(100 * n) / items.length}%` : "0";
+  const list = visible(), blind = $("blind").checked;
+  $("llm").classList.toggle("hidden", blind);
+  if (!list.length) {
+    $("shotbox").replaceChildren(el("div", items.length ? "All pages are reviewed." : "No pages to review yet.", "none"));
+    $("rhost").textContent = ""; $("rfacts").replaceChildren(); $("rverdicts").replaceChildren(); return;
+  }
+  pos = Math.max(0, Math.min(pos, list.length - 1));
+  const it = list[pos], box = $("shotbox");
+  box.replaceChildren();
+  if (it.has_screenshot) {
+    const img = el("img"); img.alt = "screenshot of the page";
+    img.src = `/shot/${encodeURIComponent(it.uuid)}.png?t=${encodeURIComponent(token)}`;
+    img.addEventListener("click", () => img.classList.toggle("full")); box.append(img);
+  } else box.append(el("div", "No screenshot for this page.", "none"));
+  $("rhost").textContent = it.hostname;
+  const signs = (it.filter_reason || "").split(",").filter(Boolean);
+  facts($("rfacts"), [["Page", `${pos + 1} of ${list.length}`], ["URL", it.url], ["Title", it.title], ["Language", it.language],
+    ["Domain age", it.apex_age_days !== null && it.apex_age_days !== "" ? `${it.apex_age_days} days` : ""],
+    ["First scan", it.first_scan], ["Country", it.country], ["TLS issuer", it.tls_issuer],
+    ["Signs", signs.length ? signs : "none"], ["Group", blind ? "" : it.group]]);
+  facts($("llmfacts"), [["Final", `${it.category} (${it.confidence || "?"})`],
+    ["Layer 1", it.haiku_category ? `${it.haiku_category} (${it.haiku_confidence || "?"})` : ""],
+    ["Layer 2", it.sonnet_category ? `${it.sonnet_category} (${it.sonnet_confidence || "?"})` : ""],
+    ["Brand", it.brand], ["Asks for", asks(it.asks_for)], ["Group", it.group]]);
+  $("r2").textContent = it.sonnet_reasons || "none"; $("r1").textContent = it.haiku_reasons || "none";
+  const vbox = $("rverdicts"); vbox.replaceChildren();
+  verdictNames.forEach((v, i) => {
+    const b = el("button"); b.append(el("span", String(i + 1), "k"), document.createTextNode(VERDICT_LABELS[v] || v));
+    if (it.human_verdict === v) b.classList.add("on");
+    b.addEventListener("click", () => decide(v)); vbox.append(b);
+  });
+  $("rnote").value = it.human_note || "";
+  $("rstatus").textContent = it.human_verdict ? `Saved: ${VERDICT_LABELS[it.human_verdict] || it.human_verdict}` : "";
+  $("rstatus").className = it.human_verdict ? "good" : "muted";
+}
+async function decide(verdict) {
+  const it = visible()[pos]; if (!it) return;
+  const note = $("rnote").value;
+  try { await api("/api/verdict", { uuid: it.uuid, verdict, note }); it.human_verdict = verdict || null; it.human_note = note; }
+  catch (e) { $("rstatus").textContent = `Not saved: ${e.message}`; $("rstatus").className = "err"; return; }
+  if (!$("todo").checked && verdict) pos += 1;
+  show();
+}
+function move(d) { pos += d; show(); }
+document.addEventListener("keydown", (e) => {
+  if ($("review").classList.contains("hidden")) return;
+  if (e.target === $("rnote")) { if (e.key === "Escape" || e.key === "Enter") $("rnote").blur(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const n = Number(e.key);
+  if (Number.isInteger(n) && n >= 1 && n <= verdictNames.length) { decide(verdictNames[n - 1]); e.preventDefault(); }
+  else if (e.key === "0") decide("");
+  else if (e.key === "ArrowRight") move(1);
+  else if (e.key === "ArrowLeft") move(-1);
+  else if (e.key === "l" || e.key === "L") { $("blind").checked = !$("blind").checked; keep("blind", $("blind").checked ? "1" : "0"); show(); }
+  else if (e.key === "n" || e.key === "N") { $("rnote").focus(); e.preventDefault(); }
+});
+$("prev").addEventListener("click", () => move(-1));
+$("next").addEventListener("click", () => move(1));
+$("todo").addEventListener("change", () => { pos = 0; show(); });
+$("blind").addEventListener("change", () => { keep("blind", $("blind").checked ? "1" : "0"); show(); });
+
+// --- Start ---
+async function refresh() {
+  try {
+    overviewData = await api("/api/overview");
+    renderDash(overviewData); renderSettings(overviewData);
+  } catch (e) {
+    $("state").textContent = `error: ${e.message}`; $("state").className = "pill bad";
+  }
+}
+(function start() {
+  const m = location.hash.match(/token=([A-Za-z0-9_-]+)/);
+  try {
+    if (m) { sessionStorage.setItem("trawler-token", m[1]); history.replaceState(null, "", location.pathname); }
+    token = sessionStorage.getItem("trawler-token") || (m ? m[1] : "");
+  } catch (e) { token = m ? m[1] : ""; }
+  if (!token) { $("notoken").classList.remove("hidden"); $("dash").classList.add("hidden"); $("state").textContent = "no access"; return; }
+  if (keep("blind") === "0") $("blind").checked = false;
+  tab(keep("tab") || "dash");
+  refresh();
+  setInterval(refresh, 60000);
+})();
+</script>
+</body>
+</html>

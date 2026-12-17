@@ -1,0 +1,102 @@
+# Country pack: Hungary. The example pack of Trawler.
+# The engine has no Hungarian text. All local knowledge is here and in the brand list.
+
+country: hu
+country_name: Hungary
+languages: [hu]
+tlds: [hu]
+currency_words: [Ft, HUF, forint]
+
+# Brands, their legitimate domains and the hostname tokens.
+brands_file: brands.yaml
+
+# Discover, source B: page-title phrases for each brand id. Accented and plain
+# forms, because the search may not fold accents. Phrases of 3 characters or
+# less, and brands with scope "international", also need a page in a pack language.
+title_phrases:
+  magyar-posta: ["Magyar Posta", "MPL"]
+  foxpost: ["Foxpost"]
+  expressone: ["Express One"]
+  gls: ["GLS"]
+  dpd: ["DPD"]
+  dhl: ["DHL"]
+  packeta: ["Packeta"]
+  nav: ["NAV", "Nemzeti Adó", "Adóhivatal", "Adohivatal"]
+  rendorseg: ["Rendőrség", "Rendorseg"]
+  ugyeszseg: ["Ügyészség", "Ugyeszseg"]
+  # "Központi Azonosítási Ügynök" (KAÜ) is the title of the government login page: 3 of the
+  # 53 Hungarian brand scams of the backfill had only this title (step 2, 23 Nov 2026).
+  ugyfelkapu: ["Ügyfélkapu", "Ugyfelkapu", "DÁP", "Központi Azonosítási Ügynök", "Kozponti Azonositasi Ugynok"]
+  allamkincstar: ["Államkincstár", "Allamkincstar"]
+  utdij: ["e-matrica", "ematrica", "útdíj", "utdij", "autópálya"]
+  mvm: ["MVM"]
+  telekom: ["Telekom"]
+  yettel: ["Yettel"]
+  one: ["One"]
+  otp: ["OTP"]
+  kh: ["K&H"]
+  erste: ["Erste"]
+  mbh: ["MBH"]
+  raiffeisen: ["Raiffeisen"]
+  cib: ["CIB"]
+  unicredit: ["UniCredit"]
+  simplepay: ["SimplePay"]
+  barion: ["Barion"]
+  revolut: ["Revolut"]
+  jofogas: ["Jófogás", "Jofogas"]
+  vatera: ["Vatera"]
+  hardverapro: ["Hardverapró", "Hardverapro"]
+
+# Brand backfill (python -m labeler backfill --brands): extra queries beside the brand list
+# above. source: a name for the status; query: urlscan.io search syntax without the date.
+# The numbers are the scans in 87 days (tested 20 Nov 2026).
+# Filter: words in a title or page text that make a page a risk. An old domain
+# goes to the LLM only if its page has a risk signal (a hacked old site).
+lure_words: [csomag, kézbesítés, vámkezelés, vámdíj, szállítási díj, visszatérítés, bírság,
+             tartozás, fizetés, számla, befizetés, bejelentkezés, belépés, ügyfélkapu,
+             egyenleg, feltöltés, kártya, netbank, azonosító]
+gambling_words: [kaszinó, kaszino, casino, nyerőgép, slot, póker, fogadás, bónusz, ingyenes pörgetés]
+
+# Filter: international brands that are not in the brand list. They are a brand sign
+# (intl_brand) only on a page in a pack language, because they are common on foreign pages.
+# Whole words in the title or the hostname, any case. With these and the KAÜ phrase, the
+# brand-or-form sign found 49 of 53 Hungarian brand scams (was 42) and sent 19% of the random
+# pages to the LLM (was 18%). Measured without iCloud (step 2, 23 Nov 2026).
+intl_brands: [Facebook, Instagram, WhatsApp, Amazon, Netflix, Apple, iPhone, iCloud, PayPal,
+              Airbnb, Microsoft, Outlook, Google, Vinted, eBay]
+
+# Context for the verify step. One line for each fact.
+institutions:
+  - "NAV (Nemzeti Adó- és Vámhivatal) is the tax and customs office. Its real site is nav.gov.hu."
+  - "Ügyfélkapu and DÁP are the government login services. The real sites are under gov.hu."
+  - "Rendőrség and ORFK are the police. The real site is police.hu."
+  - "Magyar Államkincstár is the state treasury."
+  - "Magyar Posta (MPL) is the national post. Foxpost, GLS, DPD, DHL and Packeta deliver parcels."
+  - "MVM (MVM Next) is the national energy company."
+  - "The road toll system is called e-matrica or útdíj. The real seller is nemzetiutdij.hu."
+  - "SimplePay and Barion are payment providers. A real checkout page is on their own domains."
+  - "Yettel, Telekom and One are the mobile operators. A prepaid top-up is called egyenlegfeltöltés."
+
+typical_scams:
+  - "An SMS about a parcel, a customs fee or a failed delivery, with a link to a page that asks for card data."
+  - "A fine, a tax refund or a debt in the name of the police, NAV or a court."
+  - "A mobile top-up page or a bank login page on a foreign domain."
+  - "A fake purchase or sale on a marketplace (Jófogás, Vatera) that asks for card data to 'receive' money."
+  - "An online casino for Hungarian players that has no Hungarian licence."
+
+# Local examples for the rules of the verify step. Each line came from an error in a test.
+verify_hints:
+  - "Lookalike spellings seen for Yettel: yettl, yettle, yitel, yittel, yetl, yett. A new domain with one of these and a 'tájékoztató' (information) page about Yettel is a lookalike."
+  - "Service words in lookalike domains: service, info, digital, mobile, ugyfel, csomag, fizetes, feltoltes, belepes, szamla."
+  - "'ajánlókód' and 'ajánlólink' pages are referral pages for a bank. They are benign when their links go to the bank's own domain."
+  - "'ügyfélkapu' is also a general word for the customer portal of any company. Only a page that copies the government login (gov.hu) is a copy."
+  - "NAV and OTP are short names. NAV can be part of a game community name. OTP also means one-time password."
+  - "Role-play game servers (for example SAMP or FiveM communities) copy the police, NAV and the ambulance service for play. They log in with Discord."
+  - "SimplePay is also the name of payment companies in other countries. A page for Brazil (Pix, boleto, R$) or Nigeria (Naira) is a different business."
+  - "Foxpost is a parcel-locker company. A page with the same name for a different type of business is not a copy."
+
+gambling:
+  authority: "SZTFH (Szabályozott Tevékenységek Felügyeleti Hatósága)"
+  # Domains of operators with a Hungarian licence. NOT VERIFIED: this list is from
+  # memory. Replace it with the SZTFH register before a public release.
+  licensed_domains: [szerencsejatek.hu, tippmixpro.hu, vegas.hu, grandcasino.hu]

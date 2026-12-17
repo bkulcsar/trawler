@@ -1,0 +1,136 @@
+"""Filter: free rules that remove pages before the paid LLM step.
+
+1. legitimate  The registered domain belongs to a brand of the pack, or to a licensed
+               gambling operator. Always removed.
+2. old         The domain is older than 2 years, or it is in the Tranco top 1 million.
+               Removed only if the page shows no risk sign. Criminals put phishing
+               on hacked old sites (section 2.7 of the design document).
+               Risk signs: a pack brand in the hostname or title, an international brand
+               (intl_brands) on a pack-language page, a password or card field, a lure or
+               casino word in the title.
+All other pages go to the verify step.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import sqlite3
+from dataclasses import dataclass
+
+from trawler.match.matcher import Matcher
+
+from .. import evidence as evidence_mod
+from ..pack import Pack
+from .. import store
+from ..store import now
+
+log = logging.getLogger("trawler")
+
+OLD_DAYS = 730
+CARD_FIELD = re.compile(r"card|kartya|kártya|cvv|cvc|cc-?num|lejarat|lejárat|expir", re.IGNORECASE)
+
+
+@dataclass
+class Signals:
+    brand_in_host: bool = False
+    brand_in_title: bool = False
+    password_field: bool = False
+    card_field: bool = False
+    lure_in_title: bool = False
+    gambling_in_title: bool = False
+    intl_brand: bool = False      # an international brand in the title or hostname of a pack-language page
+
+    @property
+    def risk(self) -> bool:
+        return any(vars(self).values())
+
+    def names(self) -> str:
+        return ",".join(k for k, v in vars(self).items() if v)
+
+
+class Filter:
+    def __init__(self, pack: Pack) -> None:
+        self.pack = pack
+        self.matcher = Matcher(pack.watchlist, country_tokens=pack.country_tokens)
+        phrases = [p for items in pack.title_phrases.values() for p in items]
+        # Short phrases (NAV, OTP, One) are common parts of other words: exact case, whole word.
+        long_p = [re.escape(p) for p in phrases if len(p) > 3]
+        short_p = [re.escape(p) for p in phrases if len(p) <= 3]
+        self.brand_long = re.compile(r"(?i)(" + "|".join(long_p) + ")") if long_p else None
+        self.brand_short = re.compile(r"\b(" + "|".join(short_p) + r")\b") if short_p else None
+        words = [re.escape(w) for w in pack.lure_words]
+        self.lure = re.compile(r"(?i)(" + "|".join(words) + ")") if words else None
+        gwords = [re.escape(w) for w in pack.gambling_words]
+        self.gambling = re.compile(r"(?i)(" + "|".join(gwords) + ")") if gwords else None
+        iwords = [re.escape(w) for w in pack.intl_brands]
+        self.intl = re.compile(r"(?i)\b(" + "|".join(iwords) + r")\b") if iwords else None
+
+    def legitimate(self, host: str) -> bool:
+        labels = host.split(".")
+        return any(".".join(labels[i:]) in self.pack.legitimate_domains for i in range(len(labels)))
+
+    def signals(self, row: dict, ev: evidence_mod.Evidence, match) -> Signals:
+        title = row.get("title") or ""
+        s = Signals()
+        s.brand_in_host = bool(match.queued)
+        s.brand_in_title = bool((self.brand_long and self.brand_long.search(title))
+                                or (self.brand_short and self.brand_short.search(title)))
+        s.password_field = any(i.startswith("password") for i in ev.inputs)
+        s.card_field = any(CARD_FIELD.search(i) for i in ev.inputs)
+        s.lure_in_title = bool(self.lure and self.lure.search(title))
+        s.gambling_in_title = bool(self.gambling and self.gambling.search(title))
+        # International brands are common on foreign pages: only a pack-language page counts.
+        if self.intl and (row.get("language") or "") in self.pack.languages:
+            s.intl_brand = bool(self.intl.search(f"{title} {row.get('hostname') or ''}"))
+        return s
+
+
+def _age(row: dict) -> float | None:
+    try:
+        return float(row.get("apex_age_days") or "")
+    except ValueError:
+        return None
+
+
+def run_filter(db: sqlite3.Connection, pack: Pack, snapshot_of, old_days: int = OLD_DAYS,
+               use_tranco: bool = True, filter_rate: float = 0.0) -> dict:
+    """Filter the new sites. `snapshot_of(row)` gives the Snapshot of the scan (or None): the
+    source adapter downloads it once. The snapshot of each page that passes is saved, and of the
+    filter sample (`filter_rate` of the old pages that the filter removes): the LLM reads these."""
+    from .discover import tranco_rank
+    from .llm import sampled
+    f = Filter(pack)
+    stats = {"legitimate": 0, "old_no_risk": 0, "pending": 0, "no_evidence": 0}
+    rows = [dict(r) for r in db.execute("SELECT * FROM sites WHERE state = 'new'")]
+    for row in rows:
+        host = row["hostname"]
+        match = f.matcher.match(host)
+        registered = match.registered_domain or host
+        if use_tranco and not row.get("tranco_rank"):
+            row["tranco_rank"] = tranco_rank(registered)
+        snap = None
+        if f.legitimate(host):
+            state, reason = "filtered", "legitimate"
+        else:
+            snap = snapshot_of(row)
+            stats["no_evidence"] += snap is None
+            ev = evidence_mod.build(row, registered, match.shared_host, snap.html if snap else None)
+            age = _age(row)
+            old = (age is not None and age > old_days) or (use_tranco and bool(row.get("tranco_rank")))
+            sig = f.signals(row, ev, match)
+            if old and not sig.risk:
+                state, reason = "filtered", "old_no_risk"
+            else:
+                state, reason = "pending", sig.names()
+        stats["pending" if state == "pending" else reason] += 1
+        if snap is not None and (state == "pending" or sampled(row.get("uuid") or host, filter_rate, "filter")):
+            store.save_snapshot(db, host, snap)
+        db.execute(
+            "UPDATE sites SET state = ?, filter_reason = ?, registered_domain = ?, shared_host = ?, "
+            "tranco_rank = ?, updated_at = ? WHERE hostname = ?",
+            (state, reason, registered, int(match.shared_host), row.get("tranco_rank") or "", now(), host),
+        )
+    db.commit()
+    log.info("filter: %s", stats)
+    return stats
