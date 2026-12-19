@@ -1,6 +1,6 @@
 # Application and model releases
 
-One repository has two independent release series. The source code is in git. The model files
+One repository has three independent release series. The source code is in git. The model and data files
 are too large for git, so they are GitHub Release assets.
 
 | Series | Tag | Example | Content |
