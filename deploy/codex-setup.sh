@@ -12,13 +12,15 @@
 #   Maintenance script:  bash deploy/codex-setup.sh
 #   Python version:      3.13 (3.12 also works)
 #
-# Settings (environment variables): PYTHON (default python3), SELF_TEST=1 (0: skip the self-test).
+# Settings (environment variables): PYTHON (default python3), SELF_TEST=1 (0: skip the self-test),
+# FETCH_DATA=1 (0: skip the research and training data, about 640 MB; research/DATA.md).
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 ROOT="$(pwd)"
 PY="${PYTHON:-python3}"
 SELF_TEST="${SELF_TEST:-1}"
+FETCH_DATA="${FETCH_DATA:-1}"
 
 say() { printf '\n== %s\n' "$*"; }
 
@@ -40,6 +42,11 @@ say "Model (pinned release, SHA-256 checked)"
 if [[ "$SELF_TEST" == "1" ]]; then
     say "Model self-test (golden pages)"
     .venv/bin/trawler model self-test --models-dir data/models --threads 2
+fi
+
+if [[ "$FETCH_DATA" == "1" ]]; then
+    say "Research and training data (release data-hu-2026-12, SHA-256 checked)"
+    .venv/bin/python research/data_release.py fetch
 fi
 
 # The agent runs in another shell: activate the venv there too (one line, added one time).

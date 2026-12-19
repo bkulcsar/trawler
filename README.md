@@ -53,7 +53,10 @@ There is no production deployment.
 | `research/` | the research code and the result summaries of the classifier |
 | `docs/` | architecture, country packs, extension guides |
 
-The model files and all data are not in the repository. The model is a GitHub release.
+The model files and all data are not in git. The model is the GitHub release `model-hu-2026-12`.
+The research and training data (stores, labels, datasets) is the release `data-hu-2026-12`:
+`python research/data_release.py fetch` puts it into `data/`. Read [research/DATA.md](research/DATA.md) first:
+it has real scam pages and the research holdout.
 
 ## Quick start (development computer)
 

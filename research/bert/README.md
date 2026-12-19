@@ -6,7 +6,10 @@ campaigns and operating cost for a country deployment of Trawler? Can a local en
 
 The research is not part of the Trawler package. It runs in its own environment
 (`research/.venv`: PyTorch CPU, Transformers 5, scikit-learn, Trawler in editable mode). All data
-and results are in `data/research/bert/` (not published). Background:
+and results are in `data/research/bert/` (not in git). The stores, labels and training files are
+the GitHub release `data-hu-2026-12`: `python research/data_release.py fetch` (see
+[research/DATA.md](../DATA.md); it includes the holdout window). Checkpoints and derived scores
+are not published. Background:
 [docs/proposals/hu-encoder.md](../../docs/proposals/hu-encoder.md).
 
 **Since the prototype (December 2026):** the application no longer has the old funnel, LLM stage

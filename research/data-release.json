@@ -1,0 +1,26 @@
+{
+ "tag": "data-hu-2026-12",
+ "assets": [
+  {
+   "name": "trawler-data-stores-hu-2026-12.tar.gz",
+   "url": "https://github.com/bkulcsar/trawler/releases/download/data-hu-2026-12/trawler-data-stores-hu-2026-12.tar.gz",
+   "size": 448723153,
+   "sha256": "be14ac21523eb5cf4d4603364cffda3a07b68143b25d05acd9f05096ec38385b",
+   "files": 7
+  },
+  {
+   "name": "trawler-data-research-hu-2026-12.tar.gz",
+   "url": "https://github.com/bkulcsar/trawler/releases/download/data-hu-2026-12/trawler-data-research-hu-2026-12.tar.gz",
+   "size": 191771064,
+   "sha256": "028560dc921dfbacbf6fc194aed066d7d9d67af913e502965921a820be0cd4d9",
+   "files": 32
+  },
+  {
+   "name": "trawler-data-labels-hu-2026-12.tar.gz",
+   "url": "https://github.com/bkulcsar/trawler/releases/download/data-hu-2026-12/trawler-data-labels-hu-2026-12.tar.gz",
+   "size": 25125600,
+   "sha256": "c613726821ab6d2f0b6a0c70fe346533edde54d8cce041b2d8343715cb564146",
+   "files": 2373
+  }
+ ]
+}
