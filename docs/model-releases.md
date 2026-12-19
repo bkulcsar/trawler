@@ -7,10 +7,13 @@ are too large for git, so they are GitHub Release assets.
 | --- | --- | --- | --- |
 | Application | `v<major>.<minor>.<patch>` | `v0.2.0` | the source code (git); optional app bundle |
 | Model | `model-<country>-<yyyy>-<mm>` | `model-hu-2026-12` | one model archive and its `.sha256` file |
+| Data | `data-<country>-<yyyy>-<mm>` | `data-hu-2026-12` | research and training data archives (`research/DATA.md`) |
 
 - A model tag never starts with `v`, so tools that look for application versions do not see it.
-- Create model releases with "Set as the latest release" off (`gh release create ... --latest=false`).
-  Then `releases/latest` always means the latest application release.
+- Create model and data releases with "Set as the latest release" off (`gh release create ...
+  --latest=false`), and application releases with it on. While no application release exists,
+  GitHub shows the newest release as "latest" (now `data-hu-2026-12`); the first `v*` release
+  with "latest" on takes that place.
 - Trawler never asks GitHub for "the latest model". Each application version pins its model
   releases in [`trawler/hybrid/releases.json`](../trawler/hybrid/releases.json).
 
